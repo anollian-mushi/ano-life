@@ -5,6 +5,7 @@
 - My Day: daily and weekly plan, activities with reminders, goals with milestones.
 - Tasks: categories, repetition, search and filters.
 - Home: coming-up and goals sections; choose which sections show and their order.
+- Ticking a task responds at once: widget and reminder updates no longer hold up the screen.
 - Backup format 3; formats 1 and 2 can still be restored.
 
 - Larger area for ticking and unticking tasks; swipe right or use the task's page as well.

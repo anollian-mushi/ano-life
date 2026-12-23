@@ -25,7 +25,7 @@ private struct ReminderPromptModifier: ViewModifier {
                 Button("Continue") {
                     Task {
                         _ = await NotificationPermission.request()
-                        services.refresh()
+                        services.refresh(reschedulingReminders: true)
                         done()
                     }
                 }

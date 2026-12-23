@@ -40,10 +40,12 @@ struct TickButton: View {
         Button(action: action) {
             Image(systemName: isCompleted ? "checkmark.circle.fill" : "circle")
                 .font(.title2)
+                .contentTransition(.symbolEffect(.replace))
                 .frame(minWidth: 56, minHeight: 48)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.borderless)
+        .sensoryFeedback(.impact(weight: .light), trigger: isCompleted)
         .accessibilityLabel(isCompleted ? "Mark \(title) as not done" : "Mark \(title) as done")
     }
 }

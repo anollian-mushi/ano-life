@@ -2,7 +2,7 @@ import AnoCore
 import SwiftUI
 
 struct TaskListView: View {
-    @FetchRequest(sortDescriptors: [SortDescriptor(\.createdAt)]) private var tasks: FetchedResults<TaskRecord>
+    @FetchRequest(sortDescriptors: [SortDescriptor(\.createdAt)], animation: .snappy) private var tasks: FetchedResults<TaskRecord>
     @State private var filter = TaskFilter()
     @State private var editor: TaskEditorTarget?
     @State private var errorMessage: String?
