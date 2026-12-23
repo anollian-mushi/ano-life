@@ -30,8 +30,9 @@ not touch real tasks. Release builds ignore it. Settings such as theme are share
 
 ## Troubleshooting CI
 
-Tests run on two simulated iPhones side by side: iPhone 17 Pro Max (`big`) and iPhone SE
-(`small`). Pictures of the screens are in `screenshots-big` and `screenshots-small`.
+Tests run on three simulated iPhones side by side: iPhone 12 (`iphone12`, the main target
+device), iPhone 17 Pro Max (`big`) and iPhone SE (`small`). Pictures of the screens are in
+the matching `screenshots-*` artifacts.
 
 Download a `test-results-*` artifact and open the `.xcresult` in Xcode; `test.log` has
 the full compiler output.
