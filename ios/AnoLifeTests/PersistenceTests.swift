@@ -5,6 +5,18 @@ import XCTest
 
 final class PersistenceTests: XCTestCase {
     private var directory: URL!
+    private var opened: [PersistenceController] = []
+
+    private func open(location: PersistenceController.Location) throws -> PersistenceController {
+        let controller = try PersistenceController(location: location)
+        opened.append(controller)
+        return controller
+    }
+
+    private func close(_ controller: PersistenceController) throws {
+        let coordinator = controller.container.persistentStoreCoordinator
+        for store in coordinator.persistentStores { try coordinator.remove(store) }
+    }
 
     override func setUpWithError() throws {
         directory = URL.temporaryDirectory.appending(path: UUID().uuidString, directoryHint: .isDirectory)
@@ -12,6 +24,9 @@ final class PersistenceTests: XCTestCase {
     }
 
     override func tearDownWithError() throws {
+        // Deleting the files of an open database is an error.
+        for controller in opened { try close(controller) }
+        opened = []
         try FileManager.default.removeItem(at: directory)
     }
 
@@ -24,13 +39,12 @@ final class PersistenceTests: XCTestCase {
     func testDataSurvivesReopeningTheStore() throws {
         let due = Date(timeIntervalSince1970: 1_800_000_000)
         do {
-            let first = try PersistenceController(location: .file(storeURL))
+            let first = try open(location: .file(storeURL))
             let store = TaskStore(context: first.container.viewContext)
             try store.create(TaskDraft(title: "Keep me", notes: "n", priority: .high, dueDate: due))
-            let coordinator = first.container.persistentStoreCoordinator
-            for persistentStore in coordinator.persistentStores { try coordinator.remove(persistentStore) }
+            try close(first)
         }
-        let second = try PersistenceController(location: .file(storeURL))
+        let second = try open(location: .file(storeURL))
         let tasks = try fetch(second.container.viewContext)
         XCTAssertEqual(tasks.map(\.title), ["Keep me"])
         XCTAssertEqual(tasks.first?.priority, .high)
@@ -38,7 +52,7 @@ final class PersistenceTests: XCTestCase {
     }
 
     func testCreateUpdateCompleteDelete() throws {
-        let controller = try PersistenceController(location: .inMemory)
+        let controller = try open(location: .inMemory)
         let context = controller.container.viewContext
         let store = TaskStore(context: context)
 
@@ -60,7 +74,7 @@ final class PersistenceTests: XCTestCase {
     }
 
     func testInvalidDraftIsNotSaved() throws {
-        let controller = try PersistenceController(location: .inMemory)
+        let controller = try open(location: .inMemory)
         let store = TaskStore(context: controller.container.viewContext)
         XCTAssertThrowsError(try store.create(TaskDraft(title: "  ")))
         XCTAssertTrue(try fetch(controller.container.viewContext).isEmpty)
