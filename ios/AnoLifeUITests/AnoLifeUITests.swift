@@ -39,12 +39,16 @@ final class AnoLifeUITests: XCTestCase {
         field.tap()
         field.typeText("Water the plants")
         app.buttons["Save"].tap()
-        XCTAssertTrue(app.staticTexts["Water the plants"].waitForExistence(timeout: 5))
+        // The row is a button, so its title is the button's label, not a separate text element.
+        XCTAssertTrue(app.buttons["Water the plants"].waitForExistence(timeout: 5))
+        attachScreenshot(app, "my-day")
 
         app.terminate()
         app = launch()
+        XCTAssertTrue(app.staticTexts["Water the plants"].waitForExistence(timeout: 5), "Missing on Home")
+        attachScreenshot(app, "home")
         app.tabBars.buttons["My Day"].tap()
-        XCTAssertTrue(app.staticTexts["Water the plants"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Water the plants"].waitForExistence(timeout: 5), "Missing on My Day")
     }
 
     func testSwitchingThemes() {

@@ -26,6 +26,15 @@ jobs:
         run: xcodebuild -version && swift --version
       - name: Run tests
         run: ./scripts/test-ios.sh
+      - name: Export screenshots
+        if: always()
+        run: xcrun xcresulttool export attachments --path build/TestResults.xcresult --output-path build/screenshots
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: screenshots
+          path: build/screenshots
       - name: Upload results
         if: always()
         uses: actions/upload-artifact@v6
