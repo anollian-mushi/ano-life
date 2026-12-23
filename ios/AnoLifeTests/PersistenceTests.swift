@@ -51,6 +51,34 @@ final class PersistenceTests: XCTestCase {
         XCTAssertEqual(tasks.first?.dueDate, due)
     }
 
+    /// Opens a database made by version 0.1.0, as on the owner's iPhone.
+    func testUpgradingFromVersion1KeepsTheData() throws {
+        let modelURL = try XCTUnwrap(Bundle.main.url(forResource: "AnoLife", withExtension: "momd"))
+        let oldModel = try XCTUnwrap(NSManagedObjectModel(contentsOf: modelURL.appending(path: "AnoLife.mom")))
+        // Keeps this second model from competing for the TaskRecord class.
+        for entity in oldModel.entities { entity.managedObjectClassName = "NSManagedObject" }
+        XCTAssertNil(oldModel.entitiesByName["TaskRecord"]?.attributesByName["reminderAt"])
+
+        let coordinator = NSPersistentStoreCoordinator(managedObjectModel: oldModel)
+        let oldStore = try coordinator.addPersistentStore(type: .sqlite, at: storeURL)
+        let context = NSManagedObjectContext(concurrencyType: .mainQueueConcurrencyType)
+        context.persistentStoreCoordinator = coordinator
+        let id = UUID()
+        let old = NSEntityDescription.insertNewObject(forEntityName: "TaskRecord", into: context)
+        old.setValue(id, forKey: "id")
+        old.setValue("From 0.1.0", forKey: "title")
+        old.setValue(Int16(2), forKey: "priorityRaw")
+        try context.save()
+        try coordinator.remove(oldStore)
+
+        let upgraded = try open(location: .file(storeURL)).container.viewContext
+        let tasks = try fetch(upgraded)
+        XCTAssertEqual(tasks.map(\.id), [id])
+        XCTAssertEqual(tasks.first?.title, "From 0.1.0")
+        XCTAssertEqual(tasks.first?.priority, .high)
+        XCTAssertNil(tasks.first?.reminderAt)
+    }
+
     func testCreateUpdateCompleteDelete() throws {
         let controller = try open(location: .inMemory)
         let context = controller.container.viewContext

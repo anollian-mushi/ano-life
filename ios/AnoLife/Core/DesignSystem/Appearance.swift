@@ -5,6 +5,8 @@ import UIKit
 enum SettingsKey {
     static let appearance = "appearance"
     static let displayName = "displayName"
+    static let remindersEnabled = "remindersEnabled"
+    static let remindersShowTitles = "remindersShowTitles"
 }
 
 /// Sets the style on the windows rather than using `preferredColorScheme`,

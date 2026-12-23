@@ -17,6 +17,9 @@ struct SettingsView: View {
                 }
                 .pickerStyle(.segmented)
             }
+            Section {
+                NavigationLink("Reminders") { ReminderSettingsView() }
+            }
             Section("Your data") {
                 NavigationLink("Backup and restore") { BackupView() }
                 Text("Your data is stored on this iPhone. Deleting AnoLife deletes it, so keep a backup.")

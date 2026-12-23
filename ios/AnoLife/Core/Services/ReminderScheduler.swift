@@ -1,0 +1,63 @@
+import AnoCore
+import Foundation
+import UserNotifications
+
+/// The parts of the notification centre that are used, so tests can replace it.
+protocol NotificationScheduling {
+    func scheduledIdentifiers() async -> [String]
+    func schedule(_ request: UNNotificationRequest) async throws
+    func cancel(_ identifiers: [String])
+}
+
+struct SystemNotifications: NotificationScheduling {
+    private var center: UNUserNotificationCenter { .current() }
+
+    func scheduledIdentifiers() async -> [String] {
+        await center.pendingNotificationRequests().map(\.identifier)
+    }
+
+    func schedule(_ request: UNNotificationRequest) async throws {
+        try await center.add(request)
+    }
+
+    func cancel(_ identifiers: [String]) {
+        center.removePendingNotificationRequests(withIdentifiers: identifiers)
+        center.removeDeliveredNotifications(withIdentifiers: identifiers)
+    }
+}
+
+/// Makes the scheduled notifications match the tasks.
+struct ReminderScheduler {
+    private static let prefix = "task-"
+
+    var notifications: NotificationScheduling = SystemNotifications()
+
+    /// One notification per task: the identifier comes from the task, so scheduling
+    /// again replaces the old notification and never adds a duplicate.
+    func sync(_ reminders: [PlannedReminder], showsTitles: Bool, now: Date = Date()) async {
+        let wanted = ReminderPlan.upcoming(reminders, now: now)
+        let wantedIDs = Set(wanted.map(Self.identifier))
+        let stale = await notifications.scheduledIdentifiers()
+            .filter { $0.hasPrefix(Self.prefix) && !wantedIDs.contains($0) }
+        if !stale.isEmpty { notifications.cancel(stale) }
+
+        for reminder in wanted {
+            let content = UNMutableNotificationContent()
+            content.title = showsTitles ? reminder.title : "Task reminder"
+            content.body = showsTitles ? "Task reminder" : "Open AnoLife to see it."
+            content.sound = .default
+            // The time zone is part of the trigger, so it fires at the same moment after travelling.
+            var calendar = Calendar(identifier: .gregorian)
+            calendar.timeZone = .current
+            let components = calendar.dateComponents([.calendar, .timeZone, .year, .month, .day, .hour, .minute, .second], from: reminder.date)
+            let trigger = UNCalendarNotificationTrigger(dateMatching: components, repeats: false)
+            // Without permission iOS rejects the request; it is scheduled at the next sync after permission is given.
+            try? await notifications.schedule(
+                UNNotificationRequest(identifier: Self.identifier(reminder), content: content, trigger: trigger))
+        }
+    }
+
+    private static func identifier(_ reminder: PlannedReminder) -> String {
+        prefix + reminder.taskID.uuidString
+    }
+}

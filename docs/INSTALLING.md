@@ -22,4 +22,10 @@ You need a computer (Windows or Mac), a cable, and iOS 17 or later.
 - The app stops opening after 7 days until it is installed again the same way. The data stays.
 - Only a few sideloaded apps can be active on one iPhone at a time (commonly three).
 
-These steps have not yet been confirmed with AnoLife on a real iPhone.
+Installing this way was confirmed on an iPhone 12 with version 0.1.0.
+
+## Widgets
+
+Keep app extensions when signing: an option that removes them also removes the widgets. If a
+widget keeps saying "Open AnoLife to set up this widget" after opening the app, the signing
+removed the App Group. The app and its data are not affected.

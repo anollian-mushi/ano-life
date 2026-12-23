@@ -7,6 +7,7 @@ final class BackupTests: XCTestCase {
         let task = BackupDocument.Task(
             id: UUID(), title: "Soma \"kitabu\" 📖", notes: "line 1\nline 2", priority: 2, isCompleted: true,
             dueDate: Date(timeIntervalSinceReferenceDate: 800_000_000.123456789),
+            reminderAt: Date(timeIntervalSinceReferenceDate: 800_000_001),
             completedAt: Date(timeIntervalSinceReferenceDate: 1.0 / 3.0), createdAt: Date(), updatedAt: nil)
         return BackupDocument(createdAt: Date(), appVersion: "0.1.0",
                               settings: .init(displayName: "Sam", appearance: "dark"), tasks: tasks ?? [task])
@@ -55,6 +56,21 @@ final class BackupTests: XCTestCase {
         assertDecode(try sample(tasks: [task, task]).encoded(), throws: .damaged)
         task.priority = 7
         assertDecode(try sample(tasks: [task]).encoded(), throws: .damaged)
+    }
+
+    /// The exact shape written by AnoLife 0.1.0. It must stay readable forever.
+    func testReadsVersion1() throws {
+        let file = """
+        {"appVersion":"0.1.0","createdAt":800000000.5,"format":"com.anodomino.anolife.backup",
+         "settings":{"appearance":"dark","displayName":""},
+         "tasks":[{"createdAt":800000000.25,"dueDate":800000100,"id":"00000000-0000-0000-0000-000000000001",
+                   "isCompleted":false,"notes":"n","priority":2,"title":"Example","updatedAt":800000000.25}],
+         "version":1}
+        """
+        let document = try BackupDocument.decode(Data(file.utf8))
+        XCTAssertEqual(document.tasks.map(\.title), ["Example"])
+        XCTAssertNil(document.tasks[0].reminderAt)
+        XCTAssertEqual(document.settings.appearance, "dark")
     }
 
     func testFileName() {

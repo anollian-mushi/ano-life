@@ -1,0 +1,132 @@
+import AnoCore
+import CoreData
+import SwiftUI
+import UserNotifications
+import XCTest
+@testable import AnoLife
+
+private final class FakeNotifications: NotificationScheduling {
+    var requests: [String: UNNotificationRequest] = [:]
+    func scheduledIdentifiers() async -> [String] { Array(requests.keys) }
+    func schedule(_ request: UNNotificationRequest) async throws { requests[request.identifier] = request }
+    func cancel(_ identifiers: [String]) { identifiers.forEach { requests[$0] = nil } }
+}
+
+@MainActor
+final class AppServicesTests: XCTestCase {
+    private var directory: URL!
+    private var exchange: WidgetExchange!
+    private var controller: PersistenceController!
+    private var store: TaskStore!
+    private var notifications: FakeNotifications!
+    private var defaults: UserDefaults!
+    private var suite: String!
+    private var services: AppServices!
+
+    override func setUp() async throws {
+        directory = URL.temporaryDirectory.appending(path: UUID().uuidString, directoryHint: .isDirectory)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        exchange = WidgetExchange(directory: directory)
+        controller = try PersistenceController(location: .inMemory)
+        store = TaskStore(context: controller.container.viewContext)
+        notifications = FakeNotifications()
+        suite = "test-\(UUID().uuidString)"
+        defaults = UserDefaults(suiteName: suite)
+        services = AppServices(context: controller.container.viewContext, exchange: exchange,
+                               scheduler: ReminderScheduler(notifications: notifications), defaults: defaults)
+    }
+
+    override func tearDown() async throws {
+        await services.waitUntilIdle()
+        services = nil
+        defaults.removePersistentDomain(forName: suite)
+        try FileManager.default.removeItem(at: directory)
+    }
+
+    private func settle() async {
+        services.refresh()
+        await services.waitUntilIdle()
+    }
+
+    func testTheAppGroupIsAvailable() {
+        XCTAssertNotNil(SharedContainer.exchange)
+    }
+
+    func testWidgetsGetTheRealTasks() async throws {
+        let task = try store.create(TaskDraft(title: "Open"))
+        try store.toggleCompletion(store.create(TaskDraft(title: "Done")))
+        await settle()
+        let snapshot = try XCTUnwrap(exchange.snapshot())
+        XCTAssertEqual(snapshot.openTasks.map(\.id), [task.id])
+        XCTAssertEqual(snapshot.summary(at: Date()).completedToday, 1)
+    }
+
+    func testCompletionFromAWidgetReachesTheDatabase() async throws {
+        let task = try store.create(TaskDraft(title: "Tick me", reminderAt: Date(timeIntervalSinceNow: 600)))
+        await settle()
+        let moment = Date(timeIntervalSinceNow: -60)
+        try exchange.add(PendingCompletion(taskID: XCTUnwrap(task.id), completedAt: moment))
+
+        services.becameActive()
+        await services.waitUntilIdle()
+        XCTAssertTrue(task.isCompleted)
+        XCTAssertEqual(task.completedAt, moment)
+        XCTAssertEqual(exchange.pendingCompletions(), [])
+        XCTAssertEqual(exchange.snapshot()?.openTasks, [])
+        XCTAssertEqual(notifications.requests.count, 0)
+    }
+
+    func testRemindersFollowTheTaskWithoutDuplicates() async throws {
+        let date = Date(timeIntervalSinceNow: 3600)
+        let task = try store.create(TaskDraft(title: "Call", reminderAt: date))
+        await settle()
+        await settle()
+        XCTAssertEqual(notifications.requests.count, 1)
+        let request = try XCTUnwrap(notifications.requests.values.first)
+        XCTAssertEqual(request.content.title, "Call")
+        let fires = try XCTUnwrap((request.trigger as? UNCalendarNotificationTrigger)?.nextTriggerDate())
+        XCTAssertEqual(fires.timeIntervalSince(date), 0, accuracy: 1)
+
+        defaults.set(false, forKey: SettingsKey.remindersShowTitles)
+        await settle()
+        XCTAssertEqual(notifications.requests.values.first?.content.title, "Task reminder")
+
+        try store.toggleCompletion(task)
+        await settle()
+        XCTAssertEqual(notifications.requests.count, 0)
+    }
+
+    func testTurningRemindersOffCancelsThem() async throws {
+        try store.create(TaskDraft(title: "Call", reminderAt: Date(timeIntervalSinceNow: 3600)))
+        await settle()
+        XCTAssertEqual(notifications.requests.count, 1)
+        defaults.set(false, forKey: SettingsKey.remindersEnabled)
+        await settle()
+        XCTAssertEqual(notifications.requests.count, 0)
+    }
+
+    /// Pictures of the widget layouts at iPhone 12 sizes, attached to the test results.
+    func testWidgetPictures() throws {
+        let now = Date()
+        let titles = ["Water the plants", "Prepare the presentation for the Monday meeting", "Buy bread", "Read", "Call home"]
+        let items = titles.enumerated().map { index, title in
+            WidgetSnapshot.Item(id: UUID(), title: title,
+                                dueDate: index < 3 ? now.addingTimeInterval(Double(index - 1) * 86_400) : nil, createdAt: now)
+        }
+        let snapshot = WidgetSnapshot(openTasks: items, completions: [now])
+        let empty = WidgetSnapshot(openTasks: [], completions: [])
+        try attach("widget-today", CGSize(width: 158, height: 158), TodayWidgetView(snapshot: snapshot, date: now))
+        try attach("widget-today-empty", CGSize(width: 158, height: 158), TodayWidgetView(snapshot: empty, date: now))
+        try attach("widget-tasks", CGSize(width: 338, height: 158), TasksWidgetView(snapshot: snapshot, date: now, limit: 3))
+        try attach("widget-setup", CGSize(width: 158, height: 158), WidgetUnavailableView())
+    }
+
+    private func attach(_ name: String, _ size: CGSize, _ view: some View) throws {
+        let renderer = ImageRenderer(content: view.padding(16).frame(width: size.width, height: size.height).background(.white))
+        renderer.scale = 3
+        let attachment = XCTAttachment(image: try XCTUnwrap(renderer.uiImage))
+        attachment.name = name
+        attachment.lifetime = .keepAlways
+        add(attachment)
+    }
+}

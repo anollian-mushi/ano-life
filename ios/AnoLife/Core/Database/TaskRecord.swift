@@ -9,6 +9,7 @@ final class TaskRecord: NSManagedObject, Identifiable {
     @NSManaged var priorityRaw: Int16
     @NSManaged var isCompleted: Bool
     @NSManaged var dueDate: Date?
+    @NSManaged var reminderAt: Date?
     @NSManaged var completedAt: Date?
     @NSManaged var createdAt: Date?
     @NSManaged var updatedAt: Date?

@@ -12,7 +12,7 @@ struct BackupService {
         let tasks = try context.fetch(TaskRecord.fetchRequest()).map { task in
             BackupDocument.Task(
                 id: task.id ?? UUID(), title: task.title, notes: task.notes, priority: task.priority.rawValue,
-                isCompleted: task.isCompleted, dueDate: task.dueDate, completedAt: task.completedAt,
+                isCompleted: task.isCompleted, dueDate: task.dueDate, reminderAt: task.reminderAt, completedAt: task.completedAt,
                 createdAt: task.createdAt, updatedAt: task.updatedAt)
         }
         return BackupDocument(
@@ -43,6 +43,7 @@ struct BackupService {
                 task.priorityRaw = saved.priority
                 task.isCompleted = saved.isCompleted
                 task.dueDate = saved.dueDate
+                task.reminderAt = saved.reminderAt
                 task.completedAt = saved.completedAt
                 task.createdAt = saved.createdAt
                 task.updatedAt = saved.updatedAt

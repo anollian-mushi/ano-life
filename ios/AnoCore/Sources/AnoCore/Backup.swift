@@ -7,7 +7,8 @@ import Foundation
 public struct BackupDocument: Codable, Equatable, Sendable {
     public static let formatIdentifier = "com.anodomino.anolife.backup"
     /// Raise this when the format changes, and keep reading every older version.
-    public static let currentVersion = 1
+    /// 1: tasks and settings. 2: adds `reminderAt` to tasks.
+    public static let currentVersion = 2
     public static let maximumFileSize = 100 * 1024 * 1024
 
     public struct Settings: Codable, Equatable, Sendable {
@@ -27,18 +28,20 @@ public struct BackupDocument: Codable, Equatable, Sendable {
         public var priority: Int16
         public var isCompleted: Bool
         public var dueDate: Date?
+        public var reminderAt: Date?
         public var completedAt: Date?
         public var createdAt: Date?
         public var updatedAt: Date?
 
         public init(id: UUID, title: String, notes: String, priority: Int16, isCompleted: Bool,
-                    dueDate: Date?, completedAt: Date?, createdAt: Date?, updatedAt: Date?) {
+                    dueDate: Date?, reminderAt: Date?, completedAt: Date?, createdAt: Date?, updatedAt: Date?) {
             self.id = id
             self.title = title
             self.notes = notes
             self.priority = priority
             self.isCompleted = isCompleted
             self.dueDate = dueDate
+            self.reminderAt = reminderAt
             self.completedAt = completedAt
             self.createdAt = createdAt
             self.updatedAt = updatedAt

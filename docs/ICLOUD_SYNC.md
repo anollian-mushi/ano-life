@@ -21,6 +21,9 @@ The data model follows CloudKit's rules so this can be added.
 
 ## To check on a real iPhone
 
+The owner confirmed backup to iCloud Drive, restore, and step 2 on an iPhone 12 with version
+0.1.0 (build 5) on 2026-12-24. Steps 3 to 5 have not been reported.
+
 1. Choose a folder in iCloud Drive and back up; find the file in the Files app.
 2. Restart the iPhone and back up again without choosing the folder.
 3. Back up in Airplane Mode, reconnect, and check that the file appears on icloud.com.

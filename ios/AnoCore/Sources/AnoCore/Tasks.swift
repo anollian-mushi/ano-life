@@ -23,12 +23,16 @@ public struct TaskDraft: Equatable, Sendable {
     public var priority: TaskPriority
     /// A calendar day. The time of day carries no meaning.
     public var dueDate: Date?
+    /// An exact moment, independent of time zone changes.
+    public var reminderAt: Date?
 
-    public init(title: String = "", notes: String = "", priority: TaskPriority = .normal, dueDate: Date? = nil) {
+    public init(title: String = "", notes: String = "", priority: TaskPriority = .normal, dueDate: Date? = nil,
+                reminderAt: Date? = nil) {
         self.title = title
         self.notes = notes
         self.priority = priority
         self.dueDate = dueDate
+        self.reminderAt = reminderAt
     }
 
     public enum ValidationError: Error, Equatable {

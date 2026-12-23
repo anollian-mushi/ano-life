@@ -7,6 +7,8 @@ enum AppTab: Hashable {
 /// Five tabs fit every iPhone without a "More" screen. The assistant and
 /// settings are reached from the navigation bar. See docs/decisions/0003.
 struct RootView: View {
+    @EnvironmentObject private var services: AppServices
+    @Environment(\.scenePhase) private var scenePhase
     @State private var selection: AppTab = .home
 
     var body: some View {
@@ -16,6 +18,17 @@ struct RootView: View {
             tab(.money, "My Money", "banknote") { RoadmapView(module: .money) }
             tab(.mind, "My Mind", "brain") { RoadmapView(module: .mind) }
             tab(.entertainment, "Cinema", "film") { RoadmapView(module: .cinema) }
+        }
+        .onChange(of: scenePhase, initial: true) {
+            if scenePhase == .active { services.becameActive() }
+        }
+        .onOpenURL { url in
+            if url.host() == "day" { selection = .day }
+        }
+        .onChange(of: services.wantsMyDay, initial: true) {
+            guard services.wantsMyDay else { return }
+            selection = .day
+            services.wantsMyDay = false
         }
     }
 

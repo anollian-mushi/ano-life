@@ -95,6 +95,7 @@ struct TaskListView: View {
         let parts: [String] = [
             task.priority == .normal ? nil : "\(task.priority.title) priority",
             task.dueDate.map { "Due \($0.formatted(date: .abbreviated, time: .omitted))" },
+            task.reminderAt.flatMap { $0 > Date() && !task.isCompleted ? "Reminder \($0.formatted(date: .abbreviated, time: .shortened))" : nil },
         ].compactMap { $0 }
         if !parts.isEmpty {
             Text(parts.joined(separator: " · "))
