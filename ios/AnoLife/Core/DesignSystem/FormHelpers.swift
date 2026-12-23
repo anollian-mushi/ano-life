@@ -4,11 +4,11 @@ import SwiftUI
 extension Error {
     /// Words for the user.
     var userMessage: String {
-        switch self {
-        case DraftError.emptyTitle: "Enter a title."
-        case DraftError.titleTooLong: "Titles can be up to \(TaskDraft.maximumTitleLength) characters."
-        case DraftError.endsBeforeStart: "The end must not be before the start."
-        default: localizedDescription
+        guard let error = self as? DraftError else { return localizedDescription }
+        switch error {
+        case .emptyTitle: return "Enter a title."
+        case .titleTooLong: return "Titles can be up to \(TaskDraft.maximumTitleLength) characters."
+        case .endsBeforeStart: return "The end must not be before the start."
         }
     }
 }
