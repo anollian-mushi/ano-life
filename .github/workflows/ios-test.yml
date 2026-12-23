@@ -15,8 +15,13 @@ concurrency:
 
 jobs:
   test:
-    name: test (iPhone 12)
-    runs-on: macos-26
+    name: test (iPhone 12, ${{ matrix.runner }})
+    # Apple silicon Macs are sometimes all taken, so the same tests also queue for an Intel Mac.
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-26, macos-26-intel]
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 45
     env:
       DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
@@ -40,13 +45,13 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v6
         with:
-          name: screenshots
+          name: screenshots-${{ matrix.runner }}
           path: build/screenshots
       - name: Upload results
         if: always()
         uses: actions/upload-artifact@v6
         with:
-          name: test-results
+          name: test-results-${{ matrix.runner }}
           path: |
             build/TestResults.xcresult
             build/test.log
