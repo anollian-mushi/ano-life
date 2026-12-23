@@ -30,5 +30,8 @@ not touch real tasks. Release builds ignore it. Settings such as theme are share
 
 ## Troubleshooting CI
 
-Download the `test-results` artifact and open the `.xcresult` in Xcode; `test.log` has
+Tests run on two simulated iPhones side by side: iPhone 17 Pro Max (`big`) and iPhone SE
+(`small`). Pictures of the screens are in `screenshots-big` and `screenshots-small`.
+
+Download a `test-results-*` artifact and open the `.xcresult` in Xcode; `test.log` has
 the full compiler output.
