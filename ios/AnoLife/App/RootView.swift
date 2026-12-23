@@ -16,7 +16,7 @@ struct RootView: View {
             tab(.home, "Home", "house") { DashboardView(selection: $selection) }
             tab(.day, "My Day", "checklist") { MyDayView() }
             tab(.money, "My Money", "banknote") { MoneyView() }
-            tab(.mind, "My Mind", "brain") { RoadmapView(module: .mind) }
+            tab(.mind, "My Mind", "brain") { MindView() }
             tab(.entertainment, "Cinema", "film") { RoadmapView(module: .cinema) }
         }
         .onChange(of: scenePhase, initial: true) {
@@ -25,6 +25,7 @@ struct RootView: View {
         .onOpenURL { url in
             if url.host() == "day" { selection = .day }
             if url.host() == "money" { selection = .money }
+            if url.host() == "mind" { selection = .mind }
         }
         .onChange(of: services.wantsMyDay, initial: true) {
             guard services.wantsMyDay else { return }

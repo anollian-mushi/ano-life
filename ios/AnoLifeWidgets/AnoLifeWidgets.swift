@@ -8,6 +8,7 @@ struct AnoLifeWidgets: WidgetBundle {
         TodayWidget()
         TasksWidget()
         MoneyWidget()
+        LearningWidget()
     }
 }
 
@@ -82,6 +83,25 @@ struct MoneyWidget: Widget {
         .configurationDisplayName("Money")
         .description("This month's income and expenses. Off until you allow it in AnoLife.")
         .supportedFamilies([.systemSmall])
+    }
+}
+
+struct LearningWidget: Widget {
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: "LearningWidget", provider: SnapshotProvider()) { entry in
+            Group {
+                if let snapshot = entry.snapshot {
+                    LearningWidgetView(snapshot: snapshot, date: entry.date)
+                } else {
+                    WidgetUnavailableView()
+                }
+            }
+            .containerBackground(.background, for: .widget)
+            .widgetURL(URL(string: "anolife://mind"))
+        }
+        .configurationDisplayName("Learning")
+        .description("Your daily challenge, learning streak and flashcards to review.")
+        .supportedFamilies([.systemSmall, .systemMedium])
     }
 }
 

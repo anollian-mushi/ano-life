@@ -49,6 +49,7 @@ struct DashboardView: View {
         case .tasks: pendingTasks
         case .goals: openGoals
         case .money: money(now)
+        case .learning: LearningCard(now: now) { selection = .mind }
         }
     }
 
@@ -132,6 +133,29 @@ struct DashboardView: View {
             Text(label).font(.footnote).foregroundStyle(.secondary)
         }
         .accessibilityElement(children: .combine)
+    }
+}
+
+private struct LearningCard: View {
+    let now: Date
+    let open: () -> Void
+
+    @FetchRequest(sortDescriptors: []) private var cards: FetchedResults<CardRecord>
+    @FetchRequest(sortDescriptors: []) private var sessions: FetchedResults<SessionRecord>
+    @FetchRequest(sortDescriptors: []) private var reviews: FetchedResults<ReviewRecord>
+    @FetchRequest(sortDescriptors: []) private var attempts: FetchedResults<AttemptRecord>
+    @FetchRequest(sortDescriptors: []) private var notes: FetchedResults<NoteRecord>
+    @FetchRequest(sortDescriptors: []) private var quizzes: FetchedResults<QuizRecord>
+
+    var body: some View {
+        let overview = LearningOverview(cards: Array(cards), sessions: Array(sessions), reviews: Array(reviews),
+                                        attempts: Array(attempts), notes: Array(notes), quizzes: Array(quizzes), now: now)
+        Card(title: DashboardSection.learning.title, systemImage: "brain") {
+            LabeledContent("Flashcards due", value: "\(overview.dueCount)")
+            LabeledContent("Streak", value: "\(overview.streak) \(overview.streak == 1 ? "day" : "days")")
+            if let challenge = overview.challenge { Text(challenge.prompt).foregroundStyle(.secondary) }
+            Button("Open My Mind", action: open)
+        }
     }
 }
 

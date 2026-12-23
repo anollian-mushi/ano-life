@@ -49,14 +49,41 @@ public struct WidgetSnapshot: Codable, Equatable, Sendable {
         }
     }
 
+    public struct Learning: Codable, Equatable, Sendable {
+        public struct Challenge: Codable, Equatable, Sendable {
+            public var day: Date
+            public var prompt: String
+
+            public init(day: Date, prompt: String) {
+                self.day = day
+                self.prompt = prompt
+            }
+        }
+
+        /// When each flashcard returns.
+        public var dueDates: [Date]
+        /// Recent days with learning.
+        public var days: [Date]
+        /// Today's and the next days' challenges.
+        public var challenges: [Challenge]
+
+        public init(dueDates: [Date], days: [Date], challenges: [Challenge]) {
+            self.dueDates = dueDates
+            self.days = days
+            self.challenges = challenges
+        }
+    }
+
     public var openTasks: [Item]
     /// When recent tasks were completed. Used only to count today's.
     public var completions: [Date]
     /// Unfinished activities in the coming days, by start time.
     public var events: [Event]?
     public var finance: Finance?
+    public var learning: Learning?
 
-    public init(openTasks: [Item], completions: [Date], events: [Event]? = nil, finance: Finance? = nil) {
+    public init(openTasks: [Item], completions: [Date], events: [Event]? = nil, finance: Finance? = nil, learning: Learning? = nil) {
+        self.learning = learning
         self.finance = finance
         self.events = events
         self.openTasks = openTasks

@@ -18,7 +18,8 @@ concurrency:
 
 jobs:
   archive:
-    runs-on: macos-26
+    # Intel Macs have had shorter queues, and the result is the same arm64 app.
+    runs-on: macos-26-intel
     timeout-minutes: 45
     env:
       DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer

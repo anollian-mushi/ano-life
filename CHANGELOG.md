@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.0 (unreleased)
+
+- My Mind: notes with tags, links and attachments; flashcards with spaced repetition; subjects with
+  objectives and a study timer; quizzes; a daily challenge and learning streak.
+- Learning widget and optional review reminders.
+- Backup format 5; formats 1 to 4 can still be restored.
+
 ## 0.4.0 (unreleased)
 
 - My Money: income, expenses, repeating payments, budgets, savings goals, investments, reports with

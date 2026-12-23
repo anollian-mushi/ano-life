@@ -201,6 +201,10 @@ final class AppServicesTests: XCTestCase {
         try attach("widget-tasks", CGSize(width: 338, height: 158), TasksWidgetView(snapshot: snapshot, date: now, limit: 3))
         let finance = WidgetSnapshot(openTasks: [], completions: [], finance: .init(month: now, income: "TZS 1,250,000", expenses: "TZS 830,500", balance: "TZS 419,500"))
         try attach("widget-money", CGSize(width: 158, height: 158), MoneyWidgetView(snapshot: finance, date: now))
+        let learning = WidgetSnapshot(openTasks: [], completions: [], learning: .init(
+            dueDates: [now, now], days: [now, now.addingTimeInterval(-86_400)],
+            challenges: [.init(day: now, prompt: "Explain “How photosynthesis works” in your own words, then compare with your note.")]))
+        try attach("widget-learning", CGSize(width: 158, height: 158), LearningWidgetView(snapshot: learning, date: now))
         try attach("widget-money-off", CGSize(width: 158, height: 158), MoneyWidgetView(snapshot: empty, date: now))
         try attach("widget-setup", CGSize(width: 158, height: 158), WidgetUnavailableView())
     }

@@ -108,11 +108,34 @@ final class AppServices: NSObject, ObservableObject {
         let tasks = try context.fetch(TaskRecord.fetchRequest()).filter { !$0.isCompleted }
         let activities = try context.fetch(ActivityRecord.fetchRequest()).filter { !$0.isCompleted }
         let goals = try context.fetch(GoalRecord.fetchRequest()).filter { !$0.isCompleted }
+        var reviews: [PlannedReminder] = []
+        if defaults.bool(forKey: SettingsKey.reviewReminder) {
+            let time = defaults.object(forKey: SettingsKey.reviewReminderTime) as? Int ?? SettingsKey.defaultReviewReminderTime
+            let due = try context.fetch(CardRecord.fetchRequest()).compactMap(\.dueAt)
+            reviews = ReminderPlan.reviews(dueDates: due, hour: time / 60, minute: time % 60, now: Date())
+        }
         let payments = try context.fetch(RepeatingRecord.fetchRequest())
         return tasks.compactMap { reminder(.task, $0.id, $0.title, $0.reminderAt) }
             + activities.compactMap { reminder(.activity, $0.id, $0.title, $0.reminderAt) }
             + goals.compactMap { reminder(.goal, $0.id, $0.title, $0.reminderAt) }
             + payments.compactMap { reminder(.payment, $0.id, $0.name, $0.reminderAt) }
+            + reviews
+    }
+
+    private func makeLearning(_ now: Date) throws -> WidgetSnapshot.Learning {
+        let calendar = Calendar.current, today = calendar.startOfDay(for: now)
+        let cards = try context.fetch(CardRecord.fetchRequest())
+        let days = LearningOverview.learningDates(
+            sessions: try context.fetch(SessionRecord.fetchRequest()), reviews: try context.fetch(ReviewRecord.fetchRequest()),
+            attempts: try context.fetch(AttemptRecord.fetchRequest())).map { calendar.startOfDay(for: $0) }
+        let candidates = LearningOverview.candidates(
+            cards: cards, notes: try context.fetch(NoteRecord.fetchRequest()), quizzes: try context.fetch(QuizRecord.fetchRequest()))
+        return .init(
+            dueDates: cards.compactMap(\.dueAt).sorted(), days: Array(Set(days).sorted().suffix(400)),
+            challenges: (0..<4).compactMap { offset in
+                guard let day = calendar.date(byAdding: .day, value: offset, to: today) else { return nil }
+                return DailyChallenge.pick(from: candidates, on: day).map { .init(day: day, prompt: $0.prompt) }
+            })
     }
 
     /// Nothing about money leaves the app unless the user turned it on.
@@ -145,7 +168,8 @@ final class AppServices: NSObject, ObservableObject {
             },
             completions: tasks.filter(\.isCompleted).compactMap(\.completedAt).filter { $0 > recently }.sorted(),
             events: events,
-            finance: try makeFinance(now))
+            finance: try makeFinance(now),
+            learning: try makeLearning(now))
     }
 }
 

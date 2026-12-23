@@ -79,6 +79,19 @@ final class SigningProfileTests: XCTestCase {
 }
 
 final class ReminderPlanTests: XCTestCase {
+    func testReviewReminders() {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "UTC")!
+        let now = Date(timeIntervalSince1970: 1_773_144_000) // Tuesday 2026-03-10 12:00 UTC
+        func plan(_ due: [Date]) -> [PlannedReminder] { ReminderPlan.reviews(dueDates: due, hour: 9, minute: 0, now: now, calendar: calendar) }
+        XCTAssertEqual(plan([]), [])
+        let result = plan([now, now.addingTimeInterval(3 * 86_400)])
+        XCTAssertEqual(result.count, 6, "today's time has passed")
+        XCTAssertEqual(result.first?.title, "1 flashcard to review")
+        XCTAssertEqual(result.last?.title, "2 flashcards to review")
+        XCTAssertEqual(Set(result.map(\.identifier)).count, 6)
+    }
+
     func testKeepsSoonestFutureReminders() {
         let now = Date(timeIntervalSince1970: 0)
         let all = [30, -5, 10, 0, 20].map { PlannedReminder(kind: .task, itemID: UUID(), title: "", date: now.addingTimeInterval($0)) }

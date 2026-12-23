@@ -12,6 +12,10 @@ Completing a repeating task creates the next one; unticking removes it again unl
 
 **GoalRecord** has many **MilestoneRecord** (deleted with the goal). `completedAt` marks both as done.
 
+**My Mind**: SubjectRecord (objectives and sessions are deleted with it; notes, cards and quizzes
+are kept), NoteRecord (attachments; links to other notes), CardRecord (ReviewRecord), QuizRecord
+(QuestionRecord, AttemptRecord). Large attachments are kept in separate files by Core Data.
+
 **My Money**: TransactionRecord, RepeatingRecord, BudgetRecord, SavingRecord (has many
 ContributionRecord), InvestmentRecord. Amounts are decimal **text**, because SQLite would store them
 as binary floating point. Currencies are never mixed in a total. A starting balance is a transaction
@@ -35,6 +39,7 @@ Reminders are exact moments.
 | `AnoLife 2` | 0.2.0 | Adds `reminderAt` (lightweight) |
 | `AnoLife 3` | 0.3.0 | Adds `category`, `recurrence`, `nextOccurrenceID`; activities, goals, milestones (lightweight) |
 | `AnoLife 4` | 0.4.0 | Adds the My Money entities (lightweight) |
+| `AnoLife 5` | 0.5.0 | Adds the My Mind entities (lightweight) |
 
 Never edit a shipped model version. Add a new `.xcdatamodel` version and prefer
 lightweight migration (enabled). A migration test with a store from the previous version
