@@ -36,6 +36,7 @@ To run on a device, copy your team ID into `ios/Config/Local.xcconfig`:
 - [Assessment and plan](docs/ASSESSMENT.md)
 - [Architecture](docs/ARCHITECTURE.md)
 - [Database](docs/DATABASE.md)
+- [Installing with Sideloadly](docs/INSTALLING.md)
 - [Building and CI](docs/BUILDING.md)
 - [Security and privacy](docs/SECURITY.md)
 - [Decisions](docs/decisions/)

@@ -1,0 +1,25 @@
+# Installing on an iPhone with Sideloadly
+
+The IPA from CI is unsigned. Sideloadly signs it with your own Apple ID while installing.
+You need a computer (Windows or Mac), a cable, and iOS 17 or later.
+
+1. Unzip the download from GitHub Actions to get `AnoLife-unsigned.ipa`.
+2. Connect the iPhone, unlock it, and tap **Trust** if asked.
+3. In Sideloadly, choose the IPA and your iPhone, enter your Apple ID, and press **Start**.
+4. First time only, on the iPhone:
+   - Settings → General → VPN & Device Management → your Apple ID → **Trust**.
+   - Settings → Privacy & Security → **Developer Mode** → on, then restart.
+
+## Updating without losing data
+
+- Install the new IPA **over** the old app. Do not delete AnoLife first: that erases its data.
+- Always use the **same Apple ID** and leave the bundle ID setting unchanged. Otherwise iOS
+  treats it as a different app with empty data.
+- Make a backup in AnoLife first (Settings → Backup and restore).
+
+## Limits of a free Apple ID (set by Apple)
+
+- The app stops opening after 7 days until it is installed again the same way. The data stays.
+- Only a few sideloaded apps can be active on one iPhone at a time (commonly three).
+
+These steps have not yet been confirmed with AnoLife on a real iPhone.
