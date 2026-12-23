@@ -39,7 +39,9 @@ struct SnapshotProvider: TimelineProvider {
 
     private func current() -> WidgetSnapshot? {
         guard let exchange = SharedContainer.exchange else { return nil }
-        return exchange.snapshot()?.applying(exchange.pendingCompletions())
+        guard let snapshot = exchange.snapshot() else { return nil }
+        exchange.markSeen(at: Date())
+        return snapshot.applying(exchange.pendingCompletions())
     }
 }
 

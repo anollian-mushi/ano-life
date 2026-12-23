@@ -1,6 +1,11 @@
 # Changelog
 
-## 0.2.0 (unreleased)
+## 0.2.1 (unreleased)
+
+- Widgets can share data through the keychain when the App Group is missing.
+- Settings → Widgets shows whether sharing works.
+
+## 0.2.0
 
 - Today and Tasks widgets; tasks can be ticked off in the widget.
 - Task reminders, with settings to turn them off or hide task names.
