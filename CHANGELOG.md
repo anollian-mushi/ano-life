@@ -1,6 +1,11 @@
 # Changelog
 
-## 0.2.1 (unreleased)
+## 0.2.2 (unreleased)
+
+- Larger area for ticking and unticking tasks; swipe right or use the task's page as well.
+- An old tick from a widget no longer overrides a newer change in the app.
+
+## 0.2.1
 
 - Widgets can share data through the keychain when the App Group is missing.
 - Settings → Widgets shows whether sharing works.

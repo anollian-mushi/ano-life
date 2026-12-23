@@ -58,13 +58,15 @@ struct TaskListView: View {
     }
 
     private func row(_ task: TaskRecord) -> some View {
-        HStack(spacing: Theme.Spacing.medium) {
+        HStack(spacing: 0) {
             Button {
                 perform { try $0.toggleCompletion(task) }
             } label: {
                 Image(systemName: task.isCompleted ? "checkmark.circle.fill" : "circle")
-                    .font(.title3)
-                    .frame(minWidth: 44, minHeight: 44)
+                    .font(.title2)
+                    // The whole area up to the title reacts, not only the drawn circle.
+                    .frame(minWidth: 56, minHeight: 48)
+                    .contentShape(Rectangle())
             }
             .buttonStyle(.borderless)
             .accessibilityLabel(task.isCompleted ? "Mark \(task.title) as not done" : "Mark \(task.title) as done")
@@ -78,10 +80,18 @@ struct TaskListView: View {
                         .foregroundStyle(task.isCompleted ? Color.secondary : Color.primary)
                     detail(task)
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
+                .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.borderless)
+        }
+        .listRowInsets(EdgeInsets(top: 4, leading: 4, bottom: 4, trailing: 16))
+        .swipeActions(edge: .leading, allowsFullSwipe: true) {
+            Button(task.isCompleted ? "Not done" : "Done",
+                   systemImage: task.isCompleted ? "arrow.uturn.backward" : "checkmark") {
+                perform { try $0.toggleCompletion(task) }
+            }
+            .tint(task.isCompleted ? .orange : .green)
         }
         .swipeActions {
             Button("Delete", systemImage: "trash", role: .destructive) {

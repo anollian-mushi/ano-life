@@ -43,6 +43,11 @@ struct TaskEditorView: View {
                     TextField("Notes", text: $draft.notes, axis: .vertical)
                         .lineLimit(3...8)
                 }
+                if let task, task.isCompleted {
+                    Section {
+                        Button("Mark as not done", systemImage: "arrow.uturn.backward") { reopen(task) }
+                    }
+                }
                 Section {
                     Picker("Priority", selection: $draft.priority) {
                         ForEach(TaskPriority.allCases) { Text($0.title).tag($0) }
@@ -96,6 +101,15 @@ struct TaskEditorView: View {
             } message: {
                 Text(errorMessage ?? "")
             }
+        }
+    }
+
+    private func reopen(_ task: TaskRecord) {
+        do {
+            try TaskStore(context: context).toggleCompletion(task)
+            dismiss()
+        } catch {
+            errorMessage = error.localizedDescription
         }
     }
 

@@ -29,12 +29,13 @@ struct TaskStore {
         try save()
     }
 
-    /// Records tasks that were ticked off in a widget, in one save. Unknown tasks are ignored.
+    /// Records tasks that were ticked off in a widget, in one save. Unknown tasks are ignored,
+    /// and so is a tick older than the last change made in the app: the newer action wins.
     func record(_ completions: [PendingCompletion]) throws {
         for completion in completions {
             let request = TaskRecord.fetchRequest()
             request.predicate = NSPredicate(format: "id == %@ AND isCompleted == NO", completion.taskID as CVarArg)
-            for task in try context.fetch(request) {
+            for task in try context.fetch(request) where completion.completedAt >= task.updatedAt ?? .distantPast {
                 task.isCompleted = true
                 task.completedAt = completion.completedAt
                 task.updatedAt = now()
