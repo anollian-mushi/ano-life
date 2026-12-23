@@ -55,11 +55,11 @@ final class TaskDraftTests: XCTestCase {
 
     func testRejectsBlankAndOverlongTitles() {
         XCTAssertThrowsError(try TaskDraft(title: "   ").validated()) {
-            XCTAssertEqual($0 as? TaskDraft.ValidationError, .emptyTitle)
+            XCTAssertEqual($0 as? DraftError, .emptyTitle)
         }
         let long = String(repeating: "a", count: TaskDraft.maximumTitleLength + 1)
         XCTAssertThrowsError(try TaskDraft(title: long).validated()) {
-            XCTAssertEqual($0 as? TaskDraft.ValidationError, .titleTooLong)
+            XCTAssertEqual($0 as? DraftError, .titleTooLong)
         }
     }
 }

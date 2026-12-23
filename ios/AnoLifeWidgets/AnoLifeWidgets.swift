@@ -26,7 +26,7 @@ struct SnapshotProvider: TimelineProvider {
     }
 
     /// The app asks for a reload whenever tasks change. The extra entries only roll the date
-    /// and the "today" counts over at midnight.
+    /// and counts over at midnight and move on when an activity ends.
     func getTimeline(in context: Context, completion: @escaping (Timeline<SnapshotEntry>) -> Void) {
         let now = Date()
         let calendar = Calendar.current
@@ -34,7 +34,8 @@ struct SnapshotProvider: TimelineProvider {
             calendar.date(byAdding: .day, value: $0, to: calendar.startOfDay(for: now))
         }
         let snapshot = current()
-        completion(Timeline(entries: ([now] + midnights).map { SnapshotEntry(date: $0, snapshot: snapshot) }, policy: .atEnd))
+        let ends = (snapshot?.events ?? []).map(\.end).filter { $0 > now }.prefix(20)
+        completion(Timeline(entries: ([now] + Set(midnights + ends).sorted()).map { SnapshotEntry(date: $0, snapshot: snapshot) }, policy: .atEnd))
     }
 
     private func current() -> WidgetSnapshot? {

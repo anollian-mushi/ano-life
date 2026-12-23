@@ -8,14 +8,17 @@ public struct BackupDocument: Codable, Equatable, Sendable {
     public static let formatIdentifier = "com.anodomino.anolife.backup"
     /// Raise this when the format changes, and keep reading every older version.
     /// 1: tasks and settings. 2: adds `reminderAt` to tasks.
-    public static let currentVersion = 2
+    /// 3: adds categories, repetition, activities, goals and the Home layout.
+    public static let currentVersion = 3
     public static let maximumFileSize = 100 * 1024 * 1024
 
     public struct Settings: Codable, Equatable, Sendable {
         public var displayName: String
         public var appearance: String
+        public var dashboard: String?
 
-        public init(displayName: String, appearance: String) {
+        public init(displayName: String, appearance: String, dashboard: String? = nil) {
+            self.dashboard = dashboard
             self.displayName = displayName
             self.appearance = appearance
         }
@@ -32,9 +35,16 @@ public struct BackupDocument: Codable, Equatable, Sendable {
         public var completedAt: Date?
         public var createdAt: Date?
         public var updatedAt: Date?
+        public var category: String?
+        public var recurrence: String?
+        public var nextOccurrenceID: UUID?
 
         public init(id: UUID, title: String, notes: String, priority: Int16, isCompleted: Bool,
-                    dueDate: Date?, reminderAt: Date?, completedAt: Date?, createdAt: Date?, updatedAt: Date?) {
+                    dueDate: Date?, reminderAt: Date?, completedAt: Date?, createdAt: Date?, updatedAt: Date?,
+                    category: String? = nil, recurrence: String? = nil, nextOccurrenceID: UUID? = nil) {
+            self.category = category
+            self.recurrence = recurrence
+            self.nextOccurrenceID = nextOccurrenceID
             self.id = id
             self.title = title
             self.notes = notes
@@ -48,20 +58,125 @@ public struct BackupDocument: Codable, Equatable, Sendable {
         }
     }
 
+    public struct Activity: Codable, Equatable, Sendable {
+        public var id: UUID
+        public var title: String
+        public var notes: String
+        public var category: String
+        public var priority: Int16
+        public var start: Date
+        public var end: Date
+        public var reminderMinutes: Int?
+        public var isCompleted: Bool
+        public var completedAt: Date?
+        public var createdAt: Date?
+        public var updatedAt: Date?
+
+        public init(id: UUID, title: String, notes: String, category: String, priority: Int16, start: Date, end: Date,
+                    reminderMinutes: Int?, isCompleted: Bool, completedAt: Date?, createdAt: Date?, updatedAt: Date?) {
+            self.id = id
+            self.title = title
+            self.notes = notes
+            self.category = category
+            self.priority = priority
+            self.start = start
+            self.end = end
+            self.reminderMinutes = reminderMinutes
+            self.isCompleted = isCompleted
+            self.completedAt = completedAt
+            self.createdAt = createdAt
+            self.updatedAt = updatedAt
+        }
+    }
+
+    public struct Milestone: Codable, Equatable, Sendable {
+        public var id: UUID
+        public var title: String
+        public var position: Int
+        public var completedAt: Date?
+
+        public init(id: UUID, title: String, position: Int, completedAt: Date?) {
+            self.id = id
+            self.title = title
+            self.position = position
+            self.completedAt = completedAt
+        }
+    }
+
+    public struct Goal: Codable, Equatable, Sendable {
+        public var id: UUID
+        public var title: String
+        public var notes: String
+        public var category: String
+        public var targetDate: Date?
+        public var remindsOnTargetDate: Bool
+        public var completedAt: Date?
+        public var createdAt: Date?
+        public var updatedAt: Date?
+        public var milestones: [Milestone]
+
+        public init(id: UUID, title: String, notes: String, category: String, targetDate: Date?, remindsOnTargetDate: Bool,
+                    completedAt: Date?, createdAt: Date?, updatedAt: Date?, milestones: [Milestone]) {
+            self.id = id
+            self.title = title
+            self.notes = notes
+            self.category = category
+            self.targetDate = targetDate
+            self.remindsOnTargetDate = remindsOnTargetDate
+            self.completedAt = completedAt
+            self.createdAt = createdAt
+            self.updatedAt = updatedAt
+            self.milestones = milestones
+        }
+    }
+
     public let format: String
     public let version: Int
     public var createdAt: Date
     public var appVersion: String
     public var settings: Settings
     public var tasks: [Task]
+    public var activities: [Activity]
+    public var goals: [Goal]
 
-    public init(createdAt: Date, appVersion: String, settings: Settings, tasks: [Task]) {
+    public init(createdAt: Date, appVersion: String, settings: Settings, tasks: [Task],
+                activities: [Activity] = [], goals: [Goal] = []) {
         format = Self.formatIdentifier
         version = Self.currentVersion
         self.createdAt = createdAt
         self.appVersion = appVersion
         self.settings = settings
         self.tasks = tasks
+        self.activities = activities
+        self.goals = goals
+    }
+
+    /// Lists added after version 1 are empty in older files.
+    public init(from decoder: Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        format = try values.decode(String.self, forKey: .format)
+        version = try values.decode(Int.self, forKey: .version)
+        createdAt = try values.decode(Date.self, forKey: .createdAt)
+        appVersion = try values.decode(String.self, forKey: .appVersion)
+        settings = try values.decode(Settings.self, forKey: .settings)
+        tasks = try values.decode([Task].self, forKey: .tasks)
+        if version >= 3 {
+            activities = try values.decode([Activity].self, forKey: .activities)
+            goals = try values.decode([Goal].self, forKey: .goals)
+        } else {
+            activities = []
+            goals = []
+        }
+    }
+
+    /// Whether every record is usable: unique identifiers and values in range.
+    private var isConsistent: Bool {
+        func unique(_ ids: [UUID]) -> Bool { Set(ids).count == ids.count }
+        return unique(tasks.map(\.id)) && unique(activities.map(\.id)) && unique(goals.map(\.id))
+            && unique(goals.flatMap(\.milestones).map(\.id))
+            && (tasks.map(\.priority) + activities.map(\.priority)).allSatisfy { TaskPriority(rawValue: $0) != nil }
+            && activities.allSatisfy { $0.end >= $0.start }
+            && tasks.compactMap(\.recurrence).allSatisfy { RecurrenceRule(storedValue: $0) != nil }
     }
 
     public enum ReadError: Error, Equatable {
@@ -93,10 +208,7 @@ public struct BackupDocument: Codable, Equatable, Sendable {
         guard header.version >= 1, let document = try? decoder.decode(BackupDocument.self, from: data) else {
             throw ReadError.damaged
         }
-        guard Set(document.tasks.map(\.id)).count == document.tasks.count,
-              document.tasks.allSatisfy({ TaskPriority(rawValue: $0.priority) != nil }) else {
-            throw ReadError.damaged
-        }
+        guard document.isConsistent else { throw ReadError.damaged }
         return document
     }
 

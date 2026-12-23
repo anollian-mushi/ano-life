@@ -122,7 +122,7 @@ final class AppServicesTests: XCTestCase {
 
         defaults.set(false, forKey: SettingsKey.remindersShowTitles)
         await settle()
-        XCTAssertEqual(notifications.requests.values.first?.content.title, "Task reminder")
+        XCTAssertEqual(notifications.requests.values.first?.content.title, "AnoLife reminder")
 
         try store.toggleCompletion(task)
         await settle()

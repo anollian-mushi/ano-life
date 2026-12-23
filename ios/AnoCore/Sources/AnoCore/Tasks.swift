@@ -21,32 +21,37 @@ public struct TaskDraft: Equatable, Sendable {
     public var title: String
     public var notes: String
     public var priority: TaskPriority
+    public var category: String
+    /// Needs a due date to count from.
+    public var recurrence: RecurrenceRule?
     /// A calendar day. The time of day carries no meaning.
     public var dueDate: Date?
     /// An exact moment, independent of time zone changes.
     public var reminderAt: Date?
 
     public init(title: String = "", notes: String = "", priority: TaskPriority = .normal, dueDate: Date? = nil,
-                reminderAt: Date? = nil) {
+                reminderAt: Date? = nil, category: String = "", recurrence: RecurrenceRule? = nil) {
         self.title = title
         self.notes = notes
         self.priority = priority
         self.dueDate = dueDate
         self.reminderAt = reminderAt
-    }
-
-    public enum ValidationError: Error, Equatable {
-        case emptyTitle
-        case titleTooLong
+        self.category = category
+        self.recurrence = recurrence
     }
 
     /// Returns a copy with surrounding whitespace removed, or throws if it cannot be saved.
-    public func validated() throws -> TaskDraft {
+    public func validated(calendar: Calendar = .current) throws -> TaskDraft {
         var copy = self
-        copy.title = title.trimmingCharacters(in: .whitespacesAndNewlines)
+        copy.title = try validatedTitle(title)
         copy.notes = notes.trimmingCharacters(in: .whitespacesAndNewlines)
-        if copy.title.isEmpty { throw ValidationError.emptyTitle }
-        if copy.title.count > Self.maximumTitleLength { throw ValidationError.titleTooLong }
+        copy.category = category.trimmingCharacters(in: .whitespacesAndNewlines)
+        copy.dueDate = dueDate.map { Planner.dueDay($0, calendar: calendar) }
+        if let day = copy.dueDate {
+            copy.recurrence?.anchorDay = calendar.component(.day, from: day)
+        } else {
+            copy.recurrence = nil
+        }
         return copy
     }
 }

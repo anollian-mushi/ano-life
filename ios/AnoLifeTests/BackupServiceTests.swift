@@ -35,12 +35,20 @@ final class BackupServiceTests: XCTestCase {
         defaults.set("Sam", forKey: SettingsKey.displayName)
         let done = try store.create(TaskDraft(title: "Done", notes: "n", priority: .high, dueDate: Date(), reminderAt: Date(timeIntervalSinceNow: 900)))
         try store.toggleCompletion(done)
-        try store.create(TaskDraft(title: "Open"))
+        try store.create(TaskDraft(title: "Open", dueDate: Date(), category: "Home", recurrence: RecurrenceRule(frequency: .weekly)))
+        let context = controller.container.viewContext
+        try ActivityStore(context: context).create(ActivityDraft(title: "Run", start: Date(), end: Date(timeIntervalSinceNow: 60), reminderMinutes: 5))
+        let goals = GoalStore(context: context)
+        let goal = try goals.create(GoalDraft(title: "Learn", targetDate: Date()))
+        try goals.addMilestone("First", to: goal)
+        try goals.addMilestone("Second", to: goal)
+        try goals.toggle(goal.orderedMilestones[0])
         let original = try service.makeDocument()
         let file = try BackupFile.write(original, to: directory)
 
         try store.delete(done)
         try store.create(TaskDraft(title: "Later"))
+        try goals.delete(goal)
         defaults.set("Other", forKey: SettingsKey.displayName)
 
         try service.restore(BackupFile.read(file))
@@ -49,6 +57,9 @@ final class BackupServiceTests: XCTestCase {
         XCTAssertEqual(Set(restored.tasks.map(\.id)), Set(original.tasks.map(\.id)))
         for task in original.tasks { XCTAssertTrue(restored.tasks.contains(task)) }
         XCTAssertEqual(restored.settings, original.settings)
+        XCTAssertEqual(restored.activities, original.activities)
+        XCTAssertEqual(restored.goals, original.goals)
+        XCTAssertEqual(restored.goals.first?.milestones.count, 2)
     }
 
     func testRestoreCanBeUndoneFromTheSafetyCopy() throws {

@@ -75,7 +75,7 @@ struct BackupView: View {
             Button("Replace", role: .destructive) { restore(document) }
             Button("Cancel", role: .cancel) {}
         } message: { document in
-            Text("This backup is from \(document.createdAt.formatted(date: .long, time: .shortened)) and has \(document.tasks.count) tasks.")
+            Text("This backup is from \(document.createdAt.formatted(date: .long, time: .shortened)) and has \(document.tasks.count) tasks, \(document.activities.count) activities and \(document.goals.count) goals.")
         }
         .alert(notice?.title ?? "", isPresented: isPresent($notice)) {
             Button("OK") {}
@@ -133,7 +133,7 @@ struct BackupView: View {
         run {
             try service.restore(document)
             prepareExport()
-            notice = Notice(title: "Backup restored", message: "\(document.tasks.count) tasks are back.")
+            notice = Notice(title: "Backup restored", message: "Everything from the backup is back.")
         }
     }
 

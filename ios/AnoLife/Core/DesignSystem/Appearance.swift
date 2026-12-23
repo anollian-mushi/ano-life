@@ -5,6 +5,7 @@ import UIKit
 enum SettingsKey {
     static let appearance = "appearance"
     static let displayName = "displayName"
+    static let dashboard = "dashboard"
     static let remindersEnabled = "remindersEnabled"
     static let remindersShowTitles = "remindersShowTitles"
 }

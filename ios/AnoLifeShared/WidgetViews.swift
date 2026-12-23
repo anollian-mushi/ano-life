@@ -41,7 +41,10 @@ struct TodayWidgetView: View {
                 figure(summary.completedToday, "Done")
             }
             Spacer(minLength: 0)
-            if let next = TaskOrdering.sorted(snapshot.openTasks).first {
+            if let event = snapshot.nextEvent(at: date) {
+                Text(event.start, format: .dateTime.hour().minute()).font(.caption2).foregroundStyle(.secondary)
+                Text(event.title).font(.footnote.weight(.medium)).lineLimit(1)
+            } else if let next = TaskOrdering.sorted(snapshot.openTasks).first {
                 Text(next.title).font(.footnote.weight(.medium)).lineLimit(2)
             } else {
                 Text("Nothing pending").font(.footnote).foregroundStyle(.secondary)
