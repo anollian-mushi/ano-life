@@ -1,0 +1,67 @@
+import Foundation
+import XCTest
+@testable import AnoCore
+
+final class BackupTests: XCTestCase {
+    private func sample(tasks: [BackupDocument.Task]? = nil) -> BackupDocument {
+        let task = BackupDocument.Task(
+            id: UUID(), title: "Soma \"kitabu\" 📖", notes: "line 1\nline 2", priority: 2, isCompleted: true,
+            dueDate: Date(timeIntervalSinceReferenceDate: 800_000_000.123456789),
+            completedAt: Date(timeIntervalSinceReferenceDate: 1.0 / 3.0), createdAt: Date(), updatedAt: nil)
+        return BackupDocument(createdAt: Date(), appVersion: "0.1.0",
+                              settings: .init(displayName: "Sam", appearance: "dark"), tasks: tasks ?? [task])
+    }
+
+    private func edited(_ change: (inout [String: Any]) -> Void) throws -> Data {
+        var json = try XCTUnwrap(JSONSerialization.jsonObject(with: sample().encoded()) as? [String: Any])
+        change(&json)
+        return try JSONSerialization.data(withJSONObject: json)
+    }
+
+    private func assertDecode(_ data: Data, throws expected: BackupDocument.ReadError, line: UInt = #line) {
+        XCTAssertThrowsError(try BackupDocument.decode(data), line: line) {
+            XCTAssertEqual($0 as? BackupDocument.ReadError, expected, line: line)
+        }
+    }
+
+    func testRoundTripIsExact() throws {
+        let original = sample()
+        XCTAssertEqual(try BackupDocument.decode(original.encoded()), original)
+    }
+
+    func testEmptyBackupIsValid() throws {
+        XCTAssertEqual(try BackupDocument.decode(sample(tasks: []).encoded()).tasks, [])
+    }
+
+    func testRejectsOtherFiles() throws {
+        assertDecode(Data(), throws: .notABackup)
+        assertDecode(Data("hello".utf8), throws: .notABackup)
+        assertDecode(try edited { $0["format"] = "other" }, throws: .notABackup)
+    }
+
+    func testRejectsTruncatedFile() throws {
+        let data = try sample().encoded()
+        assertDecode(data.prefix(data.count - 20), throws: .notABackup)
+    }
+
+    func testRejectsNewerVersionEvenIfItsContentsAreUnknown() throws {
+        assertDecode(try edited { $0["version"] = 99; $0["tasks"] = "changed" }, throws: .newerVersion(99))
+    }
+
+    func testRejectsMissingOrInvalidContents() throws {
+        assertDecode(try edited { $0["tasks"] = nil }, throws: .damaged)
+        assertDecode(try edited { $0["version"] = 0 }, throws: .damaged)
+        var task = sample().tasks[0]
+        assertDecode(try sample(tasks: [task, task]).encoded(), throws: .damaged)
+        task.priority = 7
+        assertDecode(try sample(tasks: [task]).encoded(), throws: .damaged)
+    }
+
+    func testFileName() {
+        let date = Date(timeIntervalSince1970: 1_773_156_600) // 2026-03-10 15:30:00 UTC
+        XCTAssertEqual(BackupDocument.fileName(date: date, timeZone: TimeZone(identifier: "UTC")!),
+                       "AnoLife-Backup-2026-03-10-153000.json")
+        XCTAssertEqual(BackupDocument.fileName(prefix: "X", date: date, timeZone: TimeZone(identifier: "Africa/Dar_es_Salaam")!),
+                       "X-2026-03-10-183000.json")
+    }
+}

@@ -18,7 +18,9 @@ struct SettingsView: View {
                 .pickerStyle(.segmented)
             }
             Section("Your data") {
-                Text("Your tasks are stored on this iPhone. iCloud sync and AnoLife backups are not built yet.")
+                NavigationLink("Backup and restore") { BackupView() }
+                Text("Your data is stored on this iPhone. Deleting AnoLife deletes it, so keep a backup.")
+                    .font(.footnote)
                     .foregroundStyle(.secondary)
             }
             Section("About") {
