@@ -31,7 +31,7 @@ final class WidgetSnapshotTests: XCTestCase {
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: directory) }
-        let exchange = WidgetExchange(directory: directory)
+        let exchange = WidgetExchange(storage: FolderStorage(directory: directory))
         XCTAssertNil(exchange.snapshot())
         XCTAssertEqual(exchange.pendingCompletions(), [])
 
@@ -45,31 +45,36 @@ final class WidgetSnapshotTests: XCTestCase {
         XCTAssertEqual(exchange.pendingCompletions(), [completion])
         exchange.remove([completion])
         XCTAssertEqual(exchange.pendingCompletions(), [])
+
+        XCTAssertNil(exchange.lastSeen())
+        exchange.markSeen(at: now)
+        XCTAssertEqual(exchange.lastSeen(), now)
     }
 }
 
-final class AppGroupTests: XCTestCase {
-    private func profile(_ groups: String) -> Data {
+final class SigningProfileTests: XCTestCase {
+    private func profile(_ entitlements: String) -> Data {
         Data([0x30, 0x82, 0xFF, 0x00]) + Data("""
-        <?xml version="1.0" encoding="UTF-8"?><plist version="1.0"><dict><key>Entitlements</key><dict>
-        <key>com.apple.security.application-groups</key><array>\(groups)</array></dict></dict></plist>
+        <?xml version="1.0" encoding="UTF-8"?><plist version="1.0"><dict><key>Entitlements</key>
+        <dict>\(entitlements)</dict></dict></plist>
         """.utf8) + Data([0xA0, 0x00, 0xFF])
     }
 
-    func testReadsRenamedGroupFromProfile() {
-        let data = profile("<string>group.example.TEAM</string>")
-        XCTAssertEqual(AppGroup.identifiers(inProvisioningProfile: data), ["group.example.TEAM"])
-        let url = URL(fileURLWithPath: "/shared")
-        XCTAssertEqual(AppGroup.container(profile: data, fallback: "group.example") {
-            $0 == "group.example.TEAM" ? url : nil
-        }, url)
+    func testReadsGrantedGroups() throws {
+        let result = try XCTUnwrap(SigningProfile(data: profile("""
+        <key>application-identifier</key><string>TEAM.app</string>
+        <key>keychain-access-groups</key><array><string>TEAM.*</string><string>com.apple.token</string></array>
+        <key>com.apple.security.application-groups</key><array><string>group.renamed.TEAM</string></array>
+        """)))
+        XCTAssertEqual(result.appGroups, ["group.renamed.TEAM"])
+        XCTAssertEqual(result.applicationIdentifier, "TEAM.app")
+        XCTAssertEqual(result.sharedKeychainCandidates(defaultGroup: "TEAM.app"), ["TEAM.*"])
+        XCTAssertEqual(result.sharedKeychainCandidates(defaultGroup: "TEAM.shared"), ["TEAM.*", "TEAM.shared"])
     }
 
-    func testFallsBackAndToleratesMissingGroups() {
-        let url = URL(fileURLWithPath: "/shared")
-        XCTAssertEqual(AppGroup.container(profile: nil, fallback: "g") { $0 == "g" ? url : nil }, url)
-        XCTAssertNil(AppGroup.container(profile: profile(""), fallback: "g") { _ in nil })
-        XCTAssertEqual(AppGroup.identifiers(inProvisioningProfile: Data("junk".utf8)), [])
+    func testDroppedGroupsAndOtherFiles() {
+        XCTAssertEqual(SigningProfile(data: profile(""))?.appGroups, [])
+        XCTAssertNil(SigningProfile(data: Data("junk".utf8)))
     }
 }
 

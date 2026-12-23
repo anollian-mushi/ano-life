@@ -26,7 +26,7 @@ final class AppServicesTests: XCTestCase {
     override func setUp() async throws {
         directory = URL.temporaryDirectory.appending(path: UUID().uuidString, directoryHint: .isDirectory)
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-        exchange = WidgetExchange(directory: directory)
+        exchange = WidgetExchange(storage: FolderStorage(directory: directory))
         controller = try PersistenceController(location: .inMemory)
         store = TaskStore(context: controller.container.viewContext)
         notifications = FakeNotifications()
@@ -50,6 +50,29 @@ final class AppServicesTests: XCTestCase {
 
     func testTheAppGroupIsAvailable() {
         XCTAssertNotNil(SharedContainer.exchange)
+        XCTAssertEqual(SharedContainer.current.method, .appGroup)
+    }
+
+    /// The fallback used when a signing tool drops the App Group.
+    func testExchangeThroughTheKeychain() throws {
+        let group = try XCTUnwrap(KeychainStorage.defaultGroup())
+        let storage = KeychainStorage(group: group)
+        XCTAssertEqual(storage.probe(), errSecSuccess)
+        let keychain = WidgetExchange(storage: storage)
+        let items = (0..<500).map { WidgetSnapshot.Item(id: UUID(), title: "Task number \($0)") }
+        for snapshot in [WidgetSnapshot(openTasks: items, completions: [Date()]), WidgetSnapshot(openTasks: [], completions: [])] {
+            try keychain.write(snapshot)
+            XCTAssertEqual(keychain.snapshot(), snapshot)
+        }
+        let completion = PendingCompletion(taskID: UUID(), completedAt: Date())
+        try keychain.add(completion)
+        XCTAssertEqual(keychain.pendingCompletions(), [completion])
+        keychain.remove([completion])
+        XCTAssertEqual(keychain.pendingCompletions(), [])
+    }
+
+    func testKeychainGroupThatWasNotGrantedIsRefused() {
+        XCTAssertNotEqual(KeychainStorage(group: "OTHERTEAM.example").probe(), errSecSuccess)
     }
 
     func testWidgetsGetTheRealTasks() async throws {

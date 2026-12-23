@@ -15,7 +15,9 @@ struct WidgetUnavailableView: View {
     var body: some View {
         VStack(spacing: 6) {
             Image(systemName: "checklist").font(.title2).foregroundStyle(WidgetStyle.accent)
-            Text("Open AnoLife to set up this widget.")
+            Text(SharedContainer.exchange == nil
+                ? "No access to your tasks. See Settings → Widgets in AnoLife."
+                : "Open AnoLife to set up this widget.")
                 .font(.footnote)
                 .multilineTextAlignment(.center)
                 .foregroundStyle(.secondary)

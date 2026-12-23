@@ -7,11 +7,11 @@
 
 ## How data reaches them
 
-    app: database → widget-snapshot.json → widget
-    widget: tap → pending-completions/<task>.json → app → database
+    app: database → widget-snapshot → widget
+    widget: tap → pending-<task> → app → database
 
-Both files are in the App Group folder. Only the app writes the snapshot, and each tap is a
-separate file, so the two processes never write to the same file. The widget hides a ticked
+Only the app writes the snapshot, and each tap is a separate entry, so the two processes never
+write to the same one. The widget hides a ticked
 task at once; the database records it, with the time of the tap, when the app is next opened.
 Until then a reminder for that task can still appear.
 
@@ -19,7 +19,18 @@ The database is not moved into the App Group ([decision 0005](decisions/0005-wid
 
 ## App Group
 
-`group.<bundle id>`, set in `ios/Config/AnoLife.entitlements` for both targets. Signing tools
+Preferred, but not always available. `SharedContainer` tries, in order:
+
+1. the App Group folder;
+2. a keychain group granted to both the app and the widget.
+
+On 2026-12-24 the owner's iPhone 12 (Sideloadly, free Apple ID) showed the setup message with
+0.2.0 build 7, so the App Group did not work there; other projects report that Sideloadly drops
+it for free accounts. Whether the keychain fallback works there is not confirmed yet.
+Settings → Widgets shows what was granted. Keychain entries can outlive a deleted app; they
+are replaced when AnoLife runs again.
+
+The group is `group.<bundle id>`, set in `ios/Config/AnoLife.entitlements` for both targets. Signing tools
 may rename it, so the app reads the granted name from its provisioning profile.
 
 ## Refreshing

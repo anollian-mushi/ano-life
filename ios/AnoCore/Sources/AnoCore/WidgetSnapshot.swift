@@ -65,44 +65,51 @@ public struct PendingCompletion: Codable, Equatable, Sendable {
     }
 }
 
-/// Files exchanged between the app and its widgets.
+/// What the app and its widgets tell each other.
 ///
-/// Only the app writes the snapshot, and each pending completion is its own file, so the
-/// two processes never write to the same file.
+/// Only the app writes the snapshot, and each pending completion is its own entry, so the
+/// two processes never write to the same entry.
 public struct WidgetExchange: Sendable {
-    private let snapshotURL: URL
-    private let pendingDirectory: URL
+    private static let snapshotKey = "widget-snapshot"
+    private static let seenKey = "widget-seen"
+    private static let pendingPrefix = "pending-"
 
-    public init(directory: URL) {
-        snapshotURL = directory.appendingPathComponent("widget-snapshot.json")
-        pendingDirectory = directory.appendingPathComponent("pending-completions", isDirectory: true)
+    private let storage: any SharedStorage
+
+    public init(storage: any SharedStorage) {
+        self.storage = storage
     }
 
     public func write(_ snapshot: WidgetSnapshot) throws {
-        try JSONEncoder().encode(snapshot).write(to: snapshotURL, options: .atomic)
+        try storage.write(JSONEncoder().encode(snapshot), for: Self.snapshotKey)
     }
 
-    public func snapshot() -> WidgetSnapshot? {
-        (try? Data(contentsOf: snapshotURL)).flatMap { try? JSONDecoder().decode(WidgetSnapshot.self, from: $0) }
-    }
+    public func snapshot() -> WidgetSnapshot? { decode(Self.snapshotKey) }
 
     public func add(_ completion: PendingCompletion) throws {
-        try FileManager.default.createDirectory(at: pendingDirectory, withIntermediateDirectories: true)
-        try JSONEncoder().encode(completion).write(to: file(for: completion), options: .atomic)
+        try storage.write(JSONEncoder().encode(completion), for: key(for: completion))
     }
 
     public func pendingCompletions() -> [PendingCompletion] {
-        let files = (try? FileManager.default.contentsOfDirectory(at: pendingDirectory, includingPropertiesForKeys: nil)) ?? []
-        return files.filter { $0.pathExtension == "json" }.compactMap { url in
-            (try? Data(contentsOf: url)).flatMap { try? JSONDecoder().decode(PendingCompletion.self, from: $0) }
-        }
+        storage.keys(withPrefix: Self.pendingPrefix).compactMap(decode)
     }
 
     public func remove(_ completions: [PendingCompletion]) {
-        for completion in completions { try? FileManager.default.removeItem(at: file(for: completion)) }
+        for completion in completions { storage.remove(key(for: completion)) }
     }
 
-    private func file(for completion: PendingCompletion) -> URL {
-        pendingDirectory.appendingPathComponent("\(completion.taskID.uuidString).json")
+    /// The widget notes when it last read the snapshot, which proves that sharing works.
+    public func markSeen(at date: Date) {
+        if let data = try? JSONEncoder().encode([date]) { try? storage.write(data, for: Self.seenKey) }
+    }
+
+    public func lastSeen() -> Date? { (decode(Self.seenKey) as [Date]?)?.first }
+
+    private func decode<Value: Decodable>(_ key: String) -> Value? {
+        storage.read(key).flatMap { try? JSONDecoder().decode(Value.self, from: $0) }
+    }
+
+    private func key(for completion: PendingCompletion) -> String {
+        Self.pendingPrefix + completion.taskID.uuidString
     }
 }

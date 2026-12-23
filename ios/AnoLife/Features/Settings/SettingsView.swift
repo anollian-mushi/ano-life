@@ -19,6 +19,7 @@ struct SettingsView: View {
             }
             Section {
                 NavigationLink("Reminders") { ReminderSettingsView() }
+                NavigationLink("Widgets") { WidgetStatusView() }
             }
             Section("Your data") {
                 NavigationLink("Backup and restore") { BackupView() }
