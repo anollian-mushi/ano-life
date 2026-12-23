@@ -4,8 +4,8 @@ import SwiftUI
 /// The plan for one day or one week: activities, and tasks due then.
 struct PlanView: View {
     @Environment(\.managedObjectContext) private var context
-    @FetchRequest(sortDescriptors: [SortDescriptor(\.startAt)]) private var activities: FetchedResults<ActivityRecord>
-    @FetchRequest(sortDescriptors: [SortDescriptor(\.createdAt)]) private var tasks: FetchedResults<TaskRecord>
+    @FetchRequest(sortDescriptors: [SortDescriptor(\.startAt)], animation: .snappy) private var activities: FetchedResults<ActivityRecord>
+    @FetchRequest(sortDescriptors: [SortDescriptor(\.createdAt)], animation: .snappy) private var tasks: FetchedResults<TaskRecord>
     @State private var day = Calendar.current.startOfDay(for: Date())
     @State private var showsWeek = false
     @State private var activityEditor: ActivityEditorTarget?

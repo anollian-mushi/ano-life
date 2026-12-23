@@ -33,7 +33,8 @@ final class AppServicesTests: XCTestCase {
         suite = "test-\(UUID().uuidString)"
         defaults = UserDefaults(suiteName: suite)
         services = AppServices(context: controller.container.viewContext, exchange: exchange,
-                               scheduler: ReminderScheduler(notifications: notifications), defaults: defaults)
+                               scheduler: ReminderScheduler(notifications: notifications), defaults: defaults,
+                               delay: .zero)
     }
 
     override func tearDown() async throws {
@@ -107,6 +108,40 @@ final class AppServicesTests: XCTestCase {
         try store.toggleCompletion(task)
         try store.record([tick])
         XCTAssertFalse(task.isCompleted)
+    }
+
+    /// The main thread draws the tick, so the work done there for each tap must stay short.
+    func testTickingStaysFastWithManyTasks() async throws {
+        for index in 0..<1000 {
+            let task = TaskRecord(context: controller.container.viewContext)
+            task.id = UUID()
+            task.title = "Task number \(index)"
+            task.createdAt = Date()
+            task.updatedAt = Date()
+        }
+        try controller.container.viewContext.save()
+        await settle()
+        let task = try XCTUnwrap(controller.container.viewContext.fetch(TaskRecord.fetchRequest()).first)
+        let clock = ContinuousClock()
+        var times: [Duration] = []
+        for _ in 0..<20 { times.append(try clock.measure { try store.toggleCompletion(task) }) }
+        let median = times.sorted()[times.count / 2]
+        print("MEASURED median tick with 1000 tasks: \(median)")
+        XCTAssertLessThan(median, .milliseconds(50))
+        await settle()
+    }
+
+    func testManyQuickTapsEndInTheRightState() async throws {
+        let task = try store.create(TaskDraft(title: "Tap", reminderAt: Date(timeIntervalSinceNow: 600)))
+        for _ in 0..<7 { try store.toggleCompletion(task) }
+        await settle()
+        XCTAssertTrue(task.isCompleted)
+        XCTAssertEqual(exchange.snapshot()?.openTasks, [])
+        XCTAssertEqual(notifications.requests.count, 0)
+        try store.toggleCompletion(task)
+        await settle()
+        XCTAssertEqual(exchange.snapshot()?.openTasks.count, 1)
+        XCTAssertEqual(notifications.requests.count, 1)
     }
 
     func testRemindersFollowTheTaskWithoutDuplicates() async throws {

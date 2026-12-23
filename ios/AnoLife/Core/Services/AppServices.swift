@@ -14,10 +14,15 @@ final class AppServices: NSObject, ObservableObject {
     private let scheduler: ReminderScheduler
     private let defaults: UserDefaults
     private var syncTask: Task<Void, Never>?
+    private var isWaitingToSync = false
+    private let delay: Duration
+    private var lastReminders: [String]?
     private var observer: NSObjectProtocol?
 
     init(context: NSManagedObjectContext, exchange: WidgetExchange? = SharedContainer.exchange,
-         scheduler: ReminderScheduler = ReminderScheduler(), defaults: UserDefaults = .standard) {
+         scheduler: ReminderScheduler = ReminderScheduler(), defaults: UserDefaults = .standard,
+         delay: Duration = .milliseconds(400)) {
+        self.delay = delay
         self.context = context
         self.exchange = exchange
         self.scheduler = scheduler
@@ -36,7 +41,8 @@ final class AppServices: NSObject, ObservableObject {
 
     func becameActive() {
         recordWidgetCompletions()
-        refresh()
+        // iOS settings may have changed meanwhile, so reminders are scheduled again.
+        refresh(reschedulingReminders: true)
     }
 
     /// Moves completions tapped in widgets into the database.
@@ -54,28 +60,44 @@ final class AppServices: NSObject, ObservableObject {
         }
     }
 
-    /// Updates widgets and reminders. Calls run one after another, each reading the latest data.
-    func refresh() {
-        let previous = syncTask
+    /// Updates widgets and reminders shortly afterwards, so the screen always comes first.
+    /// Several calls in a row become one update that reads the latest data.
+    func refresh(reschedulingReminders: Bool = false) {
+        if reschedulingReminders { lastReminders = nil }
+        guard !isWaitingToSync else { return }
+        isWaitingToSync = true
+        let previous = syncTask, delay = delay
         syncTask = Task { [weak self] in
+            try? await Task.sleep(for: delay)
             await previous?.value
+            self?.isWaitingToSync = false
             await self?.sync()
         }
     }
 
     func waitUntilIdle() async {
+        while isWaitingToSync { await syncTask?.value }
         await syncTask?.value
     }
 
     private func sync() async {
-        if let exchange, let snapshot = try? makeSnapshot(), snapshot != exchange.snapshot() {
-            try? exchange.write(snapshot)
-            WidgetCenter.shared.reloadAllTimelines()
+        if let exchange, let snapshot = try? makeSnapshot() {
+            // Shared storage can be the keychain, which is too slow for the main thread.
+            await Task.detached(priority: .utility) {
+                guard snapshot != exchange.snapshot() else { return }
+                try? exchange.write(snapshot)
+                WidgetCenter.shared.reloadAllTimelines()
+            }.value
         }
         guard let reminders = try? plannedReminders() else { return }
         let enabled = defaults.object(forKey: SettingsKey.remindersEnabled) as? Bool ?? true
         let showsTitles = defaults.object(forKey: SettingsKey.remindersShowTitles) as? Bool ?? true
-        await scheduler.sync(enabled ? reminders : [], showsTitles: showsTitles)
+        let wanted = enabled ? reminders : []
+        // Most changes, such as ticking a task without a reminder, leave this as it was.
+        let description = wanted.map { "\($0.identifier) \($0.date) \($0.title)" } + ["\(showsTitles)"]
+        guard description != lastReminders else { return }
+        await scheduler.sync(wanted, showsTitles: showsTitles)
+        lastReminders = description
     }
 
     private func plannedReminders() throws -> [PlannedReminder] {
