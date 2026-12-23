@@ -40,8 +40,9 @@ struct BackupService {
             appVersion: Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "",
             settings: .init(displayName: defaults.string(forKey: SettingsKey.displayName) ?? "",
                             appearance: defaults.string(forKey: SettingsKey.appearance) ?? AppearancePreference.system.rawValue,
-                            dashboard: defaults.string(forKey: SettingsKey.dashboard)),
-            tasks: tasks, activities: activities, goals: goals)
+                            dashboard: defaults.string(forKey: SettingsKey.dashboard),
+                            currency: defaults.string(forKey: SettingsKey.currency)),
+            tasks: tasks, activities: activities, goals: goals, money: try makeMoney(now: now))
     }
 
     /// Replaces all current data with the document's.
@@ -58,6 +59,7 @@ struct BackupService {
             for task in try context.fetch(TaskRecord.fetchRequest()) { context.delete(task) }
             for activity in try context.fetch(ActivityRecord.fetchRequest()) { context.delete(activity) }
             for goal in try context.fetch(GoalRecord.fetchRequest()) { context.delete(goal) }
+            try replaceMoney(with: document.money)
             for saved in document.tasks {
                 let task = TaskRecord(context: context)
                 task.id = saved.id
@@ -117,6 +119,7 @@ struct BackupService {
         defaults.set(document.settings.displayName, forKey: SettingsKey.displayName)
         defaults.set(AppearancePreference(storedValue: document.settings.appearance).rawValue, forKey: SettingsKey.appearance)
         if let dashboard = document.settings.dashboard { defaults.set(dashboard, forKey: SettingsKey.dashboard) }
+        if let currency = document.settings.currency { defaults.set(currency, forKey: SettingsKey.currency) }
         return safetyCopy
     }
 
@@ -129,8 +132,9 @@ struct BackupService {
 /// Reads and writes backup files, including in iCloud Drive and other providers.
 enum BackupFile {
     /// Writes a new file and reads it back to check it. Existing files are never replaced.
-    static func write(_ document: BackupDocument, to directory: URL, prefix: String = "AnoLife-Backup") throws -> URL {
-        let data = try document.encoded()
+    static func write(_ document: BackupDocument, to directory: URL, prefix: String = "AnoLife-Backup",
+                      password: String? = nil) throws -> URL {
+        let data = try password.map { try BackupLock.lock(document, password: $0) } ?? document.encoded()
         let name = BackupDocument.fileName(prefix: prefix, date: document.createdAt)
         var target = directory.appending(path: name)
         var number = 2
@@ -144,7 +148,7 @@ enum BackupFile {
         NSFileCoordinator().coordinate(writingItemAt: target, options: [], error: &coordinationError) { url in
             result = Result {
                 try data.write(to: url, options: .withoutOverwriting)
-                guard try BackupDocument.decode(Data(contentsOf: url)) == document else {
+                guard try open(Data(contentsOf: url), password: password) == document else {
                     throw CocoaError(.fileWriteUnknown)
                 }
                 return url
@@ -154,8 +158,15 @@ enum BackupFile {
         return try result.get()
     }
 
+    private static func open(_ data: Data, password: String?) throws -> BackupDocument {
+        guard let locked = try LockedBackup.decode(data) else { return try BackupDocument.decode(data) }
+        guard let password else { throw BackupLock.LockError.wrongPassword }
+        return try BackupLock.unlock(locked, password: password)
+    }
+
     /// Reads a file the user picked. May wait while iCloud Drive downloads it, so call it off the main thread.
-    static func read(_ url: URL) throws -> BackupDocument {
+    /// Throws `wrongPassword` for a locked file when the password is missing or wrong.
+    static func read(_ url: URL, password: String? = nil) throws -> BackupDocument {
         let scoped = url.startAccessingSecurityScopedResource()
         defer { if scoped { url.stopAccessingSecurityScopedResource() } }
 
@@ -164,8 +175,8 @@ enum BackupFile {
         NSFileCoordinator().coordinate(readingItemAt: url, options: [], error: &coordinationError) { url in
             result = Result {
                 let size = try url.resourceValues(forKeys: [.fileSizeKey]).fileSize ?? 0
-                guard size <= BackupDocument.maximumFileSize else { throw BackupDocument.ReadError.tooLarge }
-                return try BackupDocument.decode(Data(contentsOf: url))
+                guard size <= 2 * BackupDocument.maximumFileSize else { throw BackupDocument.ReadError.tooLarge }
+                return try open(Data(contentsOf: url), password: password)
             }
         }
         if let coordinationError { throw coordinationError }

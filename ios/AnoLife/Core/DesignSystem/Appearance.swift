@@ -6,6 +6,9 @@ enum SettingsKey {
     static let appearance = "appearance"
     static let displayName = "displayName"
     static let dashboard = "dashboard"
+    static let currency = "currency"
+    static let defaultCurrency = "TZS"
+    static let showsMoneyInWidgets = "showsMoneyInWidgets"
     static let remindersEnabled = "remindersEnabled"
     static let remindersShowTitles = "remindersShowTitles"
 }

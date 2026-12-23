@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.0 (unreleased)
+
+- My Money: income, expenses, repeating payments, budgets, savings goals, investments, reports with
+  CSV export, and an investment simulator. The main currency is TZS and can be changed in Settings.
+- Backups can be locked with a password.
+- Money widget, off until allowed.
+- Backup format 4; formats 1 to 3 can still be restored.
+
 ## 0.3.0 (unreleased)
 
 - My Day: daily and weekly plan, activities with reminders, goals with milestones.

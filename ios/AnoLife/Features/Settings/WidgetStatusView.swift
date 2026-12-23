@@ -1,6 +1,8 @@
 import SwiftUI
 
 struct WidgetStatusView: View {
+    @EnvironmentObject private var services: AppServices
+    @AppStorage(SettingsKey.showsMoneyInWidgets) private var showsMoney = false
     @State private var lastSeen: Date?
     @State private var details = ""
 
@@ -14,11 +16,17 @@ struct WidgetStatusView: View {
             } footer: {
                 Text("Your tasks are safe in AnoLife whether or not widgets work.")
             }
+            Section {
+                Toggle("Show money in widgets", isOn: $showsMoney)
+            } footer: {
+                Text("Off unless you turn it on. Anyone who sees your Home Screen can read the Money widget.")
+            }
             Section("Technical details") {
                 Text(details).font(.footnote.monospaced()).textSelection(.enabled)
             }
         }
         .navigationTitle("Widgets")
+        .onChange(of: showsMoney) { services.refresh() }
         .onAppear {
             lastSeen = SharedContainer.exchange?.lastSeen()
             details = SharedContainer.diagnostics()

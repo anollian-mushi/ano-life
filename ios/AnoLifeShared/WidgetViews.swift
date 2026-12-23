@@ -26,6 +26,38 @@ struct WidgetUnavailableView: View {
     }
 }
 
+/// This month's totals. Shows figures only if the user turned them on in the app.
+struct MoneyWidgetView: View {
+    let snapshot: WidgetSnapshot
+    let date: Date
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(date, format: .dateTime.month(.wide)).font(.caption.weight(.semibold)).foregroundStyle(WidgetStyle.accent)
+            if let finance = snapshot.finance, Calendar.current.isDate(finance.month, equalTo: date, toGranularity: .month) {
+                line("Income", finance.income)
+                line("Expenses", finance.expenses)
+                Spacer(minLength: 0)
+                line("Difference", finance.balance)
+            } else {
+                Spacer(minLength: 0)
+                Text(snapshot.finance == nil ? "Turn this on in AnoLife: Settings → Widgets." : "Open AnoLife to update.")
+                    .font(.footnote).foregroundStyle(.secondary)
+                Spacer(minLength: 0)
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+    }
+
+    private func line(_ label: String, _ value: String) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(label).font(.caption2).foregroundStyle(.secondary)
+            Text(value).font(.footnote.weight(.semibold)).monospacedDigit().lineLimit(1).minimumScaleFactor(0.6).privacySensitive()
+        }
+        .accessibilityElement(children: .combine)
+    }
+}
+
 struct TodayWidgetView: View {
     let snapshot: WidgetSnapshot
     let date: Date

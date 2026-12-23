@@ -2,7 +2,7 @@ import Foundation
 
 public struct PlannedReminder: Equatable, Sendable {
     public enum Kind: String, CaseIterable, Sendable {
-        case task, activity, goal
+        case task, activity, goal, payment
     }
 
     public var kind: Kind

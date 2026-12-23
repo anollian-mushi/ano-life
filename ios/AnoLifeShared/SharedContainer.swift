@@ -61,10 +61,9 @@ enum SharedContainer {
 
 /// Small entries in a keychain group. Readable after the first unlock, never leaves the device.
 struct KeychainStorage: SharedStorage {
-    private static let service = "com.anodomino.anolife.widgets"
-
     /// Nil uses the app's own group, which is not shared.
     let group: String?
+    var service = "com.anodomino.anolife.widgets"
 
     struct KeychainError: Error {
         let status: OSStatus
@@ -72,7 +71,7 @@ struct KeychainStorage: SharedStorage {
 
     private func query(_ key: String?) -> [String: Any] {
         var query: [String: Any] = [kSecClass as String: kSecClassGenericPassword,
-                                    kSecAttrService as String: Self.service]
+                                    kSecAttrService as String: service]
         if let group { query[kSecAttrAccessGroup as String] = group }
         if let key { query[kSecAttrAccount as String] = key }
         return query

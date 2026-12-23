@@ -10,8 +10,11 @@
   widgets. Reminders can hide task names.
 - The app writes no user content to logs.
 - Device backups made by iOS include the database. AnoLife's own backup files
-  are plain JSON, **not encrypted**; the Backup screen says so. Encryption with a password is
-  planned before My Money stores data.
+  can be locked with a password: AES-256-GCM, key from PBKDF2-SHA256 with 600,000 rounds and a random
+  salt. Without a password they are plain JSON, and the Backup screen says so. The password is kept in
+  the keychain of this iPhone and cannot be recovered. CSV exports are never locked.
+- Copies made before a restore stay inside the app and are not locked.
+- The Money widget shows nothing until the user turns it on; the figures are not shared before that.
 
 ## Rules
 

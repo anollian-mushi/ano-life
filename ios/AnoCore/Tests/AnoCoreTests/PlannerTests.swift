@@ -120,7 +120,7 @@ final class DashboardLayoutTests: XCTestCase {
     func testLayout() {
         XCTAssertEqual(DashboardLayout(storedValue: nil).visibleSections, DashboardSection.allCases)
         let layout = DashboardLayout(storedValue: "tasks,-overview,future,tasks")
-        XCTAssertEqual(layout.visibleSections, [.tasks, .plan, .goals])
+        XCTAssertEqual(layout.visibleSections, [.tasks, .plan, .goals, .money])
         XCTAssertEqual(DashboardLayout(storedValue: layout.storedValue), layout)
     }
 }

@@ -7,6 +7,7 @@ struct AnoLifeWidgets: WidgetBundle {
     var body: some Widget {
         TodayWidget()
         TasksWidget()
+        MoneyWidget()
     }
 }
 
@@ -61,6 +62,25 @@ struct TodayWidget: Widget {
         }
         .configurationDisplayName("Today")
         .description("Open and finished tasks, and what comes next.")
+        .supportedFamilies([.systemSmall])
+    }
+}
+
+struct MoneyWidget: Widget {
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: "MoneyWidget", provider: SnapshotProvider()) { entry in
+            Group {
+                if let snapshot = entry.snapshot {
+                    MoneyWidgetView(snapshot: snapshot, date: entry.date)
+                } else {
+                    WidgetUnavailableView()
+                }
+            }
+            .containerBackground(.background, for: .widget)
+            .widgetURL(URL(string: "anolife://money"))
+        }
+        .configurationDisplayName("Money")
+        .description("This month's income and expenses. Off until you allow it in AnoLife.")
         .supportedFamilies([.systemSmall])
     }
 }

@@ -1,7 +1,7 @@
 import Foundation
 
 public enum DashboardSection: String, CaseIterable, Identifiable, Sendable {
-    case overview, plan, tasks, goals
+    case overview, plan, tasks, goals, money
 
     public var id: String { rawValue }
 
@@ -11,6 +11,7 @@ public enum DashboardSection: String, CaseIterable, Identifiable, Sendable {
         case .plan: "Coming up"
         case .tasks: "Pending tasks"
         case .goals: "Goals"
+        case .money: "Money this month"
         }
     }
 }

@@ -16,9 +16,14 @@ final class BackupTests: XCTestCase {
         let goal = BackupDocument.Goal(
             id: UUID(), title: "g", notes: "", category: "", targetDate: nil, remindsOnTargetDate: false, completedAt: nil,
             createdAt: nil, updatedAt: nil, milestones: [.init(id: UUID(), title: "m", position: 0, completedAt: Date())])
+        var money = BackupDocument.Money()
+        money.transactions = [.init(id: UUID(), kind: "expense", amount: "0.10", currency: "TZS", category: "Food", notes: "", date: Date(), createdAt: nil)]
+        money.repeating = [.init(id: UUID(), kind: "expense", amount: "5", currency: "USD", category: "", notes: "", rule: "monthly/1/31", nextDate: Date(), reminds: true)]
+        money.savings = [.init(id: UUID(), title: "s", target: "9", currency: "EUR", targetDate: nil, createdAt: nil,
+                               contributions: [.init(id: UUID(), amount: "-1.5", date: Date())])]
         return BackupDocument(createdAt: Date(), appVersion: "0.1.0",
                               settings: .init(displayName: "Sam", appearance: "dark", dashboard: "tasks,-goals"), tasks: tasks ?? [task],
-                              activities: [activity], goals: [goal])
+                              activities: [activity], goals: [goal], money: money)
     }
 
     private func edited(_ change: (inout [String: Any]) -> Void) throws -> Data {
@@ -84,7 +89,27 @@ final class BackupTests: XCTestCase {
         XCTAssertNil(document.tasks[0].reminderAt)
         XCTAssertEqual(document.activities, [])
         XCTAssertEqual(document.goals, [])
+        XCTAssertEqual(document.money, .init())
         XCTAssertEqual(document.settings.appearance, "dark")
+    }
+
+    func testRejectsDamagedMoney() throws {
+        for change in [{ $0.transactions[0].amount = "12abc" }, { $0.transactions[0].kind = "gift" },
+                       { $0.repeating[0].currency = "?" }, { $0.repeating[0].rule = "" }] as [(inout BackupDocument.Money) -> Void] {
+            var document = sample()
+            change(&document.money)
+            assertDecode(try document.encoded(), throws: .damaged)
+        }
+    }
+
+    func testLockedWrapper() throws {
+        XCTAssertNil(try LockedBackup.decode(sample().encoded()))
+        let file = LockedBackup(salt: Data(repeating: 1, count: 16), sealed: Data([1]))
+        XCTAssertEqual(try LockedBackup.decode(JSONEncoder().encode(file)), file)
+        for bad in [LockedBackup(salt: Data(), sealed: Data()), LockedBackup(salt: Data(count: 16), rounds: 1, sealed: Data()),
+                    LockedBackup(salt: Data(count: 16), rounds: 2_000_000_000, sealed: Data())] {
+            XCTAssertThrowsError(try LockedBackup.decode(JSONEncoder().encode(bad)))
+        }
     }
 
     func testFileName() {
