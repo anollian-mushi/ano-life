@@ -87,7 +87,7 @@ final class AppServicesTests: XCTestCase {
     func testCompletionFromAWidgetReachesTheDatabase() async throws {
         let task = try store.create(TaskDraft(title: "Tick me", reminderAt: Date(timeIntervalSinceNow: 600)))
         await settle()
-        let moment = Date(timeIntervalSinceNow: -60)
+        let moment = Date()
         try exchange.add(PendingCompletion(taskID: XCTUnwrap(task.id), completedAt: moment))
 
         services.becameActive()
@@ -97,6 +97,16 @@ final class AppServicesTests: XCTestCase {
         XCTAssertEqual(exchange.pendingCompletions(), [])
         XCTAssertEqual(exchange.snapshot()?.openTasks, [])
         XCTAssertEqual(notifications.requests.count, 0)
+    }
+
+    func testAnOldWidgetTickDoesNotUndoANewerChange() async throws {
+        let task = try store.create(TaskDraft(title: "Tick me"))
+        let tick = PendingCompletion(taskID: try XCTUnwrap(task.id), completedAt: Date())
+        try store.record([tick])
+        XCTAssertTrue(task.isCompleted)
+        try store.toggleCompletion(task)
+        try store.record([tick])
+        XCTAssertFalse(task.isCompleted)
     }
 
     func testRemindersFollowTheTaskWithoutDuplicates() async throws {

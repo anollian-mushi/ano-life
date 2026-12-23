@@ -78,6 +78,32 @@ final class AnoLifeUITests: XCTestCase {
         XCTAssertTrue(row.waitForExistence(timeout: 10))
     }
 
+    func testTickingAndUntickingATask() {
+        let app = launch()
+        app.tabBars.buttons["My Day"].tap()
+        app.buttons["Add task"].tap()
+        let field = app.textFields["taskTitle"]
+        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        field.tap()
+        field.typeText("Read")
+        app.buttons["Save"].tap()
+        let done = app.buttons["Mark Read as done"], notDone = app.buttons["Mark Read as not done"]
+        XCTAssertTrue(done.waitForExistence(timeout: 5))
+        // Near the corners as well as in the middle, like a real finger.
+        for (x, y) in [(0.5, 0.5), (0.9, 0.85), (0.1, 0.15)] {
+            done.coordinate(withNormalizedOffset: CGVector(dx: x, dy: y)).tap()
+            XCTAssertTrue(notDone.waitForExistence(timeout: 5), "Could not tick at \(x), \(y)")
+            notDone.coordinate(withNormalizedOffset: CGVector(dx: x, dy: y)).tap()
+            XCTAssertTrue(done.waitForExistence(timeout: 5), "Could not untick at \(x), \(y)")
+        }
+        done.tap()
+        XCTAssertTrue(notDone.waitForExistence(timeout: 5))
+        attachScreenshot(app, "completed-task")
+        app.buttons["Read"].tap()
+        app.buttons["Mark as not done"].tap()
+        XCTAssertTrue(done.waitForExistence(timeout: 5))
+    }
+
     func testBackupScreenOpens() {
         let app = launch()
         app.buttons["Settings"].tap()

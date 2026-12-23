@@ -14,7 +14,7 @@ Early development: Milestone 3 of 10.
 | Home: greeting, today's counts, pending tasks | Built |
 | Backup to a chosen folder (such as iCloud Drive), restore, undo restore | Built; confirmed on an iPhone 12 with iCloud Drive |
 | Live iCloud sync | Deferred: needs the paid Apple Developer Program |
-| Today and Tasks widgets, task reminders | Built (Milestone 3); not yet tried on a real iPhone |
+| Today and Tasks widgets, task reminders | Built; widgets confirmed on an iPhone 12, reminders not yet reported |
 | Learning, Finance, Cinema and quote widgets | Not built; they come with their modules |
 | Money, Mind, Cinema, AI, web, backend | Not built (Milestones 5–9) |
 
