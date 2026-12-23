@@ -18,6 +18,7 @@ struct SettingsView: View {
                 .pickerStyle(.segmented)
             }
             Section {
+                NavigationLink("Home screen") { DashboardSettingsView() }
                 NavigationLink("Reminders") { ReminderSettingsView() }
                 NavigationLink("Widgets") { WidgetStatusView() }
             }

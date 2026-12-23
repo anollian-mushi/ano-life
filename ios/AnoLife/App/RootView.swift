@@ -14,7 +14,7 @@ struct RootView: View {
     var body: some View {
         TabView(selection: $selection) {
             tab(.home, "Home", "house") { DashboardView(selection: $selection) }
-            tab(.day, "My Day", "checklist") { TaskListView() }
+            tab(.day, "My Day", "checklist") { MyDayView() }
             tab(.money, "My Money", "banknote") { RoadmapView(module: .money) }
             tab(.mind, "My Mind", "brain") { RoadmapView(module: .mind) }
             tab(.entertainment, "Cinema", "film") { RoadmapView(module: .cinema) }

@@ -4,14 +4,15 @@
 
 ## Status
 
-Early development: Milestone 3 of 10.
+Early development: Milestone 4 of 10.
 
 | Area | State |
 |---|---|
 | App shell, navigation, light/dark/system theme | Built |
 | On-device storage (Core Data) | Built |
-| Tasks: add, edit, complete, delete, due day, priority | Built (basic; full My Day is Milestone 4) |
-| Home: greeting, today's counts, pending tasks | Built |
+| My Day: plan by day and week, tasks (repeating, categories, search), goals | Built (Milestone 4) |
+| Home with sections you can hide and reorder | Built |
+| Spirituality section | Not built (rest of Milestone 4) |
 | Backup to a chosen folder (such as iCloud Drive), restore, undo restore | Built; confirmed on an iPhone 12 with iCloud Drive |
 | Live iCloud sync | Deferred: needs the paid Apple Developer Program |
 | Today and Tasks widgets, task reminders | Built; widgets confirmed on an iPhone 12, reminders not yet reported |

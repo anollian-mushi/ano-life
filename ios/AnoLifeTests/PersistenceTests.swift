@@ -37,7 +37,7 @@ final class PersistenceTests: XCTestCase {
     }
 
     func testDataSurvivesReopeningTheStore() throws {
-        let due = Date(timeIntervalSince1970: 1_800_000_000)
+        let due = Planner.dueDay(Date(timeIntervalSince1970: 1_800_000_000))
         do {
             let first = try open(location: .file(storeURL))
             let store = TaskStore(context: first.container.viewContext)
@@ -51,13 +51,19 @@ final class PersistenceTests: XCTestCase {
         XCTAssertEqual(tasks.first?.dueDate, due)
     }
 
-    /// Opens a database made by version 0.1.0, as on the owner's iPhone.
-    func testUpgradingFromVersion1KeepsTheData() throws {
+    /// Opens databases made by 0.1.0 and 0.2, as on the owner's iPhone.
+    func testUpgradingFromOlderVersionsKeepsTheData() throws {
+        for (index, model) in ["AnoLife", "AnoLife 2"].enumerated() {
+            try upgrade(from: model, at: directory.appending(path: "old-\(index).sqlite"))
+        }
+    }
+
+    private func upgrade(from model: String, at storeURL: URL) throws {
         let modelURL = try XCTUnwrap(Bundle.main.url(forResource: "AnoLife", withExtension: "momd"))
-        let oldModel = try XCTUnwrap(NSManagedObjectModel(contentsOf: modelURL.appending(path: "AnoLife.mom")))
+        let oldModel = try XCTUnwrap(NSManagedObjectModel(contentsOf: modelURL.appending(path: "\(model).mom")))
         // Keeps this second model from competing for the TaskRecord class.
         for entity in oldModel.entities { entity.managedObjectClassName = "NSManagedObject" }
-        XCTAssertNil(oldModel.entitiesByName["TaskRecord"]?.attributesByName["reminderAt"])
+        XCTAssertNil(oldModel.entitiesByName["TaskRecord"]?.attributesByName["category"])
 
         let coordinator = NSPersistentStoreCoordinator(managedObjectModel: oldModel)
         let oldStore = try coordinator.addPersistentStore(type: .sqlite, at: storeURL)
@@ -77,6 +83,8 @@ final class PersistenceTests: XCTestCase {
         XCTAssertEqual(tasks.first?.title, "From 0.1.0")
         XCTAssertEqual(tasks.first?.priority, .high)
         XCTAssertNil(tasks.first?.reminderAt)
+        XCTAssertEqual(tasks.first?.category, "")
+        XCTAssertNil(tasks.first?.recurrenceRule)
     }
 
     func testCreateUpdateCompleteDelete() throws {

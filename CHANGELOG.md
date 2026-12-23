@@ -1,6 +1,11 @@
 # Changelog
 
-## 0.2.2 (unreleased)
+## 0.3.0 (unreleased)
+
+- My Day: daily and weekly plan, activities with reminders, goals with milestones.
+- Tasks: categories, repetition, search and filters.
+- Home: coming-up and goals sections; choose which sections show and their order.
+- Backup format 3; formats 1 and 2 can still be restored.
 
 - Larger area for ticking and unticking tasks; swipe right or use the task's page as well.
 - An old tick from a widget no longer overrides a newer change in the app.

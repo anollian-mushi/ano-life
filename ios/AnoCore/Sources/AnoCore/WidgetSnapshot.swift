@@ -22,11 +22,26 @@ public struct WidgetSnapshot: Codable, Equatable, Sendable {
         public var priority: TaskPriority { TaskPriority(rawValue: priorityRaw) ?? .normal }
     }
 
+    public struct Event: Codable, Equatable, Sendable {
+        public var title: String
+        public var start: Date
+        public var end: Date
+
+        public init(title: String, start: Date, end: Date) {
+            self.title = title
+            self.start = start
+            self.end = end
+        }
+    }
+
     public var openTasks: [Item]
     /// When recent tasks were completed. Used only to count today's.
     public var completions: [Date]
+    /// Unfinished activities in the coming days, by start time.
+    public var events: [Event]?
 
-    public init(openTasks: [Item], completions: [Date]) {
+    public init(openTasks: [Item], completions: [Date], events: [Event]? = nil) {
+        self.events = events
         self.openTasks = openTasks
         self.completions = completions
     }
@@ -38,6 +53,11 @@ public struct WidgetSnapshot: Codable, Equatable, Sendable {
         copy.openTasks.removeAll { done[$0.id] != nil }
         copy.completions += openTasks.compactMap { done[$0.id] }
         return copy
+    }
+
+    /// The activity under way or next to start on the same day.
+    public func nextEvent(at date: Date, calendar: Calendar = .current) -> Event? {
+        (events ?? []).first { $0.end > date && Planner.occurs(start: $0.start, end: $0.end, on: date, calendar: calendar) }
     }
 
     public func summary(at date: Date, calendar: Calendar = .current) -> DailySummary {

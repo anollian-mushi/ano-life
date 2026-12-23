@@ -5,11 +5,16 @@ Model: `ios/AnoLife/Core/Database/AnoLife.xcdatamodeld`.
 ## Entities
 
 **TaskRecord**: `id`, `title`, `notes`, `priorityRaw` (0 low, 1 normal, 2 high),
-`isCompleted`, `completedAt`, `dueDate`, `reminderAt` (model 2), `createdAt`, `updatedAt`. No relationships yet.
+`isCompleted`, `completedAt`, `dueDate`, `reminderAt` (model 2), `createdAt`, `updatedAt`. `category`, `recurrence` (such as `weekly/2` or `monthly/1/31`) and `nextOccurrenceID` (model 3).
+Completing a repeating task creates the next one; unticking removes it again unless it was changed.
 
-`dueDate` represents a calendar day. It is stored as an instant, so after a large time-zone
-change it can show as the neighbouring day. Milestone 4 (reminders) replaces it with
-explicit date components, using a new model version.
+**ActivityRecord**: a planned block of time with `startAt`, `endAt` and `reminderMinutes` (-1 for none).
+
+**GoalRecord** has many **MilestoneRecord** (deleted with the goal). `completedAt` marks both as done.
+
+`dueDate` represents a calendar day, stored as noon in the time zone where it was set, so ordinary
+time-zone changes do not move it to another day. Dates saved before 0.3.0 keep their original time.
+Reminders are exact moments.
 
 ## Rules (needed for CloudKit)
 
@@ -23,6 +28,7 @@ explicit date components, using a new model version.
 |---|---|---|
 | `AnoLife` | 0.1.0 | Tasks |
 | `AnoLife 2` | 0.2.0 | Adds `reminderAt` (lightweight) |
+| `AnoLife 3` | 0.3.0 | Adds `category`, `recurrence`, `nextOccurrenceID`; activities, goals, milestones (lightweight) |
 
 Never edit a shipped model version. Add a new `.xcdatamodel` version and prefer
 lightweight migration (enabled). A migration test with a store from the previous version

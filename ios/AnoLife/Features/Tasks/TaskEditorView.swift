@@ -6,28 +6,28 @@ struct TaskEditorView: View {
 
     @Environment(\.managedObjectContext) private var context
     @Environment(\.dismiss) private var dismiss
-    @EnvironmentObject private var services: AppServices
+    @FetchRequest(sortDescriptors: []) private var allTasks: FetchedResults<TaskRecord>
     @State private var draft: TaskDraft
     @State private var hasDueDate: Bool
     @State private var dueDate: Date
+    @State private var frequency: RecurrenceRule.Frequency?
+    @State private var interval: Int
     @State private var hasReminder: Bool
     @State private var reminderAt: Date
-    @State private var permissionPrompt: PermissionPrompt?
+    @State private var prompt: ReminderPrompt?
     @State private var errorMessage: String?
 
-    private enum PermissionPrompt {
-        case explain, denied
-    }
-
-    init(task: TaskRecord?) {
+    init(task: TaskRecord?, dueDate: Date? = nil) {
         self.task = task
         let draft = task.map {
             TaskDraft(title: $0.title, notes: $0.notes, priority: $0.priority, dueDate: $0.dueDate,
-                      reminderAt: $0.reminderAt)
-        } ?? TaskDraft()
+                      reminderAt: $0.reminderAt, category: $0.category, recurrence: $0.recurrenceRule)
+        } ?? TaskDraft(dueDate: dueDate)
         _draft = State(initialValue: draft)
         _hasDueDate = State(initialValue: draft.dueDate != nil)
         _dueDate = State(initialValue: draft.dueDate ?? Date())
+        _frequency = State(initialValue: draft.recurrence?.frequency)
+        _interval = State(initialValue: draft.recurrence?.interval ?? 1)
         // A reminder that has already fired is not offered again.
         let upcoming = draft.reminderAt.flatMap { $0 > Date() ? $0 : nil }
         _hasReminder = State(initialValue: upcoming != nil)
@@ -41,7 +41,7 @@ struct TaskEditorView: View {
                     TextField("Title", text: $draft.title)
                         .accessibilityIdentifier("taskTitle")
                     TextField("Notes", text: $draft.notes, axis: .vertical)
-                        .lineLimit(3...8)
+                        .lineLimit(2...8)
                 }
                 if let task, task.isCompleted {
                     Section {
@@ -49,12 +49,18 @@ struct TaskEditorView: View {
                     }
                 }
                 Section {
-                    Picker("Priority", selection: $draft.priority) {
-                        ForEach(TaskPriority.allCases) { Text($0.title).tag($0) }
-                    }
                     Toggle("Due date", isOn: $hasDueDate)
                     if hasDueDate {
                         DatePicker("Due", selection: $dueDate, displayedComponents: .date)
+                        Picker("Repeat", selection: $frequency) {
+                            Text("Never").tag(RecurrenceRule.Frequency?.none)
+                            ForEach(RecurrenceRule.Frequency.allCases) {
+                                Text($0.title(interval: 1)).tag(Optional($0))
+                            }
+                        }
+                        if let frequency {
+                            Stepper(frequency.title(interval: interval), value: $interval, in: RecurrenceRule.intervals)
+                        }
                     }
                 }
                 Section {
@@ -62,6 +68,12 @@ struct TaskEditorView: View {
                     if hasReminder {
                         DatePicker("Time", selection: $reminderAt, in: Date()...)
                     }
+                }
+                Section {
+                    Picker("Priority", selection: $draft.priority) {
+                        ForEach(TaskPriority.allCases) { Text($0.title).tag($0) }
+                    }
+                    CategoryField(category: $draft.category, used: allTasks.map(\.category))
                 }
             }
             .navigationTitle(task == nil ? "New task" : "Edit task")
@@ -75,32 +87,8 @@ struct TaskEditorView: View {
                         .disabled(draft.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                 }
             }
-            .alert("Allow reminders?", isPresented: isPrompting(.explain)) {
-                Button("Continue") {
-                    Task {
-                        _ = await NotificationPermission.request()
-                        services.refresh()
-                        dismiss()
-                    }
-                }
-                Button("Not now", role: .cancel) { dismiss() }
-            } message: {
-                Text("Your task is saved. To remind you at the time you chose, AnoLife needs permission to send notifications. It uses them only for reminders you set.")
-            }
-            .alert("Reminders are turned off", isPresented: isPrompting(.denied)) {
-                Button("Open Settings") {
-                    NotificationPermission.openSettings()
-                    dismiss()
-                }
-                Button("OK", role: .cancel) { dismiss() }
-            } message: {
-                Text("Your task is saved, but notifications for AnoLife are off in iPhone Settings, so the reminder won't appear.")
-            }
-            .alert("Could not save", isPresented: .constant(errorMessage != nil)) {
-                Button("OK") { errorMessage = nil }
-            } message: {
-                Text(errorMessage ?? "")
-            }
+            .reminderPrompt($prompt) { dismiss() }
+            .errorAlert($errorMessage)
         }
     }
 
@@ -109,13 +97,14 @@ struct TaskEditorView: View {
             try TaskStore(context: context).toggleCompletion(task)
             dismiss()
         } catch {
-            errorMessage = error.localizedDescription
+            errorMessage = error.userMessage
         }
     }
 
     private func save() {
         var result = draft
         result.dueDate = hasDueDate ? dueDate : nil
+        result.recurrence = frequency.map { RecurrenceRule(frequency: $0, interval: interval) }
         result.reminderAt = hasReminder ? reminderAt : nil
         if hasReminder, reminderAt <= Date() {
             errorMessage = "Choose a reminder time in the future."
@@ -128,28 +117,15 @@ struct TaskEditorView: View {
             } else {
                 try store.create(result)
             }
-            finish()
-        } catch TaskDraft.ValidationError.titleTooLong {
-            errorMessage = "Titles can be up to \(TaskDraft.maximumTitleLength) characters."
         } catch {
-            errorMessage = error.localizedDescription
+            errorMessage = error.userMessage
+            return
         }
-    }
-
-    /// Permission is asked only once a reminder is really needed, and after explaining why.
-    private func finish() {
         guard hasReminder else { return dismiss() }
         Task {
-            switch await NotificationPermission.status() {
-            case .notDetermined: permissionPrompt = .explain
-            case .denied: permissionPrompt = .denied
-            default: dismiss()
-            }
+            prompt = await ReminderPrompt.needed()
+            if prompt == nil { dismiss() }
         }
-    }
-
-    private func isPrompting(_ prompt: PermissionPrompt) -> Binding<Bool> {
-        Binding(get: { permissionPrompt == prompt }, set: { if !$0 { permissionPrompt = nil } })
     }
 
     private static func nextFullHour() -> Date {

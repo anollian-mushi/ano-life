@@ -7,6 +7,11 @@ final class TaskRecord: NSManagedObject, Identifiable {
     @NSManaged var title: String
     @NSManaged var notes: String
     @NSManaged var priorityRaw: Int16
+    @NSManaged var category: String
+    /// A stored `RecurrenceRule`, or empty.
+    @NSManaged var recurrence: String
+    /// The task created when this repeating one was completed.
+    @NSManaged var nextOccurrenceID: UUID?
     @NSManaged var isCompleted: Bool
     @NSManaged var dueDate: Date?
     @NSManaged var reminderAt: Date?
@@ -21,4 +26,5 @@ final class TaskRecord: NSManagedObject, Identifiable {
 
 extension TaskRecord: TaskSummarizable {
     var priority: TaskPriority { TaskPriority(rawValue: priorityRaw) ?? .normal }
+    var recurrenceRule: RecurrenceRule? { RecurrenceRule(storedValue: recurrence) }
 }

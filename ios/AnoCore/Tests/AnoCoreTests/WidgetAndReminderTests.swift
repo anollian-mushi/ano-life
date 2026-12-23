@@ -81,7 +81,7 @@ final class SigningProfileTests: XCTestCase {
 final class ReminderPlanTests: XCTestCase {
     func testKeepsSoonestFutureReminders() {
         let now = Date(timeIntervalSince1970: 0)
-        let all = [30, -5, 10, 0, 20].map { PlannedReminder(taskID: UUID(), title: "", date: now.addingTimeInterval($0)) }
+        let all = [30, -5, 10, 0, 20].map { PlannedReminder(kind: .task, itemID: UUID(), title: "", date: now.addingTimeInterval($0)) }
         XCTAssertEqual(ReminderPlan.upcoming(all, now: now, limit: 2).map(\.date.timeIntervalSince1970), [10, 20])
     }
 }

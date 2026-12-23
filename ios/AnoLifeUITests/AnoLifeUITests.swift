@@ -14,6 +14,11 @@ final class AnoLifeUITests: XCTestCase {
         return app
     }
 
+    private func openTasks(_ app: XCUIApplication) {
+        app.tabBars.buttons["My Day"].tap()
+        app.segmentedControls.buttons["Tasks"].tap()
+    }
+
     private func attachScreenshot(_ app: XCUIApplication, _ name: String) {
         let attachment = XCTAttachment(screenshot: app.screenshot())
         attachment.name = name
@@ -32,7 +37,7 @@ final class AnoLifeUITests: XCTestCase {
 
     func testTaskSurvivesRestart() {
         var app = launch()
-        app.tabBars.buttons["My Day"].tap()
+        openTasks(app)
         app.buttons["Add task"].tap()
         let field = app.textFields["taskTitle"]
         XCTAssertTrue(field.waitForExistence(timeout: 5))
@@ -47,13 +52,13 @@ final class AnoLifeUITests: XCTestCase {
         app = launch()
         XCTAssertTrue(app.staticTexts["Water the plants"].waitForExistence(timeout: 5), "Missing on Home")
         attachScreenshot(app, "home")
-        app.tabBars.buttons["My Day"].tap()
+        openTasks(app)
         XCTAssertTrue(app.buttons["Water the plants"].waitForExistence(timeout: 5), "Missing on My Day")
     }
 
     func testReminderAsksForPermissionAfterExplaining() {
         let app = launch()
-        app.tabBars.buttons["My Day"].tap()
+        openTasks(app)
         app.buttons["Add task"].tap()
         let field = app.textFields["taskTitle"]
         XCTAssertTrue(field.waitForExistence(timeout: 5))
@@ -80,7 +85,7 @@ final class AnoLifeUITests: XCTestCase {
 
     func testTickingAndUntickingATask() {
         let app = launch()
-        app.tabBars.buttons["My Day"].tap()
+        openTasks(app)
         app.buttons["Add task"].tap()
         let field = app.textFields["taskTitle"]
         XCTAssertTrue(field.waitForExistence(timeout: 5))
@@ -102,6 +107,43 @@ final class AnoLifeUITests: XCTestCase {
         app.buttons["Read"].tap()
         app.buttons["Mark as not done"].tap()
         XCTAssertTrue(done.waitForExistence(timeout: 5))
+    }
+
+    func testPlanningAnActivityAndAGoal() {
+        let app = launch()
+        app.tabBars.buttons["My Day"].tap()
+        app.buttons["Add activity"].tap()
+        let title = app.textFields["activityTitle"]
+        XCTAssertTrue(title.waitForExistence(timeout: 5))
+        title.tap()
+        title.typeText("Team meeting")
+        app.buttons["Save"].tap()
+        XCTAssertTrue(app.buttons["Mark Team meeting as done"].waitForExistence(timeout: 5))
+        attachScreenshot(app, "plan")
+        app.buttons["Show week"].tap()
+        XCTAssertTrue(app.buttons["Show day"].waitForExistence(timeout: 5))
+        attachScreenshot(app, "plan-week")
+
+        app.segmentedControls.buttons["Goals"].tap()
+        app.buttons["Add goal"].tap()
+        let goal = app.textFields["goalTitle"]
+        XCTAssertTrue(goal.waitForExistence(timeout: 5))
+        goal.tap()
+        goal.typeText("Read 12 books")
+        app.buttons["Save"].tap()
+        let row = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Read 12 books'")).firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 5))
+        row.tap()
+        let milestone = app.textFields["New milestone"]
+        XCTAssertTrue(milestone.waitForExistence(timeout: 5))
+        milestone.tap()
+        milestone.typeText("First book\n")
+        XCTAssertTrue(app.buttons["Mark First book as done"].waitForExistence(timeout: 5))
+        attachScreenshot(app, "goal")
+
+        app.tabBars.buttons["Home"].tap()
+        XCTAssertTrue(app.staticTexts["Goals"].waitForExistence(timeout: 5))
+        attachScreenshot(app, "home-full")
     }
 
     func testBackupScreenOpens() {

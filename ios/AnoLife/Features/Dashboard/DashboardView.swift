@@ -4,12 +4,28 @@ import SwiftUI
 struct DashboardView: View {
     @Binding var selection: AppTab
     @AppStorage(SettingsKey.displayName) private var displayName = ""
+    @AppStorage(SettingsKey.dashboard) private var layout = ""
     @FetchRequest(sortDescriptors: []) private var tasks: FetchedResults<TaskRecord>
+    @FetchRequest(sortDescriptors: [SortDescriptor(\.startAt)]) private var activities: FetchedResults<ActivityRecord>
+    @FetchRequest(sortDescriptors: []) private var goals: FetchedResults<GoalRecord>
 
     var body: some View {
         // Re-evaluated every minute so the greeting and "today" stay correct.
         TimelineView(.everyMinute) { timeline in
-            content(now: timeline.date)
+            ScrollView {
+                VStack(alignment: .leading, spacing: Theme.Spacing.medium) {
+                    VStack(alignment: .leading, spacing: Theme.Spacing.small) {
+                        Text(Greeting.text(for: timeline.date, name: displayName)).font(.title2.bold())
+                        Text(timeline.date, format: .dateTime.weekday(.wide).day().month(.wide))
+                            .foregroundStyle(.secondary)
+                    }
+                    ForEach(DashboardLayout(storedValue: layout).visibleSections) { section in
+                        card(section, now: timeline.date)
+                    }
+                }
+                .padding(Theme.Spacing.medium)
+            }
+            .background(Color(.systemGroupedBackground))
         }
         .navigationTitle("AnoLife")
         .toolbar {
@@ -23,41 +39,71 @@ struct DashboardView: View {
         }
     }
 
-    private func content(now: Date) -> some View {
-        let all = Array(tasks)
-        let summary = DailySummary(tasks: all, now: now)
-        let pending = TaskOrdering.sorted(all.filter { !$0.isCompleted })
-
-        return ScrollView {
-            VStack(alignment: .leading, spacing: Theme.Spacing.medium) {
-                VStack(alignment: .leading, spacing: Theme.Spacing.small) {
-                    Text(Greeting.text(for: now, name: displayName))
-                        .font(.title2.bold())
-                    Text(now, format: .dateTime.weekday(.wide).day().month(.wide))
-                        .foregroundStyle(.secondary)
-                }
-
-                Card(title: "Today", systemImage: "sun.max") {
-                    ViewThatFits {
-                        HStack(spacing: Theme.Spacing.large) { figures(summary) }
-                        VStack(alignment: .leading, spacing: Theme.Spacing.small) { figures(summary) }
-                    }
-                }
-
-                Card(title: "Pending tasks", systemImage: "checklist") {
-                    if pending.isEmpty {
-                        Text("Nothing pending.").foregroundStyle(.secondary)
-                    } else {
-                        ForEach(pending.prefix(3)) { task in
-                            Text(task.title).lineLimit(2)
-                        }
-                    }
-                    Button("Open My Day") { selection = .day }
-                }
-            }
-            .padding(Theme.Spacing.medium)
+    @ViewBuilder
+    private func card(_ section: DashboardSection, now: Date) -> some View {
+        switch section {
+        case .overview: overview(now)
+        case .plan: plan(now)
+        case .tasks: pendingTasks
+        case .goals: openGoals
         }
-        .background(Color(.systemGroupedBackground))
+    }
+
+    private func overview(_ now: Date) -> some View {
+        let summary = DailySummary(tasks: Array(tasks), now: now)
+        let planned = Planner.plannedTime(activities.compactMap(\.interval), on: now)
+        return Card(title: DashboardSection.overview.title, systemImage: "sun.max") {
+            ViewThatFits {
+                HStack(spacing: Theme.Spacing.large) { figures(summary) }
+                VStack(alignment: .leading, spacing: Theme.Spacing.small) { figures(summary) }
+            }
+            if planned > 0 {
+                Text("\(PlanView.duration(planned)) planned today").foregroundStyle(.secondary)
+            }
+        }
+    }
+
+    private func plan(_ now: Date) -> some View {
+        let upcoming = activities.filter { !$0.isCompleted && $0.occurs(on: now) && ($0.endAt ?? now) >= now }
+        return Card(title: DashboardSection.plan.title, systemImage: "calendar") {
+            if upcoming.isEmpty {
+                Text("Nothing more planned today.").foregroundStyle(.secondary)
+            }
+            ForEach(upcoming.prefix(3)) { activity in
+                HStack(alignment: .firstTextBaseline) {
+                    Text(activity.startAt ?? now, format: .dateTime.hour().minute())
+                        .monospacedDigit()
+                        .foregroundStyle(.secondary)
+                    Text(activity.title).lineLimit(2)
+                }
+                .accessibilityElement(children: .combine)
+            }
+            Button("Open My Day") { selection = .day }
+        }
+    }
+
+    private var pendingTasks: some View {
+        let pending = TaskOrdering.sorted(tasks.filter { !$0.isCompleted })
+        return Card(title: DashboardSection.tasks.title, systemImage: "checklist") {
+            if pending.isEmpty {
+                Text("Nothing pending.").foregroundStyle(.secondary)
+            }
+            ForEach(pending.prefix(3)) { Text($0.title).lineLimit(2) }
+            if pending.count > 3 {
+                Text("And \(pending.count - 3) more").font(.footnote).foregroundStyle(.secondary)
+            }
+        }
+    }
+
+    private var openGoals: some View {
+        let open = goals.filter { !$0.isCompleted }
+            .sorted { ($0.targetDate ?? .distantFuture) < ($1.targetDate ?? .distantFuture) }
+        return Card(title: DashboardSection.goals.title, systemImage: "flag") {
+            if open.isEmpty {
+                Text("No goals in progress.").foregroundStyle(.secondary)
+            }
+            ForEach(open.prefix(3)) { GoalSummary(goal: $0) }
+        }
     }
 
     @ViewBuilder
@@ -73,5 +119,26 @@ struct DashboardView: View {
             Text(label).font(.footnote).foregroundStyle(.secondary)
         }
         .accessibilityElement(children: .combine)
+    }
+}
+
+/// Chooses which sections appear on Home, and their order.
+struct DashboardSettingsView: View {
+    @AppStorage(SettingsKey.dashboard) private var stored = ""
+
+    var body: some View {
+        let layout = Binding(get: { DashboardLayout(storedValue: stored) }, set: { stored = $0.storedValue })
+        List {
+            Section {
+                ForEach(layout.entries) { $entry in
+                    Toggle(entry.section.title, isOn: $entry.isVisible)
+                }
+                .onMove { from, to in layout.wrappedValue.entries.move(fromOffsets: from, toOffset: to) }
+            } footer: {
+                Text("Turn sections off, or tap Edit and drag to change their order.")
+            }
+        }
+        .navigationTitle("Home screen")
+        .toolbar { EditButton() }
     }
 }

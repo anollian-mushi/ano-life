@@ -72,18 +72,35 @@ final class AppServices: NSObject, ObservableObject {
             try? exchange.write(snapshot)
             WidgetCenter.shared.reloadAllTimelines()
         }
-        guard let tasks = try? context.fetch(TaskRecord.fetchRequest()) else { return }
+        guard let reminders = try? plannedReminders() else { return }
         let enabled = defaults.object(forKey: SettingsKey.remindersEnabled) as? Bool ?? true
         let showsTitles = defaults.object(forKey: SettingsKey.remindersShowTitles) as? Bool ?? true
-        let reminders: [PlannedReminder] = !enabled ? [] : tasks.compactMap { task in
-            guard !task.isCompleted, let id = task.id, let date = task.reminderAt else { return nil }
-            return PlannedReminder(taskID: id, title: task.title, date: date)
+        await scheduler.sync(enabled ? reminders : [], showsTitles: showsTitles)
+    }
+
+    private func plannedReminders() throws -> [PlannedReminder] {
+        func reminder(_ kind: PlannedReminder.Kind, _ id: UUID?, _ title: String, _ date: Date?) -> PlannedReminder? {
+            guard let id, let date else { return nil }
+            return PlannedReminder(kind: kind, itemID: id, title: title, date: date)
         }
-        await scheduler.sync(reminders, showsTitles: showsTitles)
+        let tasks = try context.fetch(TaskRecord.fetchRequest()).filter { !$0.isCompleted }
+        let activities = try context.fetch(ActivityRecord.fetchRequest()).filter { !$0.isCompleted }
+        let goals = try context.fetch(GoalRecord.fetchRequest()).filter { !$0.isCompleted }
+        return tasks.compactMap { reminder(.task, $0.id, $0.title, $0.reminderAt) }
+            + activities.compactMap { reminder(.activity, $0.id, $0.title, $0.reminderAt) }
+            + goals.compactMap { reminder(.goal, $0.id, $0.title, $0.reminderAt) }
     }
 
     private func makeSnapshot() throws -> WidgetSnapshot {
         let tasks = try context.fetch(TaskRecord.fetchRequest())
+        let now = Date(), horizon = now.addingTimeInterval(4 * 86_400)
+        let events = try context.fetch(ActivityRecord.fetchRequest())
+            .filter { !$0.isCompleted }
+            .compactMap { activity in
+                activity.interval.map { WidgetSnapshot.Event(title: activity.title, start: $0.start, end: $0.end) }
+            }
+            .filter { $0.end > now && $0.start < horizon }
+            .sorted { $0.start < $1.start }
         let recently = Date().addingTimeInterval(-2 * 86_400)
         return WidgetSnapshot(
             openTasks: TaskOrdering.sorted(tasks.filter { !$0.isCompleted }).compactMap { task in
@@ -92,7 +109,8 @@ final class AppServices: NSObject, ObservableObject {
                                         priorityRaw: task.priorityRaw, createdAt: task.createdAt)
                 }
             },
-            completions: tasks.filter(\.isCompleted).compactMap(\.completedAt).filter { $0 > recently }.sorted())
+            completions: tasks.filter(\.isCompleted).compactMap(\.completedAt).filter { $0 > recently }.sorted(),
+            events: events)
     }
 }
 

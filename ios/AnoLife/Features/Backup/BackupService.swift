@@ -13,14 +13,35 @@ struct BackupService {
             BackupDocument.Task(
                 id: task.id ?? UUID(), title: task.title, notes: task.notes, priority: task.priority.rawValue,
                 isCompleted: task.isCompleted, dueDate: task.dueDate, reminderAt: task.reminderAt, completedAt: task.completedAt,
-                createdAt: task.createdAt, updatedAt: task.updatedAt)
+                createdAt: task.createdAt, updatedAt: task.updatedAt, category: task.category,
+                recurrence: task.recurrenceRule?.storedValue, nextOccurrenceID: task.nextOccurrenceID)
+        }
+        let activities = try context.fetch(ActivityRecord.fetchRequest()).map { activity in
+            // An activity always has times; the fallback only protects against a damaged record.
+            let start = activity.startAt ?? activity.createdAt ?? now
+            return BackupDocument.Activity(
+                id: activity.id ?? UUID(), title: activity.title, notes: activity.notes, category: activity.category,
+                priority: activity.priority.rawValue, start: start, end: max(start, activity.endAt ?? start),
+                reminderMinutes: activity.reminderMinutes < 0 ? nil : Int(activity.reminderMinutes),
+                isCompleted: activity.isCompleted, completedAt: activity.completedAt,
+                createdAt: activity.createdAt, updatedAt: activity.updatedAt)
+        }
+        let goals = try context.fetch(GoalRecord.fetchRequest()).map { goal in
+            BackupDocument.Goal(
+                id: goal.id ?? UUID(), title: goal.title, notes: goal.notes, category: goal.category,
+                targetDate: goal.targetDate, remindsOnTargetDate: goal.remindsOnTargetDate, completedAt: goal.completedAt,
+                createdAt: goal.createdAt, updatedAt: goal.updatedAt,
+                milestones: goal.orderedMilestones.map {
+                    .init(id: $0.id ?? UUID(), title: $0.title, position: Int($0.position), completedAt: $0.completedAt)
+                })
         }
         return BackupDocument(
             createdAt: now,
             appVersion: Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "",
             settings: .init(displayName: defaults.string(forKey: SettingsKey.displayName) ?? "",
-                            appearance: defaults.string(forKey: SettingsKey.appearance) ?? AppearancePreference.system.rawValue),
-            tasks: tasks)
+                            appearance: defaults.string(forKey: SettingsKey.appearance) ?? AppearancePreference.system.rawValue,
+                            dashboard: defaults.string(forKey: SettingsKey.dashboard)),
+            tasks: tasks, activities: activities, goals: goals)
     }
 
     /// Replaces all current data with the document's.
@@ -35,6 +56,8 @@ struct BackupService {
 
         do {
             for task in try context.fetch(TaskRecord.fetchRequest()) { context.delete(task) }
+            for activity in try context.fetch(ActivityRecord.fetchRequest()) { context.delete(activity) }
+            for goal in try context.fetch(GoalRecord.fetchRequest()) { context.delete(goal) }
             for saved in document.tasks {
                 let task = TaskRecord(context: context)
                 task.id = saved.id
@@ -47,6 +70,44 @@ struct BackupService {
                 task.completedAt = saved.completedAt
                 task.createdAt = saved.createdAt
                 task.updatedAt = saved.updatedAt
+                task.category = saved.category ?? ""
+                task.recurrence = saved.recurrence ?? ""
+                task.nextOccurrenceID = saved.nextOccurrenceID
+            }
+            for saved in document.activities {
+                let activity = ActivityRecord(context: context)
+                activity.id = saved.id
+                activity.title = saved.title
+                activity.notes = saved.notes
+                activity.category = saved.category
+                activity.priorityRaw = saved.priority
+                activity.startAt = saved.start
+                activity.endAt = saved.end
+                activity.reminderMinutes = Int16(clamping: saved.reminderMinutes ?? -1)
+                activity.isCompleted = saved.isCompleted
+                activity.completedAt = saved.completedAt
+                activity.createdAt = saved.createdAt
+                activity.updatedAt = saved.updatedAt
+            }
+            for saved in document.goals {
+                let goal = GoalRecord(context: context)
+                goal.id = saved.id
+                goal.title = saved.title
+                goal.notes = saved.notes
+                goal.category = saved.category
+                goal.targetDate = saved.targetDate
+                goal.remindsOnTargetDate = saved.remindsOnTargetDate
+                goal.completedAt = saved.completedAt
+                goal.createdAt = saved.createdAt
+                goal.updatedAt = saved.updatedAt
+                for item in saved.milestones {
+                    let milestone = MilestoneRecord(context: context)
+                    milestone.id = item.id
+                    milestone.title = item.title
+                    milestone.position = Int16(clamping: item.position)
+                    milestone.completedAt = item.completedAt
+                    milestone.goal = goal
+                }
             }
             try context.save()
         } catch {
@@ -55,6 +116,7 @@ struct BackupService {
         }
         defaults.set(document.settings.displayName, forKey: SettingsKey.displayName)
         defaults.set(AppearancePreference(storedValue: document.settings.appearance).rawValue, forKey: SettingsKey.appearance)
+        if let dashboard = document.settings.dashboard { defaults.set(dashboard, forKey: SettingsKey.dashboard) }
         return safetyCopy
     }
 

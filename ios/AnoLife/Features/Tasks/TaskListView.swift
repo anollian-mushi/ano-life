@@ -2,26 +2,17 @@ import AnoCore
 import SwiftUI
 
 struct TaskListView: View {
-    @Environment(\.managedObjectContext) private var context
     @FetchRequest(sortDescriptors: [SortDescriptor(\.createdAt)]) private var tasks: FetchedResults<TaskRecord>
-    @State private var editor: EditorTarget?
+    @State private var filter = TaskFilter()
+    @State private var editor: TaskEditorTarget?
     @State private var errorMessage: String?
 
-    private enum EditorTarget: Identifiable {
-        case new
-        case existing(TaskRecord)
-
-        var id: String {
-            switch self {
-            case .new: "new"
-            case .existing(let task): task.objectID.uriRepresentation().absoluteString
-            }
-        }
-    }
-
     var body: some View {
-        let open = TaskOrdering.sorted(tasks.filter { !$0.isCompleted })
-        let done = tasks.filter(\.isCompleted)
+        let shown = tasks.filter {
+            filter.matches(title: $0.title, notes: $0.notes, category: $0.category, priority: $0.priority, isCompleted: $0.isCompleted)
+        }
+        let open = TaskOrdering.sorted(shown.filter { !$0.isCompleted })
+        let done = shown.filter(\.isCompleted)
             .sorted { ($0.completedAt ?? .distantPast) > ($1.completedAt ?? .distantPast) }
 
         List {
@@ -34,91 +25,45 @@ struct TaskListView: View {
         }
         .overlay {
             if tasks.isEmpty {
-                ContentUnavailableView("No tasks yet", systemImage: "checklist",
-                                       description: Text("Tap + to add one."))
+                ContentUnavailableView("No tasks yet", systemImage: "checklist", description: Text("Tap + to add one."))
+            } else if shown.isEmpty {
+                ContentUnavailableView("Nothing found", systemImage: "magnifyingglass",
+                                       description: Text("Try other words or clear the filters."))
             }
         }
-        .navigationTitle("My Day")
+        .searchable(text: $filter.text, prompt: "Search tasks")
         .toolbar {
             ToolbarItem(placement: .topBarLeading) {
-                Button("Add task", systemImage: "plus") { editor = .new }
+                Button("Add task", systemImage: "plus") { editor = .new(due: nil) }
             }
+            ToolbarItem(placement: .topBarLeading) { filterMenu }
         }
-        .sheet(item: $editor) { target in
-            switch target {
-            case .new: TaskEditorView(task: nil)
-            case .existing(let task): TaskEditorView(task: task)
-            }
-        }
-        .alert("Could not save", isPresented: .constant(errorMessage != nil)) {
-            Button("OK") { errorMessage = nil }
-        } message: {
-            Text(errorMessage ?? "")
-        }
+        .taskEditor($editor)
+        .errorAlert($errorMessage)
     }
 
     private func row(_ task: TaskRecord) -> some View {
-        HStack(spacing: 0) {
-            Button {
-                perform { try $0.toggleCompletion(task) }
-            } label: {
-                Image(systemName: task.isCompleted ? "checkmark.circle.fill" : "circle")
-                    .font(.title2)
-                    // The whole area up to the title reacts, not only the drawn circle.
-                    .frame(minWidth: 56, minHeight: 48)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.borderless)
-            .accessibilityLabel(task.isCompleted ? "Mark \(task.title) as not done" : "Mark \(task.title) as done")
-
-            Button {
-                editor = .existing(task)
-            } label: {
-                VStack(alignment: .leading) {
-                    Text(task.title)
-                        .strikethrough(task.isCompleted)
-                        .foregroundStyle(task.isCompleted ? Color.secondary : Color.primary)
-                    detail(task)
-                }
-                .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.borderless)
-        }
-        .listRowInsets(EdgeInsets(top: 4, leading: 4, bottom: 4, trailing: 16))
-        .swipeActions(edge: .leading, allowsFullSwipe: true) {
-            Button(task.isCompleted ? "Not done" : "Done",
-                   systemImage: task.isCompleted ? "arrow.uturn.backward" : "checkmark") {
-                perform { try $0.toggleCompletion(task) }
-            }
-            .tint(task.isCompleted ? .orange : .green)
-        }
-        .swipeActions {
-            Button("Delete", systemImage: "trash", role: .destructive) {
-                perform { try $0.delete(task) }
-            }
-        }
+        TaskRow(task: task, onEdit: { editor = .existing(task) }, onError: { errorMessage = $0.userMessage })
     }
 
-    @ViewBuilder
-    private func detail(_ task: TaskRecord) -> some View {
-        let parts: [String] = [
-            task.priority == .normal ? nil : "\(task.priority.title) priority",
-            task.dueDate.map { "Due \($0.formatted(date: .abbreviated, time: .omitted))" },
-            task.reminderAt.flatMap { $0 > Date() && !task.isCompleted ? "Reminder \($0.formatted(date: .abbreviated, time: .shortened))" : nil },
-        ].compactMap { $0 }
-        if !parts.isEmpty {
-            Text(parts.joined(separator: " · "))
-                .font(.footnote)
-                .foregroundStyle(.secondary)
-        }
-    }
-
-    private func perform(_ action: (TaskStore) throws -> Void) {
-        do {
-            try action(TaskStore(context: context))
-        } catch {
-            errorMessage = error.localizedDescription
+    private var filterMenu: some View {
+        Menu {
+            Picker("Status", selection: $filter.status) {
+                ForEach(TaskFilter.Status.allCases) { Text($0.rawValue).tag($0) }
+            }
+            Picker("Priority", selection: $filter.priority) {
+                Text("Any priority").tag(TaskPriority?.none)
+                ForEach(TaskPriority.allCases) { Text($0.title).tag(Optional($0)) }
+            }
+            Picker("Category", selection: $filter.category) {
+                Text("Any category").tag(String?.none)
+                ForEach(Set(tasks.map(\.category)).filter { !$0.isEmpty }.sorted(), id: \.self) { Text($0).tag(Optional($0)) }
+            }
+            if filter.isNarrowed {
+                Button("Clear filters", systemImage: "xmark") { filter = TaskFilter(text: filter.text) }
+            }
+        } label: {
+            Label("Filter", systemImage: filter.isNarrowed ? "line.3.horizontal.decrease.circle.fill" : "line.3.horizontal.decrease.circle")
         }
     }
 }

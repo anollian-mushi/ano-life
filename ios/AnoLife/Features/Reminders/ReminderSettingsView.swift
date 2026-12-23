@@ -12,10 +12,10 @@ struct ReminderSettingsView: View {
     var body: some View {
         Form {
             Section {
-                Toggle("Task reminders", isOn: $isEnabled)
-                Toggle("Show task names", isOn: $showsTitles).disabled(!isEnabled)
+                Toggle("Reminders", isOn: $isEnabled)
+                Toggle("Show names", isOn: $showsTitles).disabled(!isEnabled)
             } footer: {
-                Text("Turn off task names to keep them out of notifications, for example on the Lock Screen.")
+                Text("Turn off names to keep tasks, activities and goals out of notifications, for example on the Lock Screen.")
             }
             if status == .denied {
                 Section {

@@ -8,9 +8,17 @@ final class BackupTests: XCTestCase {
             id: UUID(), title: "Soma \"kitabu\" 📖", notes: "line 1\nline 2", priority: 2, isCompleted: true,
             dueDate: Date(timeIntervalSinceReferenceDate: 800_000_000.123456789),
             reminderAt: Date(timeIntervalSinceReferenceDate: 800_000_001),
-            completedAt: Date(timeIntervalSinceReferenceDate: 1.0 / 3.0), createdAt: Date(), updatedAt: nil)
+            completedAt: Date(timeIntervalSinceReferenceDate: 1.0 / 3.0), createdAt: Date(), updatedAt: nil,
+            category: "Home", recurrence: "monthly/1/31", nextOccurrenceID: UUID())
+        let activity = BackupDocument.Activity(
+            id: UUID(), title: "a", notes: "", category: "", priority: 1, start: Date(timeIntervalSinceReferenceDate: 5),
+            end: Date(timeIntervalSinceReferenceDate: 9), reminderMinutes: 10, isCompleted: false, completedAt: nil, createdAt: nil, updatedAt: nil)
+        let goal = BackupDocument.Goal(
+            id: UUID(), title: "g", notes: "", category: "", targetDate: nil, remindsOnTargetDate: false, completedAt: nil,
+            createdAt: nil, updatedAt: nil, milestones: [.init(id: UUID(), title: "m", position: 0, completedAt: Date())])
         return BackupDocument(createdAt: Date(), appVersion: "0.1.0",
-                              settings: .init(displayName: "Sam", appearance: "dark"), tasks: tasks ?? [task])
+                              settings: .init(displayName: "Sam", appearance: "dark", dashboard: "tasks,-goals"), tasks: tasks ?? [task],
+                              activities: [activity], goals: [goal])
     }
 
     private func edited(_ change: (inout [String: Any]) -> Void) throws -> Data {
@@ -52,6 +60,10 @@ final class BackupTests: XCTestCase {
     func testRejectsMissingOrInvalidContents() throws {
         assertDecode(try edited { $0["tasks"] = nil }, throws: .damaged)
         assertDecode(try edited { $0["version"] = 0 }, throws: .damaged)
+        assertDecode(try edited { $0["goals"] = nil }, throws: .damaged)
+        var document = sample()
+        document.activities[0].end = document.activities[0].start.addingTimeInterval(-1)
+        assertDecode(try document.encoded(), throws: .damaged)
         var task = sample().tasks[0]
         assertDecode(try sample(tasks: [task, task]).encoded(), throws: .damaged)
         task.priority = 7
@@ -70,6 +82,8 @@ final class BackupTests: XCTestCase {
         let document = try BackupDocument.decode(Data(file.utf8))
         XCTAssertEqual(document.tasks.map(\.title), ["Example"])
         XCTAssertNil(document.tasks[0].reminderAt)
+        XCTAssertEqual(document.activities, [])
+        XCTAssertEqual(document.goals, [])
         XCTAssertEqual(document.settings.appearance, "dark")
     }
 
