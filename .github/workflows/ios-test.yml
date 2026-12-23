@@ -15,17 +15,20 @@ concurrency:
 
 jobs:
   test:
-    name: test (iPhone 12, ${{ matrix.runner }})
+    name: test ${{ matrix.suite }} (iPhone 12, ${{ matrix.runner }})
     # Apple silicon Macs are sometimes all taken, so the same tests also queue for an Intel Mac.
     strategy:
       fail-fast: false
       matrix:
         runner: [macos-26, macos-26-intel]
+        # The two halves are independent, so they run at the same time.
+        suite: [AnoLifeTests, AnoLifeUITests]
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 45
     env:
       DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
       DEVICE: iPhone 12
+      SUITE: ${{ matrix.suite }}
     steps:
       - uses: actions/checkout@v6
       - name: Show toolchain
@@ -45,13 +48,13 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v6
         with:
-          name: screenshots-${{ matrix.runner }}
+          name: screenshots-${{ matrix.suite }}-${{ matrix.runner }}
           path: build/screenshots
       - name: Upload results
         if: always()
         uses: actions/upload-artifact@v6
         with:
-          name: test-results-${{ matrix.runner }}
+          name: test-results-${{ matrix.suite }}-${{ matrix.runner }}
           path: |
             build/TestResults.xcresult
             build/test.log
