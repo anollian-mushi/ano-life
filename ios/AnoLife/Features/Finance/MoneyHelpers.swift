@@ -23,7 +23,7 @@ extension Error {
             case .amountTooLarge: "That amount is too large."
             case .unknownCurrency: "Use a three-letter currency code, such as TZS."
             }
-        case MoneyStore.SavingError.moreThanSaved: "You can't take out more than you have saved."
+        case is MoneyStore.SavingError: "You can't take out more than you have saved."
         default: userMessage
         }
     }

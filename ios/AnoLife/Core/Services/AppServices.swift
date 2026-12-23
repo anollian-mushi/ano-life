@@ -108,10 +108,11 @@ final class AppServices: NSObject, ObservableObject {
         let tasks = try context.fetch(TaskRecord.fetchRequest()).filter { !$0.isCompleted }
         let activities = try context.fetch(ActivityRecord.fetchRequest()).filter { !$0.isCompleted }
         let goals = try context.fetch(GoalRecord.fetchRequest()).filter { !$0.isCompleted }
+        let payments = try context.fetch(RepeatingRecord.fetchRequest())
         return tasks.compactMap { reminder(.task, $0.id, $0.title, $0.reminderAt) }
             + activities.compactMap { reminder(.activity, $0.id, $0.title, $0.reminderAt) }
             + goals.compactMap { reminder(.goal, $0.id, $0.title, $0.reminderAt) }
-            + (try context.fetch(RepeatingRecord.fetchRequest())).compactMap { reminder(.payment, $0.id, $0.name, $0.reminderAt) }
+            + payments.compactMap { reminder(.payment, $0.id, $0.name, $0.reminderAt) }
     }
 
     /// Nothing about money leaves the app unless the user turned it on.
