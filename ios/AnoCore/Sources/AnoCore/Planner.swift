@@ -146,11 +146,6 @@ public struct TaskFilter: Equatable, Sendable {
         if status == .open && isCompleted || status == .done && !isCompleted { return false }
         if let wanted = self.priority, wanted != priority { return false }
         if let wanted = self.category, wanted != category { return false }
-        let haystack = Self.fold("\(title) \(notes) \(category)")
-        return Self.fold(text).split(separator: " ").allSatisfy { haystack.contains($0) }
-    }
-
-    private static func fold(_ text: String) -> String {
-        text.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil)
+        return TextSearch.matches(text, in: [title, notes, category])
     }
 }
