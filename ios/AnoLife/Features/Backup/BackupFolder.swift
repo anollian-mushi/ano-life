@@ -52,8 +52,9 @@ struct BackupFolder {
         if isStale, let fresh = try? url.bookmarkData() { defaults.set(fresh, forKey: bookmarkKey) }
 
         let file = try BackupFile.write(document, to: url, password: password)
+        let fileSize = try file.resourceValues(forKeys: [.fileSizeKey]).fileSize ?? 0
         let last = LastBackup(date: document.createdAt, fileName: file.lastPathComponent,
-                              size: (try? file.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? document.encoded().count, version: document.version)
+                              size: fileSize, version: document.version)
         defaults.set(try JSONEncoder().encode(last), forKey: lastKey)
         return last
     }
