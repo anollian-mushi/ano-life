@@ -12,7 +12,7 @@ paid account is involved ([decision 0004](decisions/0004-backups-to-icloud-drive
   `Application Support/Before Restore`, then all records are replaced in a single save.
 - The app says "saved", never "synced": it cannot see whether iOS has uploaded the file.
 
-A ZIP container will be introduced as format version 2 when attachments exist (M6).
+Attachments are inside the file ([decision 0006](decisions/0006-single-json-backup-with-attachments.md)).
 
 ## What does not exist
 

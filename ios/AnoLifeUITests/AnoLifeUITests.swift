@@ -175,6 +175,45 @@ final class AnoLifeUITests: XCTestCase {
         attachScreenshot(app, "simulator")
     }
 
+    func testWritingANoteAndReviewingACard() {
+        let app = launch()
+        app.tabBars.buttons["My Mind"].tap()
+        app.buttons["Notes"].tap()
+        app.buttons["Add note"].tap()
+        let title = app.textFields["noteTitle"]
+        XCTAssertTrue(title.waitForExistence(timeout: 5))
+        title.tap()
+        title.typeText("Photosynthesis")
+        app.buttons["Save"].tap()
+        XCTAssertTrue(app.staticTexts["Photosynthesis"].waitForExistence(timeout: 5))
+        attachScreenshot(app, "notes")
+        app.navigationBars.buttons["My Mind"].tap()
+
+        app.buttons["Flashcards"].tap()
+        app.buttons["Add card"].tap()
+        // A field that can grow is a text view for XCTest.
+        let front = app.descendants(matching: .any).matching(NSPredicate(format: "placeholderValue == 'Front of the card'")).firstMatch
+        XCTAssertTrue(front.waitForExistence(timeout: 5))
+        front.tap()
+        front.typeText("Capital of Tanzania?")
+        let back = app.descendants(matching: .any).matching(NSPredicate(format: "placeholderValue == 'Back of the card'")).firstMatch
+        back.tap()
+        back.typeText("Dodoma")
+        app.buttons["Save"].tap()
+        let review = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Review now'")).firstMatch
+        XCTAssertTrue(review.waitForExistence(timeout: 5))
+        review.tap()
+        app.buttons["Show answer"].tap()
+        XCTAssertTrue(app.staticTexts["Dodoma"].waitForExistence(timeout: 5))
+        attachScreenshot(app, "review")
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Good'")).firstMatch.tap()
+        XCTAssertTrue(app.staticTexts["All done"].waitForExistence(timeout: 5))
+        app.navigationBars.buttons.firstMatch.tap()
+        app.navigationBars.buttons.firstMatch.tap()
+        XCTAssertTrue(app.staticTexts["Daily challenge"].waitForExistence(timeout: 5))
+        attachScreenshot(app, "mind")
+    }
+
     func testBackupScreenOpens() {
         let app = launch()
         app.buttons["Settings"].tap()

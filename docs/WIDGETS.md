@@ -4,6 +4,7 @@
 |---|---|---|
 | Today | Small | Date, open and finished counts, next task, overdue count |
 | Money | Small | This month's totals in the main currency, only if allowed in Settings → Widgets |
+| Learning | Small, medium | Daily challenge, streak, flashcards to review |
 | Tasks | Medium, large | Pending tasks; tap a circle to tick one off |
 
 ## How data reaches them

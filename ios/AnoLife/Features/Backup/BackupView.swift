@@ -98,7 +98,7 @@ struct BackupView: View {
             Button("Replace", role: .destructive) { restore(document) }
             Button("Cancel", role: .cancel) {}
         } message: { document in
-            Text("This backup is from \(document.createdAt.formatted(date: .long, time: .shortened)) and has \(document.tasks.count) tasks, \(document.activities.count) activities, \(document.goals.count) goals and \(document.money.transactions.count) transactions.")
+            Text("This backup is from \(document.createdAt.formatted(date: .long, time: .shortened)) and has \(document.tasks.count) tasks, \(document.activities.count) activities, \(document.goals.count) goals, \(document.money.transactions.count) transactions, \(document.mind.notes.count) notes and \(document.mind.cards.count) flashcards.")
         }
         .alert(notice?.title ?? "", isPresented: isPresent($notice)) {
             Button("OK") {}

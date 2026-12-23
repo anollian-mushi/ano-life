@@ -4,7 +4,7 @@
 
 ## Status
 
-Early development: Milestone 5 of 10.
+Early development: Milestone 6 of 10.
 
 | Area | State |
 |---|---|
@@ -17,10 +17,12 @@ Early development: Milestone 5 of 10.
 | Live iCloud sync | Deferred: needs the paid Apple Developer Program |
 | Today and Tasks widgets, task reminders | Built; widgets confirmed on an iPhone 12, reminders not yet reported |
 | Money widget, off by default | Built |
-| Learning, Cinema and quote widgets | Not built; they come with their modules |
+| Learning widget | Built |
+| Cinema and quote widgets | Not built; they come with their modules |
 | My Money: transactions, budgets, savings, investments, reports, simulator | Built (Milestone 5) |
 | Password-locked backups | Built |
-| Mind, Cinema, AI, web, backend | Not built (Milestones 6–9) |
+| My Mind: notes, flashcards, subjects, quizzes, daily challenge | Built (Milestone 6) |
+| Cinema, AI, web, backend | Not built (Milestones 7–9) |
 
 "Built" means implemented and covered by the tests described in [docs/BUILDING.md](docs/BUILDING.md).
 The table says what has also been tried on a real iPhone.
@@ -43,5 +45,6 @@ To run on a device, copy your team ID into `ios/Config/Local.xcconfig`:
 - [Database](docs/DATABASE.md)
 - [Installing with Sideloadly](docs/INSTALLING.md)
 - [Building and CI](docs/BUILDING.md)
+- [How flashcards are scheduled](docs/LEARNING.md)
 - [Security and privacy](docs/SECURITY.md)
 - [Decisions](docs/decisions/)

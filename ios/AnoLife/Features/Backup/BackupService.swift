@@ -42,7 +42,7 @@ struct BackupService {
                             appearance: defaults.string(forKey: SettingsKey.appearance) ?? AppearancePreference.system.rawValue,
                             dashboard: defaults.string(forKey: SettingsKey.dashboard),
                             currency: defaults.string(forKey: SettingsKey.currency)),
-            tasks: tasks, activities: activities, goals: goals, money: try makeMoney(now: now))
+            tasks: tasks, activities: activities, goals: goals, money: try makeMoney(now: now), mind: try makeMind(now: now))
     }
 
     /// Replaces all current data with the document's.
@@ -60,6 +60,7 @@ struct BackupService {
             for activity in try context.fetch(ActivityRecord.fetchRequest()) { context.delete(activity) }
             for goal in try context.fetch(GoalRecord.fetchRequest()) { context.delete(goal) }
             try replaceMoney(with: document.money)
+            try replaceMind(with: document.mind)
             for saved in document.tasks {
                 let task = TaskRecord(context: context)
                 task.id = saved.id

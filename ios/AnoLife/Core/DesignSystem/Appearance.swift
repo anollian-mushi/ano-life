@@ -8,6 +8,16 @@ enum SettingsKey {
     static let dashboard = "dashboard"
     static let currency = "currency"
     static let defaultCurrency = "TZS"
+    static let maximumInterval = "maximumInterval"
+    static let defaultMaximumInterval = 365
+    static let dailyReviewLimit = "dailyReviewLimit"
+    static let defaultDailyReviewLimit = 50
+    static let reviewReminder = "reviewReminder"
+    /// Minutes after midnight.
+    static let reviewReminderTime = "reviewReminderTime"
+    static let defaultReviewReminderTime = 19 * 60
+    static let sessionSubject = "sessionSubject"
+    static let sessionStart = "sessionStart"
     static let showsMoneyInWidgets = "showsMoneyInWidgets"
     static let remindersEnabled = "remindersEnabled"
     static let remindersShowTitles = "remindersShowTitles"

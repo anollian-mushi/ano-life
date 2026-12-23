@@ -7,6 +7,9 @@ struct ReminderSettingsView: View {
     @Environment(\.scenePhase) private var scenePhase
     @AppStorage(SettingsKey.remindersEnabled) private var isEnabled = true
     @AppStorage(SettingsKey.remindersShowTitles) private var showsTitles = true
+    @AppStorage(SettingsKey.reviewReminder) private var remindsReviews = false
+    @AppStorage(SettingsKey.reviewReminderTime) private var reviewTime = SettingsKey.defaultReviewReminderTime
+    @State private var prompt: ReminderPrompt?
     @State private var status: UNAuthorizationStatus?
 
     var body: some View {
@@ -16,6 +19,19 @@ struct ReminderSettingsView: View {
                 Toggle("Show names", isOn: $showsTitles).disabled(!isEnabled)
             } footer: {
                 Text("Turn off names to keep tasks, activities, goals and payments out of notifications, for example on the Lock Screen.")
+            }
+            Section {
+                Toggle("Flashcard reviews", isOn: $remindsReviews).disabled(!isEnabled)
+                if remindsReviews {
+                    DatePicker("Time", selection: Binding(get: {
+                        Calendar.current.date(bySettingHour: reviewTime / 60, minute: reviewTime % 60, second: 0, of: Date()) ?? Date()
+                    }, set: { new in
+                        let parts = Calendar.current.dateComponents([.hour, .minute], from: new)
+                        reviewTime = (parts.hour ?? 0) * 60 + (parts.minute ?? 0)
+                    }), displayedComponents: .hourAndMinute)
+                }
+            } footer: {
+                Text("Only on days when cards are waiting.")
             }
             if status == .denied {
                 Section {
@@ -33,6 +49,12 @@ struct ReminderSettingsView: View {
         .navigationTitle("Reminders")
         .onChange(of: isEnabled) { services.refresh() }
         .onChange(of: showsTitles) { services.refresh() }
+        .onChange(of: reviewTime) { services.refresh() }
+        .onChange(of: remindsReviews) {
+            services.refresh()
+            if remindsReviews { Task { prompt = await ReminderPrompt.needed() } }
+        }
+        .reminderPrompt($prompt) { Task { status = await NotificationPermission.status() } }
         .task(id: scenePhase) { status = await NotificationPermission.status() }
     }
 }

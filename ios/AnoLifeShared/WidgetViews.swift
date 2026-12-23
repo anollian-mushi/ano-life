@@ -26,6 +26,37 @@ struct WidgetUnavailableView: View {
     }
 }
 
+struct LearningWidgetView: View {
+    let snapshot: WidgetSnapshot
+    let date: Date
+
+    var body: some View {
+        let learning = snapshot.learning
+        let due = (learning?.dueDates ?? []).filter { $0 <= date }.count
+        let streak = LearningStats.streak(learning?.days ?? [], now: date)
+        let challenge = learning?.challenges.first { Calendar.current.isDate($0.day, inSameDayAs: date) }
+        VStack(alignment: .leading, spacing: 4) {
+            HStack {
+                Text("Learning").font(.caption.weight(.semibold)).foregroundStyle(WidgetStyle.accent)
+                Spacer()
+                Label("\(streak)", systemImage: "flame").font(.caption.weight(.semibold)).accessibilityLabel("Streak: \(streak) days")
+            }
+            Text(challenge?.prompt ?? "Add notes or flashcards in My Mind to get a daily challenge.")
+                .font(.footnote)
+                .lineLimit(4)
+                .minimumScaleFactor(0.85)
+            Spacer(minLength: 0)
+            Text(due > 0 ? "\(due) to review" : next(learning)).font(.caption2).foregroundStyle(.secondary)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+    }
+
+    private func next(_ learning: WidgetSnapshot.Learning?) -> String {
+        guard let next = learning?.dueDates.first(where: { $0 > date }) else { return "Nothing to review" }
+        return "Next review \(next.formatted(.dateTime.day().month(.abbreviated)))"
+    }
+}
+
 /// This month's totals. Shows figures only if the user turned them on in the app.
 struct MoneyWidgetView: View {
     let snapshot: WidgetSnapshot

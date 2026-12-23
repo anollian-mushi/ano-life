@@ -21,9 +21,15 @@ final class BackupTests: XCTestCase {
         money.repeating = [.init(id: UUID(), kind: "expense", amount: "5", currency: "USD", category: "", notes: "", rule: "monthly/1/31", nextDate: Date(), reminds: true)]
         money.savings = [.init(id: UUID(), title: "s", target: "9", currency: "EUR", targetDate: nil, createdAt: nil,
                                contributions: [.init(id: UUID(), amount: "-1.5", date: Date())])]
+        var mind = BackupDocument.Mind()
+        let subject = UUID(), note = UUID()
+        mind.subjects = [.init(id: subject, title: "s", notes: "", createdAt: nil, objectives: [.init(id: UUID(), title: "o", position: 0, completedAt: Date())],
+                               sessions: [.init(id: UUID(), startedAt: Date(), minutes: 5, notes: "")])]
+        mind.notes = [.init(id: note, title: "n", body: "b", category: "", tags: "a, b", isFavourite: true, createdAt: nil, updatedAt: nil,
+                            subject: subject, related: [note], attachments: [.init(id: UUID(), name: "f.bin", data: Data([0, 255]))])]
         return BackupDocument(createdAt: Date(), appVersion: "0.1.0",
                               settings: .init(displayName: "Sam", appearance: "dark", dashboard: "tasks,-goals"), tasks: tasks ?? [task],
-                              activities: [activity], goals: [goal], money: money)
+                              activities: [activity], goals: [goal], money: money, mind: mind)
     }
 
     private func edited(_ change: (inout [String: Any]) -> Void) throws -> Data {
@@ -90,6 +96,7 @@ final class BackupTests: XCTestCase {
         XCTAssertEqual(document.activities, [])
         XCTAssertEqual(document.goals, [])
         XCTAssertEqual(document.money, .init())
+        XCTAssertEqual(document.mind, .init())
         XCTAssertEqual(document.settings.appearance, "dark")
     }
 
@@ -100,6 +107,15 @@ final class BackupTests: XCTestCase {
             change(&document.money)
             assertDecode(try document.encoded(), throws: .damaged)
         }
+    }
+
+    func testRejectsLinksToMissingRecords() throws {
+        var document = sample()
+        document.mind.notes[0].related = [UUID()]
+        assertDecode(try document.encoded(), throws: .damaged)
+        document = sample()
+        document.mind.subjects = []
+        assertDecode(try document.encoded(), throws: .damaged)
     }
 
     func testLockedWrapper() throws {
