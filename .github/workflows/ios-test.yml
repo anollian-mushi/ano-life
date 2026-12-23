@@ -16,11 +16,13 @@ concurrency:
 jobs:
   test:
     name: test (${{ matrix.phone }})
-    # The largest and smallest current screens, side by side.
+    # The owner's iPhone 12, plus a large and a small screen, side by side.
     strategy:
       fail-fast: false
       matrix:
         include:
+          - phone: iphone12
+            device: iPhone 12
           - phone: big
             device: iPhone 17 Pro Max
           - phone: small
