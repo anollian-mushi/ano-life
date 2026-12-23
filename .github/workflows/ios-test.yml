@@ -15,15 +15,30 @@ concurrency:
 
 jobs:
   test:
+    name: test (${{ matrix.phone }})
+    # The largest and smallest current screens, side by side.
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - phone: big
+            device: iPhone 17 Pro Max
+          - phone: small
+            device: iPhone SE (3rd generation)
     runs-on: macos-26
     timeout-minutes: 45
     env:
       DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
-      DESTINATION: platform=iOS Simulator,name=iPhone 17,OS=26.5
     steps:
       - uses: actions/checkout@v6
       - name: Show toolchain
         run: xcodebuild -version && swift --version
+      - name: Create the simulator
+        run: |
+          runtime=$(xcrun simctl list runtimes -j | jq -r '[.runtimes[] | select(.platform == "iOS" and .isAvailable)] | last | .identifier')
+          udid=$(xcrun simctl create "AnoLife test" "${{ matrix.device }}" "$runtime")
+          echo "${{ matrix.device }} on $runtime"
+          echo "DESTINATION=platform=iOS Simulator,id=$udid" >> "$GITHUB_ENV"
       - name: Run tests
         run: ./scripts/test-ios.sh
       - name: Export screenshots
@@ -33,13 +48,13 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v6
         with:
-          name: screenshots
+          name: screenshots-${{ matrix.phone }}
           path: build/screenshots
       - name: Upload results
         if: always()
         uses: actions/upload-artifact@v6
         with:
-          name: test-results
+          name: test-results-${{ matrix.phone }}
           path: |
             build/TestResults.xcresult
             build/test.log
