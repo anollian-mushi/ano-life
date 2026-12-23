@@ -4,7 +4,7 @@
 
 ## Status
 
-Early development: Milestone 1 of 10.
+Early development: Milestone 2 of 10.
 
 | Area | State |
 |---|---|
@@ -12,7 +12,8 @@ Early development: Milestone 1 of 10.
 | On-device storage (Core Data) | Built |
 | Tasks: add, edit, complete, delete, due day, priority | Built (basic; full My Day is Milestone 4) |
 | Home: greeting, today's counts, pending tasks | Built |
-| iCloud sync, backups | Not built (Milestone 2) |
+| Backup to a chosen folder (such as iCloud Drive), restore, undo restore | Built (Milestone 2); iCloud Drive itself not yet tried on a real iPhone |
+| Live iCloud sync | Deferred: needs the paid Apple Developer Program |
 | Widgets, notifications | Not built (Milestone 3) |
 | Money, Mind, Cinema, AI, web, backend | Not built (Milestones 5–9) |
 

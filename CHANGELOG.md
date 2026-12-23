@@ -6,3 +6,4 @@
 - Core Data store that is never deleted on a load failure.
 - Basic tasks and a Home screen built from real data.
 - CI for tests and an unsigned archive.
+- Backup to a chosen folder, sharing, checked restore and undo.

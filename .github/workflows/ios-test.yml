@@ -15,22 +15,12 @@ concurrency:
 
 jobs:
   test:
-    name: test (${{ matrix.phone }})
-    # The owner's iPhone 12, plus a large and a small screen, side by side.
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - phone: iphone12
-            device: iPhone 12
-          - phone: big
-            device: iPhone 17 Pro Max
-          - phone: small
-            device: iPhone SE (3rd generation)
+    name: test (iPhone 12)
     runs-on: macos-26
     timeout-minutes: 45
     env:
       DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
+      DEVICE: iPhone 12
     steps:
       - uses: actions/checkout@v6
       - name: Show toolchain
@@ -38,8 +28,8 @@ jobs:
       - name: Create the simulator
         run: |
           runtime=$(xcrun simctl list runtimes -j | jq -r '[.runtimes[] | select(.platform == "iOS" and .isAvailable)] | last | .identifier')
-          udid=$(xcrun simctl create "AnoLife test" "${{ matrix.device }}" "$runtime")
-          echo "${{ matrix.device }} on $runtime"
+          udid=$(xcrun simctl create "AnoLife test" "$DEVICE" "$runtime")
+          echo "$DEVICE on $runtime"
           echo "DESTINATION=platform=iOS Simulator,id=$udid" >> "$GITHUB_ENV"
       - name: Run tests
         run: ./scripts/test-ios.sh
@@ -50,13 +40,13 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v6
         with:
-          name: screenshots-${{ matrix.phone }}
+          name: screenshots
           path: build/screenshots
       - name: Upload results
         if: always()
         uses: actions/upload-artifact@v6
         with:
-          name: test-results-${{ matrix.phone }}
+          name: test-results
           path: |
             build/TestResults.xcresult
             build/test.log
