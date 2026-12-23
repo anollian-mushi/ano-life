@@ -1,0 +1,9 @@
+// Change the identifier here; every target derives from it.
+// com.anodomino.anolife is a provisional value until the owner confirms it.
+APP_BUNDLE_ID = com.anodomino.anolife
+MARKETING_VERSION = 0.1.0
+CURRENT_PROJECT_VERSION = 1
+DEVELOPMENT_TEAM =
+
+// Optional, untracked: per-machine overrides such as DEVELOPMENT_TEAM.
+#include? "Local.xcconfig"

@@ -1,0 +1,30 @@
+import SwiftUI
+
+enum AppTab: Hashable {
+    case home, day, money, mind, entertainment
+}
+
+/// Five tabs fit every iPhone without a "More" screen. The assistant and
+/// settings are reached from the navigation bar. See docs/decisions/0003.
+struct RootView: View {
+    @State private var selection: AppTab = .home
+
+    var body: some View {
+        TabView(selection: $selection) {
+            tab(.home, "Home", "house") { DashboardView(selection: $selection) }
+            tab(.day, "My Day", "checklist") { TaskListView() }
+            tab(.money, "My Money", "banknote") { RoadmapView(module: .money) }
+            tab(.mind, "My Mind", "brain") { RoadmapView(module: .mind) }
+            tab(.entertainment, "Cinema", "film") { RoadmapView(module: .cinema) }
+        }
+    }
+
+    private func tab(_ tag: AppTab, _ title: String, _ icon: String,
+                     @ViewBuilder content: () -> some View) -> some View {
+        NavigationStack {
+            content().assistantButton()
+        }
+        .tabItem { Label(title, systemImage: icon) }
+        .tag(tag)
+    }
+}
