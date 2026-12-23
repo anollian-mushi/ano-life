@@ -54,8 +54,8 @@ Manual runs (`workflow_dispatch`) appear only once a workflow is on the default 
 ## 6. Blockers and risks
 
 1. **Paid Apple Developer Program ($99/year).** Without it, CloudKit sync and iCloud
-   Drive cannot be enabled or tested. Manual backup export through the share sheet
-   can still be built.
+   containers cannot be enabled or tested. The owner does not have it, so M2 saves backups
+   to iCloud Drive through the Files picker (decision 0004).
 2. **TMDB and AI.** TMDB's [API terms](https://www.themoviedb.org/api-terms-of-use)
    (dated 20 October 2023) bar using the API or its content in connection with
    "a machine learning (ML) or artificial intelligence (AI) based Application".
@@ -87,7 +87,7 @@ Manual runs (`workflow_dispatch`) appear only once a workflow is on the default 
 | # | Scope | Depends on |
 |---|---|---|
 | 1 | App foundation | — |
-| 2 | Backups and restore, then CloudKit and iCloud Drive | Paid program for the iCloud half; bundle ID |
+| 2 | Backup and restore, saved to iCloud Drive through the Files picker | CloudKit sync deferred: needs the paid program |
 | 3 | App Group, widgets, notifications | Bundle ID; move the store into the App Group |
 | 4 | Planner, tasks, goals, dashboard, spirituality | 3 for reminders |
 | 5 | Money (Decimal arithmetic in AnoCore) | — |
