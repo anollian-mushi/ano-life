@@ -51,6 +51,15 @@ final class AnoLifeUITests: XCTestCase {
         XCTAssertTrue(app.buttons["Water the plants"].waitForExistence(timeout: 5), "Missing on My Day")
     }
 
+    func testBackupScreenOpens() {
+        let app = launch()
+        app.buttons["Settings"].tap()
+        app.buttons["Backup and restore"].tap()
+        XCTAssertTrue(app.buttons["Back up now"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Restore from a backup"].exists)
+        attachScreenshot(app, "backup")
+    }
+
     func testSwitchingThemes() {
         let app = launch()
         app.buttons["Settings"].tap()
