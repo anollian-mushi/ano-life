@@ -4,6 +4,7 @@ import SwiftUI
 struct SettingsView: View {
     @AppStorage(SettingsKey.appearance) private var appearance: String = AppearancePreference.system.rawValue
     @AppStorage(SettingsKey.displayName) private var displayName = ""
+    @AppStorage(SettingsKey.currency) private var currency = SettingsKey.defaultCurrency
 
     var body: some View {
         Form {
@@ -16,6 +17,11 @@ struct SettingsView: View {
                     ForEach(AppearancePreference.allCases) { Text($0.title).tag($0.rawValue) }
                 }
                 .pickerStyle(.segmented)
+            }
+            Section {
+                CurrencyPicker(title: "Main currency", code: $currency)
+            } footer: {
+                Text("My Money starts with this currency. Amounts you already recorded keep theirs.")
             }
             Section {
                 NavigationLink("Home screen") { DashboardSettingsView() }

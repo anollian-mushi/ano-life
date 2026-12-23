@@ -146,6 +146,35 @@ final class AnoLifeUITests: XCTestCase {
         attachScreenshot(app, "home-full")
     }
 
+    func testRecordingAnExpense() {
+        let app = launch()
+        app.tabBars.buttons["My Money"].tap()
+        app.buttons["Add transaction"].tap()
+        let amount = app.textFields["Amount"]
+        XCTAssertTrue(amount.waitForExistence(timeout: 5))
+        amount.tap()
+        amount.typeText("12500")
+        app.textFields["Description"].tap()
+        app.textFields["Description"].typeText("Groceries\n")
+        app.buttons["Save"].tap()
+        // Two rows say it: the month's expenses and the transaction further down.
+        let total = app.staticTexts.matching(NSPredicate(format: "label CONTAINS '12,500'")).firstMatch
+        XCTAssertTrue(total.waitForExistence(timeout: 5))
+        attachScreenshot(app, "money")
+        app.swipeUp()
+        attachScreenshot(app, "money-lower")
+        app.buttons["Reports"].tap()
+        XCTAssertTrue(app.navigationBars["Reports"].waitForExistence(timeout: 5))
+        attachScreenshot(app, "money-report")
+        app.navigationBars.buttons.firstMatch.tap()
+        app.buttons["Investment simulator"].tap()
+        let start = app.textFields["Start with"]
+        XCTAssertTrue(start.waitForExistence(timeout: 5))
+        start.tap()
+        start.typeText("1000000")
+        attachScreenshot(app, "simulator")
+    }
+
     func testBackupScreenOpens() {
         let app = launch()
         app.buttons["Settings"].tap()

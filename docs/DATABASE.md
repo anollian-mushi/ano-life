@@ -12,6 +12,11 @@ Completing a repeating task creates the next one; unticking removes it again unl
 
 **GoalRecord** has many **MilestoneRecord** (deleted with the goal). `completedAt` marks both as done.
 
+**My Money**: TransactionRecord, RepeatingRecord, BudgetRecord, SavingRecord (has many
+ContributionRecord), InvestmentRecord. Amounts are decimal **text**, because SQLite would store them
+as binary floating point. Currencies are never mixed in a total. A starting balance is a transaction
+of its own kind, so it is not counted as income.
+
 `dueDate` represents a calendar day, stored as noon in the time zone where it was set, so ordinary
 time-zone changes do not move it to another day. Dates saved before 0.3.0 keep their original time.
 Reminders are exact moments.
@@ -29,6 +34,7 @@ Reminders are exact moments.
 | `AnoLife` | 0.1.0 | Tasks |
 | `AnoLife 2` | 0.2.0 | Adds `reminderAt` (lightweight) |
 | `AnoLife 3` | 0.3.0 | Adds `category`, `recurrence`, `nextOccurrenceID`; activities, goals, milestones (lightweight) |
+| `AnoLife 4` | 0.4.0 | Adds the My Money entities (lightweight) |
 
 Never edit a shipped model version. Add a new `.xcdatamodel` version and prefer
 lightweight migration (enabled). A migration test with a store from the previous version

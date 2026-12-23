@@ -65,9 +65,17 @@ extension Decimal {
 
 public enum TransactionKind: String, CaseIterable, Identifiable, Sendable {
     case income, expense
+    /// Money that was already there when recording began. It is not income.
+    case opening
 
     public var id: String { rawValue }
-    public var title: String { self == .income ? "Income" : "Expense" }
+    public var title: String {
+        switch self {
+        case .income: "Income"
+        case .expense: "Expense"
+        case .opening: "Starting balance"
+        }
+    }
 }
 
 public enum MoneyError: Error, Equatable {
@@ -131,6 +139,43 @@ public struct MoneyReport: Equatable, Sendable {
         expensesByCategory = Dictionary(grouping: spent, by: \.category)
             .map { CategoryTotal(category: $0.key, amount: $0.value.reduce(0) { $0 + $1.amount }) }
             .sorted { ($1.amount, $0.category) < ($0.amount, $1.category) }
+    }
+}
+
+/// Where things stand in one currency, from what was recorded.
+public struct MoneyPosition: Equatable, Sendable {
+    /// Starting balance and income, less expenses and investments paid from it, plus returns received.
+    public let balance: Decimal
+    /// The part of the balance set aside for savings goals.
+    public let setAside: Decimal
+    /// The values the user last entered.
+    public let investments: Decimal
+
+    public var available: Decimal { balance - setAside }
+    /// An estimate: it depends on complete records and up-to-date valuations.
+    public var netWorth: Decimal { balance + investments }
+
+    public struct Holding: Equatable, Sendable {
+        public var cost: Decimal
+        public var value: Decimal
+        public var returns: Decimal
+        public var paidFromBalance: Bool
+
+        public init(cost: Decimal, value: Decimal, returns: Decimal, paidFromBalance: Bool) {
+            self.cost = cost
+            self.value = value
+            self.returns = returns
+            self.paidFromBalance = paidFromBalance
+        }
+    }
+
+    public init(entries: [MoneyEntry], currency: String, setAside: Decimal, holdings: [Holding]) {
+        let recorded = entries.filter { $0.currency == currency }.reduce(Decimal(0)) {
+            $0 + ($1.kind == .expense ? -$1.amount : $1.amount)
+        }
+        balance = holdings.reduce(recorded) { $0 + $1.returns - ($1.paidFromBalance ? $1.cost : 0) }
+        self.setAside = setAside
+        investments = holdings.reduce(0) { $0 + $1.value }
     }
 }
 

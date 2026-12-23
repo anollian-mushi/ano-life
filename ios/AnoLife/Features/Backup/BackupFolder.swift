@@ -40,7 +40,7 @@ struct BackupFolder {
         defaults.set(url.lastPathComponent, forKey: nameKey)
     }
 
-    func save(_ document: BackupDocument) throws -> LastBackup {
+    func save(_ document: BackupDocument, password: String? = nil) throws -> LastBackup {
         guard let bookmark = defaults.data(forKey: bookmarkKey) else { throw FolderError.notChosen }
         var isStale = false
         guard let url = try? URL(resolvingBookmarkData: bookmark, bookmarkDataIsStale: &isStale) else {
@@ -51,9 +51,9 @@ struct BackupFolder {
         guard FileManager.default.fileExists(atPath: url.path) else { throw FolderError.unavailable }
         if isStale, let fresh = try? url.bookmarkData() { defaults.set(fresh, forKey: bookmarkKey) }
 
-        let file = try BackupFile.write(document, to: url)
+        let file = try BackupFile.write(document, to: url, password: password)
         let last = LastBackup(date: document.createdAt, fileName: file.lastPathComponent,
-                              size: try document.encoded().count, version: document.version)
+                              size: (try? file.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? document.encoded().count, version: document.version)
         defaults.set(try JSONEncoder().encode(last), forKey: lastKey)
         return last
     }

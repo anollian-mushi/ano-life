@@ -34,13 +34,30 @@ public struct WidgetSnapshot: Codable, Equatable, Sendable {
         }
     }
 
+    /// This month's totals, already formatted. Present only if the user allowed it.
+    public struct Finance: Codable, Equatable, Sendable {
+        public var month: Date
+        public var income: String
+        public var expenses: String
+        public var balance: String
+
+        public init(month: Date, income: String, expenses: String, balance: String) {
+            self.month = month
+            self.income = income
+            self.expenses = expenses
+            self.balance = balance
+        }
+    }
+
     public var openTasks: [Item]
     /// When recent tasks were completed. Used only to count today's.
     public var completions: [Date]
     /// Unfinished activities in the coming days, by start time.
     public var events: [Event]?
+    public var finance: Finance?
 
-    public init(openTasks: [Item], completions: [Date], events: [Event]? = nil) {
+    public init(openTasks: [Item], completions: [Date], events: [Event]? = nil, finance: Finance? = nil) {
+        self.finance = finance
         self.events = events
         self.openTasks = openTasks
         self.completions = completions

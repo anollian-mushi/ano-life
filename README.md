@@ -4,7 +4,7 @@
 
 ## Status
 
-Early development: Milestone 4 of 10.
+Early development: Milestone 5 of 10.
 
 | Area | State |
 |---|---|
@@ -16,8 +16,11 @@ Early development: Milestone 4 of 10.
 | Backup to a chosen folder (such as iCloud Drive), restore, undo restore | Built; confirmed on an iPhone 12 with iCloud Drive |
 | Live iCloud sync | Deferred: needs the paid Apple Developer Program |
 | Today and Tasks widgets, task reminders | Built; widgets confirmed on an iPhone 12, reminders not yet reported |
-| Learning, Finance, Cinema and quote widgets | Not built; they come with their modules |
-| Money, Mind, Cinema, AI, web, backend | Not built (Milestones 5–9) |
+| Money widget, off by default | Built |
+| Learning, Cinema and quote widgets | Not built; they come with their modules |
+| My Money: transactions, budgets, savings, investments, reports, simulator | Built (Milestone 5) |
+| Password-locked backups | Built |
+| Mind, Cinema, AI, web, backend | Not built (Milestones 6–9) |
 
 "Built" means implemented and covered by the tests described in [docs/BUILDING.md](docs/BUILDING.md).
 The table says what has also been tried on a real iPhone.

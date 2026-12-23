@@ -13,6 +13,9 @@ struct BackupView: View {
     @State private var isWorking = false
     @State private var pending: BackupDocument?
     @State private var notice: Notice?
+    @State private var lockedFile: URL?
+    @State private var typedPassword = ""
+    @State private var hasPassword = false
 
     private struct Notice {
         let title: String
@@ -40,7 +43,13 @@ struct BackupView: View {
                 }
                 .fileImporter(isPresented: $isChoosingFolder, allowedContentTypes: [.folder], onCompletion: choseFolder)
             } footer: {
-                Text("Choose a folder in iCloud Drive to keep backups off this iPhone. Every backup is a new file. The files are not encrypted, so keep them somewhere private.")
+                Text("Choose a folder in iCloud Drive to keep backups off this iPhone. Every backup is a new file. \(hasPassword ? "New backups are locked with your password." : "Backups are not locked: anyone who can open the folder can read them.")")
+            }
+
+            Section {
+                NavigationLink { BackupPasswordView() } label: {
+                    LabeledContent("Password", value: hasPassword ? "On" : "Off")
+                }
             }
 
             Section("Last backup") {
@@ -70,12 +79,26 @@ struct BackupView: View {
         .navigationTitle("Backup")
         .disabled(isWorking)
         .overlay { if isWorking { ProgressView() } }
-        .onAppear(perform: prepareExport)
+        .onAppear {
+            hasPassword = BackupPassword.current != nil
+            prepareExport()
+        }
+        .alert("This backup is locked", isPresented: isPresent($lockedFile), presenting: lockedFile) { url in
+            SecureField("Password", text: $typedPassword)
+            Button("Open") {
+                let password = typedPassword
+                typedPassword = ""
+                read(url, password: password)
+            }
+            Button("Cancel", role: .cancel) { typedPassword = "" }
+        } message: { _ in
+            Text("Enter the password it was made with.")
+        }
         .alert("Replace your data?", isPresented: isPresent($pending), presenting: pending) { document in
             Button("Replace", role: .destructive) { restore(document) }
             Button("Cancel", role: .cancel) {}
         } message: { document in
-            Text("This backup is from \(document.createdAt.formatted(date: .long, time: .shortened)) and has \(document.tasks.count) tasks, \(document.activities.count) activities and \(document.goals.count) goals.")
+            Text("This backup is from \(document.createdAt.formatted(date: .long, time: .shortened)) and has \(document.tasks.count) tasks, \(document.activities.count) activities, \(document.goals.count) goals and \(document.money.transactions.count) transactions.")
         }
         .alert(notice?.title ?? "", isPresented: isPresent($notice)) {
             Button("OK") {}
@@ -90,12 +113,18 @@ struct BackupView: View {
 
     /// The share sheet needs a finished file, so one is written to the temporary folder.
     private func prepareExport() {
-        let directory = URL.temporaryDirectory.appending(path: "Export", directoryHint: .isDirectory)
-        try? FileManager.default.removeItem(at: directory)
-        exportURL = try? {
-            try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-            return try BackupFile.write(service.makeDocument(), to: directory)
-        }()
+        exportURL = nil
+        guard let document = try? service.makeDocument() else { return }
+        let password = BackupPassword.current
+        Task {
+            // Locking takes a moment on purpose, so it stays off the main thread.
+            exportURL = await Task.detached { () -> URL? in
+                let directory = URL.temporaryDirectory.appending(path: "Export", directoryHint: .isDirectory)
+                try? FileManager.default.removeItem(at: directory)
+                try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+                return try? BackupFile.write(document, to: directory, password: password)
+            }.value
+        }
     }
 
     private func choseFolder(_ result: Result<URL, Error>) {
@@ -119,14 +148,22 @@ struct BackupView: View {
     private func backUp() {
         run {
             let document = try service.makeDocument()
-            lastBackup = try await Task.detached { try BackupFolder().save(document) }.value
+            let password = BackupPassword.current
+            lastBackup = try await Task.detached { try BackupFolder().save(document, password: password) }.value
             notice = Notice(title: "Backup saved",
                             message: "Saved to “\(folderName ?? "")”. If the folder is in iCloud Drive, iOS uploads it when it can.")
         }
     }
 
-    private func read(_ url: URL) {
-        run { pending = try await Task.detached { try BackupFile.read(url) }.value }
+    private func read(_ url: URL, password: String? = nil) {
+        run {
+            do {
+                let password = password ?? BackupPassword.current
+                pending = try await Task.detached { try BackupFile.read(url, password: password) }.value
+            } catch BackupLock.LockError.wrongPassword where password == nil {
+                lockedFile = url
+            }
+        }
     }
 
     private func restore(_ document: BackupDocument) {
@@ -151,6 +188,7 @@ struct BackupView: View {
         case BackupDocument.ReadError.newerVersion: "This backup was made by a newer version of AnoLife. Update the app first. Nothing was changed."
         case BackupDocument.ReadError.damaged: "This backup is damaged. Nothing was changed."
         case BackupDocument.ReadError.tooLarge: "This file is too large to be an AnoLife backup. Nothing was changed."
+        case BackupLock.LockError.wrongPassword: "That password doesn't open this backup, or the file was changed. Nothing was changed."
         case BackupFolder.FolderError.notChosen, BackupFolder.FolderError.unavailable:
             "The backup folder can't be opened. Choose it again."
         default: error.localizedDescription

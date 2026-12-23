@@ -9,15 +9,18 @@ public struct BackupDocument: Codable, Equatable, Sendable {
     /// Raise this when the format changes, and keep reading every older version.
     /// 1: tasks and settings. 2: adds `reminderAt` to tasks.
     /// 3: adds categories, repetition, activities, goals and the Home layout.
-    public static let currentVersion = 3
+    /// 4: adds My Money.
+    public static let currentVersion = 4
     public static let maximumFileSize = 100 * 1024 * 1024
 
     public struct Settings: Codable, Equatable, Sendable {
         public var displayName: String
         public var appearance: String
         public var dashboard: String?
+        public var currency: String?
 
-        public init(displayName: String, appearance: String, dashboard: String? = nil) {
+        public init(displayName: String, appearance: String, dashboard: String? = nil, currency: String? = nil) {
+            self.currency = currency
             self.dashboard = dashboard
             self.displayName = displayName
             self.appearance = appearance
@@ -138,9 +141,10 @@ public struct BackupDocument: Codable, Equatable, Sendable {
     public var tasks: [Task]
     public var activities: [Activity]
     public var goals: [Goal]
+    public var money: Money
 
     public init(createdAt: Date, appVersion: String, settings: Settings, tasks: [Task],
-                activities: [Activity] = [], goals: [Goal] = []) {
+                activities: [Activity] = [], goals: [Goal] = [], money: Money = Money()) {
         format = Self.formatIdentifier
         version = Self.currentVersion
         self.createdAt = createdAt
@@ -149,6 +153,7 @@ public struct BackupDocument: Codable, Equatable, Sendable {
         self.tasks = tasks
         self.activities = activities
         self.goals = goals
+        self.money = money
     }
 
     /// Lists added after version 1 are empty in older files.
@@ -167,12 +172,13 @@ public struct BackupDocument: Codable, Equatable, Sendable {
             activities = []
             goals = []
         }
+        money = version >= 4 ? try values.decode(Money.self, forKey: .money) : Money()
     }
 
     /// Whether every record is usable: unique identifiers and values in range.
     private var isConsistent: Bool {
         func unique(_ ids: [UUID]) -> Bool { Set(ids).count == ids.count }
-        return unique(tasks.map(\.id)) && unique(activities.map(\.id)) && unique(goals.map(\.id))
+        return money.isConsistent && unique(tasks.map(\.id)) && unique(activities.map(\.id)) && unique(goals.map(\.id))
             && unique(goals.flatMap(\.milestones).map(\.id))
             && (tasks.map(\.priority) + activities.map(\.priority)).allSatisfy { TaskPriority(rawValue: $0) != nil }
             && activities.allSatisfy { $0.end >= $0.start }

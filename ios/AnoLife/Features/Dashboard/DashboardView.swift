@@ -8,6 +8,8 @@ struct DashboardView: View {
     @FetchRequest(sortDescriptors: []) private var tasks: FetchedResults<TaskRecord>
     @FetchRequest(sortDescriptors: [SortDescriptor(\.startAt)]) private var activities: FetchedResults<ActivityRecord>
     @FetchRequest(sortDescriptors: []) private var goals: FetchedResults<GoalRecord>
+    @FetchRequest(sortDescriptors: []) private var transactions: FetchedResults<TransactionRecord>
+    @AppStorage(SettingsKey.currency) private var currency = SettingsKey.defaultCurrency
 
     var body: some View {
         // Re-evaluated every minute so the greeting and "today" stay correct.
@@ -46,6 +48,7 @@ struct DashboardView: View {
         case .plan: plan(now)
         case .tasks: pendingTasks
         case .goals: openGoals
+        case .money: money(now)
         }
     }
 
@@ -103,6 +106,16 @@ struct DashboardView: View {
                 Text("No goals in progress.").foregroundStyle(.secondary)
             }
             ForEach(open.prefix(3)) { GoalSummary(goal: $0) }
+        }
+    }
+
+    private func money(_ now: Date) -> some View {
+        let report = MoneyReport(entries: transactions.map(\.entry), currency: currency,
+                                 period: Calendar.current.dateInterval(of: .month, for: now))
+        return Card(title: DashboardSection.money.title, systemImage: "banknote") {
+            LabeledContent("Income", value: report.income.money(currency))
+            LabeledContent("Expenses", value: report.expenses.money(currency))
+            Button("Open My Money") { selection = .money }
         }
     }
 

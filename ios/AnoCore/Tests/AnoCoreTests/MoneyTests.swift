@@ -58,6 +58,23 @@ final class MoneyReportTests: XCTestCase {
     }
 }
 
+final class MoneyPositionTests: XCTestCase {
+    func testNothingIsCountedTwice() {
+        func entry(_ kind: TransactionKind, _ amount: Decimal) -> MoneyEntry {
+            MoneyEntry(kind: kind, amount: amount, currency: "TZS", category: "", date: Date())
+        }
+        let position = MoneyPosition(
+            entries: [entry(.opening, 1000), entry(.income, 500), entry(.expense, 200)], currency: "TZS", setAside: 100,
+            holdings: [.init(cost: 300, value: 350, returns: 20, paidFromBalance: true),
+                       .init(cost: 999, value: 50, returns: 0, paidFromBalance: false)])
+        XCTAssertEqual(position.balance, 1020)
+        XCTAssertEqual(position.available, 920)
+        XCTAssertEqual(position.investments, 400)
+        XCTAssertEqual(position.netWorth, 1420)
+        XCTAssertEqual(MoneyReport(entries: [entry(.opening, 1000)], currency: "TZS").income, 0)
+    }
+}
+
 final class InvestmentSimulationTests: XCTestCase {
     private func run(_ initial: Decimal, _ monthly: Decimal, _ years: Int, _ rate: Decimal, _ inflation: Decimal = 0,
                      _ compounding: InvestmentSimulation.Compounding) -> InvestmentSimulation.Year {

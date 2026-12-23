@@ -144,6 +144,19 @@ final class AppServicesTests: XCTestCase {
         XCTAssertEqual(notifications.requests.count, 1)
     }
 
+    func testMoneyReachesWidgetsOnlyWhenAllowed() async throws {
+        try MoneyStore(context: controller.container.viewContext)
+            .save(nil, kind: .income, amount: 1500, currency: "TZS", category: "", notes: "", date: Date())
+        await settle()
+        XCTAssertNil(exchange.snapshot()?.finance)
+        defaults.set(true, forKey: SettingsKey.showsMoneyInWidgets)
+        await settle()
+        XCTAssertEqual(exchange.snapshot()?.finance?.income, Decimal(1500).money("TZS"))
+        defaults.set(false, forKey: SettingsKey.showsMoneyInWidgets)
+        await settle()
+        XCTAssertNil(exchange.snapshot()?.finance)
+    }
+
     func testRemindersFollowTheTaskWithoutDuplicates() async throws {
         let date = Date(timeIntervalSinceNow: 3600)
         let task = try store.create(TaskDraft(title: "Call", reminderAt: date))
@@ -186,6 +199,9 @@ final class AppServicesTests: XCTestCase {
         try attach("widget-today", CGSize(width: 158, height: 158), TodayWidgetView(snapshot: snapshot, date: now))
         try attach("widget-today-empty", CGSize(width: 158, height: 158), TodayWidgetView(snapshot: empty, date: now))
         try attach("widget-tasks", CGSize(width: 338, height: 158), TasksWidgetView(snapshot: snapshot, date: now, limit: 3))
+        let finance = WidgetSnapshot(openTasks: [], completions: [], finance: .init(month: now, income: "TZS 1,250,000", expenses: "TZS 830,500", balance: "TZS 419,500"))
+        try attach("widget-money", CGSize(width: 158, height: 158), MoneyWidgetView(snapshot: finance, date: now))
+        try attach("widget-money-off", CGSize(width: 158, height: 158), MoneyWidgetView(snapshot: empty, date: now))
         try attach("widget-setup", CGSize(width: 158, height: 158), WidgetUnavailableView())
     }
 
