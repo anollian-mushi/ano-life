@@ -1,0 +1,20 @@
+# Xcode / SwiftPM
+build/
+DerivedData/
+.build/
+.swiftpm/
+xcuserdata/
+*.xcuserstate
+*.xcresult
+*.ipa
+*.xcarchive
+# Local overrides and secrets
+ios/Config/Local.xcconfig
+.env
+.env.*
+!.env.example
+*.p12
+*.cer
+*.mobileprovision
+*.p8
+.DS_Store

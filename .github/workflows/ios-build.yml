@@ -1,0 +1,38 @@
+name: iOS build (unsigned)
+
+on:
+  push:
+    branches: [main, 'claude/**']
+  workflow_dispatch:
+    inputs:
+      scheme:
+        description: Xcode scheme
+        default: AnoLife
+
+permissions:
+  contents: read
+
+jobs:
+  archive:
+    runs-on: macos-26
+    timeout-minutes: 45
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
+      SCHEME: ${{ inputs.scheme || 'AnoLife' }}
+      BUILD_NUMBER: ${{ github.run_number }}
+    steps:
+      - uses: actions/checkout@v6
+      - name: Archive
+        run: ./scripts/build-ios.sh
+      - name: Upload unsigned IPA
+        uses: actions/upload-artifact@v6
+        with:
+          name: AnoLife-unsigned-not-installable
+          path: build/output/
+          if-no-files-found: error
+      - name: Upload logs
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: build-logs
+          path: build/*.log
