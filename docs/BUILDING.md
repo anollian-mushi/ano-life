@@ -15,13 +15,13 @@ Xcode 16 or later (project format 77). CI uses Xcode 26.6 on `macos-26`.
 ## Configuration
 
 `ios/Config/AnoLife.xcconfig` holds the bundle identifier and version numbers.
-`com.anodomino.anolife` is provisional. `Local.xcconfig` (untracked) holds your team ID.
+`com.anodomino.anolife` is final: changing it would make iOS treat AnoLife as a new, empty app. `Local.xcconfig` (untracked) holds your team ID.
 
 ## Unsigned builds
 
-`AnoLife-unsigned.ipa` is for inspection only. **It cannot be installed on an iPhone.**
-To use the app now, run it from Xcode with your own Apple ID. Signed releases are
-Milestone 10.
+`AnoLife-unsigned.ipa` **cannot be installed as it is.** Sign it with Sideloadly
+([INSTALLING.md](INSTALLING.md)) or run the app from Xcode. The build attaches an ad hoc
+signature only so that signing tools can see the App Group. Signed releases are Milestone 10.
 
 ## UI test storage
 

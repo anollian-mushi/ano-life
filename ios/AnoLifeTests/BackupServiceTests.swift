@@ -33,7 +33,7 @@ final class BackupServiceTests: XCTestCase {
 
     func testBackupAndRestoreBringEverythingBack() throws {
         defaults.set("Sam", forKey: SettingsKey.displayName)
-        let done = try store.create(TaskDraft(title: "Done", notes: "n", priority: .high, dueDate: Date()))
+        let done = try store.create(TaskDraft(title: "Done", notes: "n", priority: .high, dueDate: Date(), reminderAt: Date(timeIntervalSinceNow: 900)))
         try store.toggleCompletion(done)
         try store.create(TaskDraft(title: "Open"))
         let original = try service.makeDocument()

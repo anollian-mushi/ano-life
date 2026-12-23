@@ -1,7 +1,7 @@
 // Change the identifier here; every target derives from it.
-// com.anodomino.anolife is a provisional value until the owner confirms it.
+// Confirmed by the owner on 2026-12-24. Changing it makes iOS treat AnoLife as a new, empty app.
 APP_BUNDLE_ID = com.anodomino.anolife
-MARKETING_VERSION = 0.1.0
+MARKETING_VERSION = 0.2.0
 CURRENT_PROJECT_VERSION = 1
 DEVELOPMENT_TEAM =
 

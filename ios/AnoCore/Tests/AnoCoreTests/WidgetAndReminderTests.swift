@@ -1,0 +1,82 @@
+import Foundation
+import XCTest
+@testable import AnoCore
+
+final class WidgetSnapshotTests: XCTestCase {
+    private let now = Date(timeIntervalSince1970: 1_773_144_000) // 2026-03-10 12:00 UTC
+    private var utc: Calendar {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "UTC")!
+        return calendar
+    }
+
+    func testPendingCompletionsMoveTasksToDoneOnce() {
+        let a = WidgetSnapshot.Item(id: UUID(), title: "a"), b = WidgetSnapshot.Item(id: UUID(), title: "b")
+        let snapshot = WidgetSnapshot(openTasks: [a, b], completions: [])
+        // The second completion is for a task the app has already recorded.
+        let result = snapshot.applying([.init(taskID: a.id, completedAt: now), .init(taskID: UUID(), completedAt: now)])
+        XCTAssertEqual(result.openTasks, [b])
+        XCTAssertEqual(result.summary(at: now, calendar: utc).completedToday, 1)
+    }
+
+    func testCountsRollOverAtMidnightWithoutANewSnapshot() {
+        let snapshot = WidgetSnapshot(openTasks: [.init(id: UUID(), title: "today", dueDate: now)], completions: [now])
+        let today = snapshot.summary(at: now, calendar: utc)
+        XCTAssertEqual([today.completedToday, today.dueToday, today.overdue], [1, 1, 0])
+        let tomorrow = snapshot.summary(at: now.addingTimeInterval(86_400), calendar: utc)
+        XCTAssertEqual([tomorrow.completedToday, tomorrow.dueToday, tomorrow.overdue], [0, 0, 1])
+    }
+
+    func testExchangeFiles() throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let exchange = WidgetExchange(directory: directory)
+        XCTAssertNil(exchange.snapshot())
+        XCTAssertEqual(exchange.pendingCompletions(), [])
+
+        let snapshot = WidgetSnapshot(openTasks: [.init(id: UUID(), title: "x")], completions: [now])
+        try exchange.write(snapshot)
+        XCTAssertEqual(exchange.snapshot(), snapshot)
+
+        let completion = PendingCompletion(taskID: snapshot.openTasks[0].id, completedAt: now)
+        try exchange.add(completion)
+        try exchange.add(completion)
+        XCTAssertEqual(exchange.pendingCompletions(), [completion])
+        exchange.remove([completion])
+        XCTAssertEqual(exchange.pendingCompletions(), [])
+    }
+}
+
+final class AppGroupTests: XCTestCase {
+    private func profile(_ groups: String) -> Data {
+        Data([0x30, 0x82, 0xFF, 0x00]) + Data("""
+        <?xml version="1.0" encoding="UTF-8"?><plist version="1.0"><dict><key>Entitlements</key><dict>
+        <key>com.apple.security.application-groups</key><array>\(groups)</array></dict></dict></plist>
+        """.utf8) + Data([0xA0, 0x00, 0xFF])
+    }
+
+    func testReadsRenamedGroupFromProfile() {
+        let data = profile("<string>group.example.TEAM</string>")
+        XCTAssertEqual(AppGroup.identifiers(inProvisioningProfile: data), ["group.example.TEAM"])
+        let url = URL(fileURLWithPath: "/shared")
+        XCTAssertEqual(AppGroup.container(profile: data, fallback: "group.example") {
+            $0 == "group.example.TEAM" ? url : nil
+        }, url)
+    }
+
+    func testFallsBackAndToleratesMissingGroups() {
+        let url = URL(fileURLWithPath: "/shared")
+        XCTAssertEqual(AppGroup.container(profile: nil, fallback: "g") { $0 == "g" ? url : nil }, url)
+        XCTAssertNil(AppGroup.container(profile: profile(""), fallback: "g") { _ in nil })
+        XCTAssertEqual(AppGroup.identifiers(inProvisioningProfile: Data("junk".utf8)), [])
+    }
+}
+
+final class ReminderPlanTests: XCTestCase {
+    func testKeepsSoonestFutureReminders() {
+        let now = Date(timeIntervalSince1970: 0)
+        let all = [30, -5, 10, 0, 20].map { PlannedReminder(taskID: UUID(), title: "", date: now.addingTimeInterval($0)) }
+        XCTAssertEqual(ReminderPlan.upcoming(all, now: now, limit: 2).map(\.date.timeIntervalSince1970), [10, 20])
+    }
+}

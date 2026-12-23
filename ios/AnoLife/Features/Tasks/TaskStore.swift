@@ -29,6 +29,20 @@ struct TaskStore {
         try save()
     }
 
+    /// Records tasks that were ticked off in a widget, in one save. Unknown tasks are ignored.
+    func record(_ completions: [PendingCompletion]) throws {
+        for completion in completions {
+            let request = TaskRecord.fetchRequest()
+            request.predicate = NSPredicate(format: "id == %@ AND isCompleted == NO", completion.taskID as CVarArg)
+            for task in try context.fetch(request) {
+                task.isCompleted = true
+                task.completedAt = completion.completedAt
+                task.updatedAt = now()
+            }
+        }
+        if context.hasChanges { try save() }
+    }
+
     func delete(_ task: TaskRecord) throws {
         context.delete(task)
         try save()
@@ -39,6 +53,7 @@ struct TaskStore {
         task.notes = draft.notes
         task.priorityRaw = draft.priority.rawValue
         task.dueDate = draft.dueDate
+        task.reminderAt = draft.reminderAt
         task.updatedAt = now()
     }
 

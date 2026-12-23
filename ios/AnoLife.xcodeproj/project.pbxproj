@@ -16,48 +16,103 @@
 			"sourceTree" = "<group>";
 		};
 		"A10000000000000000000003" = {
+			"isa" = "PBXFileSystemSynchronizedRootGroup";
+			"path" = "AnoLifeShared";
+			"sourceTree" = "<group>";
+		};
+		"A10000000000000000000004" = {
+			"isa" = "PBXFileReference";
+			"lastKnownFileType" = "text.plist.xml";
+			"path" = "Config/AnoLife-Info.plist";
+			"sourceTree" = "<group>";
+		};
+		"A10000000000000000000005" = {
+			"isa" = "PBXFileReference";
+			"lastKnownFileType" = "text.plist.xml";
+			"path" = "Config/AnoLifeWidgets-Info.plist";
+			"sourceTree" = "<group>";
+		};
+		"A10000000000000000000006" = {
+			"isa" = "PBXFileReference";
+			"lastKnownFileType" = "text.plist.entitlements";
+			"path" = "Config/AnoLife.entitlements";
+			"sourceTree" = "<group>";
+		};
+		"A10000000000000000000007" = {
 			"isa" = "PBXFileReference";
 			"explicitFileType" = "wrapper.application";
 			"includeInIndex" = "0";
 			"path" = "AnoLife.app";
 			"sourceTree" = "BUILT_PRODUCTS_DIR";
 		};
-		"A10000000000000000000004" = {
+		"A10000000000000000000008" = {
 			"isa" = "PBXFileSystemSynchronizedRootGroup";
 			"path" = "AnoLife";
 			"sourceTree" = "<group>";
 		};
-		"A10000000000000000000005" = {
+		"A10000000000000000000009" = {
 			"isa" = "XCSwiftPackageProductDependency";
 			"productName" = "AnoCore";
 		};
-		"A10000000000000000000006" = {
+		"A1000000000000000000000A" = {
 			"isa" = "PBXBuildFile";
-			"productRef" = "A10000000000000000000005";
+			"productRef" = "A10000000000000000000009";
 		};
-		"A10000000000000000000007" = {
+		"A1000000000000000000000B" = {
 			"isa" = "PBXSourcesBuildPhase";
 			"buildActionMask" = "2147483647";
 			"files" = (
 			);
 			"runOnlyForDeploymentPostprocessing" = "0";
 		};
-		"A10000000000000000000008" = {
+		"A1000000000000000000000C" = {
 			"isa" = "PBXFrameworksBuildPhase";
 			"buildActionMask" = "2147483647";
 			"files" = (
-				"A10000000000000000000006",
+				"A1000000000000000000000A",
 			);
 			"runOnlyForDeploymentPostprocessing" = "0";
 		};
-		"A10000000000000000000009" = {
+		"A1000000000000000000000D" = {
 			"isa" = "PBXResourcesBuildPhase";
 			"buildActionMask" = "2147483647";
 			"files" = (
 			);
 			"runOnlyForDeploymentPostprocessing" = "0";
 		};
-		"A1000000000000000000000A" = {
+		"A1000000000000000000000F" = {
+			"isa" = "PBXBuildFile";
+			"fileRef" = "A1000000000000000000000E";
+			"settings" = {
+				"ATTRIBUTES" = (
+					"RemoveHeadersOnCopy",
+				);
+			};
+		};
+		"A10000000000000000000010" = {
+			"isa" = "PBXCopyFilesBuildPhase";
+			"buildActionMask" = "2147483647";
+			"dstPath" = "";
+			"dstSubfolderSpec" = "13";
+			"files" = (
+				"A1000000000000000000000F",
+			);
+			"name" = "Embed Foundation Extensions";
+			"runOnlyForDeploymentPostprocessing" = "0";
+		};
+		"A10000000000000000000013" = {
+			"isa" = "PBXContainerItemProxy";
+			"containerPortal" = "A10000000000000000000011";
+			"proxyType" = "1";
+			"remoteGlobalIDString" = "A10000000000000000000012";
+			"remoteInfo" = "AnoLifeWidgets";
+		};
+		"A10000000000000000000014" = {
+			"isa" = "PBXTargetDependency";
+			"target" = "A10000000000000000000012";
+			"targetProxy" = "A10000000000000000000013";
+		};
+		"A10000000000000000000015" = {
 			"isa" = "XCBuildConfiguration";
 			"name" = "Debug";
 			"buildSettings" = {
@@ -66,6 +121,8 @@
 				"SWIFT_VERSION" = "5.0";
 				"TARGETED_DEVICE_FAMILY" = "1";
 				"GENERATE_INFOPLIST_FILE" = "YES";
+				"INFOPLIST_FILE" = "Config/AnoLife-Info.plist";
+				"CODE_SIGN_ENTITLEMENTS" = "Config/AnoLife.entitlements";
 				"PRODUCT_BUNDLE_IDENTIFIER" = "$(APP_BUNDLE_ID)";
 				"ASSETCATALOG_COMPILER_APPICON_NAME" = "AppIcon";
 				"ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME" = "AccentColor";
@@ -79,7 +136,7 @@
 				);
 			};
 		};
-		"A1000000000000000000000B" = {
+		"A10000000000000000000016" = {
 			"isa" = "XCBuildConfiguration";
 			"name" = "Release";
 			"buildSettings" = {
@@ -88,6 +145,8 @@
 				"SWIFT_VERSION" = "5.0";
 				"TARGETED_DEVICE_FAMILY" = "1";
 				"GENERATE_INFOPLIST_FILE" = "YES";
+				"INFOPLIST_FILE" = "Config/AnoLife-Info.plist";
+				"CODE_SIGN_ENTITLEMENTS" = "Config/AnoLife.entitlements";
 				"PRODUCT_BUNDLE_IDENTIFIER" = "$(APP_BUNDLE_ID)";
 				"ASSETCATALOG_COMPILER_APPICON_NAME" = "AppIcon";
 				"ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME" = "AccentColor";
@@ -101,84 +160,206 @@
 				);
 			};
 		};
-		"A1000000000000000000000C" = {
+		"A10000000000000000000017" = {
 			"isa" = "XCConfigurationList";
 			"buildConfigurations" = (
-				"A1000000000000000000000A",
-				"A1000000000000000000000B",
+				"A10000000000000000000015",
+				"A10000000000000000000016",
 			);
 			"defaultConfigurationIsVisible" = "0";
 			"defaultConfigurationName" = "Release";
 		};
-		"A1000000000000000000000D" = {
+		"A10000000000000000000018" = {
 			"isa" = "PBXNativeTarget";
 			"name" = "AnoLife";
 			"productName" = "AnoLife";
 			"productType" = "com.apple.product-type.application";
-			"productReference" = "A10000000000000000000003";
-			"buildConfigurationList" = "A1000000000000000000000C";
+			"productReference" = "A10000000000000000000007";
+			"buildConfigurationList" = "A10000000000000000000017";
 			"buildPhases" = (
-				"A10000000000000000000007",
+				"A1000000000000000000000B",
+				"A1000000000000000000000C",
+				"A1000000000000000000000D",
+				"A10000000000000000000010",
+			);
+			"buildRules" = (
+			);
+			"dependencies" = (
+				"A10000000000000000000014",
+			);
+			"fileSystemSynchronizedGroups" = (
 				"A10000000000000000000008",
+				"A10000000000000000000003",
+			);
+			"packageProductDependencies" = (
 				"A10000000000000000000009",
+			);
+		};
+		"A1000000000000000000000E" = {
+			"isa" = "PBXFileReference";
+			"explicitFileType" = "wrapper.app-extension";
+			"includeInIndex" = "0";
+			"path" = "AnoLifeWidgets.appex";
+			"sourceTree" = "BUILT_PRODUCTS_DIR";
+		};
+		"A10000000000000000000019" = {
+			"isa" = "PBXFileSystemSynchronizedRootGroup";
+			"path" = "AnoLifeWidgets";
+			"sourceTree" = "<group>";
+		};
+		"A1000000000000000000001A" = {
+			"isa" = "XCSwiftPackageProductDependency";
+			"productName" = "AnoCore";
+		};
+		"A1000000000000000000001B" = {
+			"isa" = "PBXBuildFile";
+			"productRef" = "A1000000000000000000001A";
+		};
+		"A1000000000000000000001C" = {
+			"isa" = "PBXSourcesBuildPhase";
+			"buildActionMask" = "2147483647";
+			"files" = (
+			);
+			"runOnlyForDeploymentPostprocessing" = "0";
+		};
+		"A1000000000000000000001D" = {
+			"isa" = "PBXFrameworksBuildPhase";
+			"buildActionMask" = "2147483647";
+			"files" = (
+				"A1000000000000000000001B",
+			);
+			"runOnlyForDeploymentPostprocessing" = "0";
+		};
+		"A1000000000000000000001E" = {
+			"isa" = "PBXResourcesBuildPhase";
+			"buildActionMask" = "2147483647";
+			"files" = (
+			);
+			"runOnlyForDeploymentPostprocessing" = "0";
+		};
+		"A1000000000000000000001F" = {
+			"isa" = "XCBuildConfiguration";
+			"name" = "Debug";
+			"buildSettings" = {
+				"CODE_SIGN_STYLE" = "Automatic";
+				"PRODUCT_NAME" = "$(TARGET_NAME)";
+				"SWIFT_VERSION" = "5.0";
+				"TARGETED_DEVICE_FAMILY" = "1";
+				"GENERATE_INFOPLIST_FILE" = "YES";
+				"INFOPLIST_FILE" = "Config/AnoLifeWidgets-Info.plist";
+				"CODE_SIGN_ENTITLEMENTS" = "Config/AnoLife.entitlements";
+				"PRODUCT_BUNDLE_IDENTIFIER" = "$(APP_BUNDLE_ID).widgets";
+				"INFOPLIST_KEY_CFBundleDisplayName" = "AnoLife";
+				"SKIP_INSTALL" = "YES";
+				"APPLICATION_EXTENSION_API_ONLY" = "YES";
+				"LD_RUNPATH_SEARCH_PATHS" = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+			};
+		};
+		"A10000000000000000000020" = {
+			"isa" = "XCBuildConfiguration";
+			"name" = "Release";
+			"buildSettings" = {
+				"CODE_SIGN_STYLE" = "Automatic";
+				"PRODUCT_NAME" = "$(TARGET_NAME)";
+				"SWIFT_VERSION" = "5.0";
+				"TARGETED_DEVICE_FAMILY" = "1";
+				"GENERATE_INFOPLIST_FILE" = "YES";
+				"INFOPLIST_FILE" = "Config/AnoLifeWidgets-Info.plist";
+				"CODE_SIGN_ENTITLEMENTS" = "Config/AnoLife.entitlements";
+				"PRODUCT_BUNDLE_IDENTIFIER" = "$(APP_BUNDLE_ID).widgets";
+				"INFOPLIST_KEY_CFBundleDisplayName" = "AnoLife";
+				"SKIP_INSTALL" = "YES";
+				"APPLICATION_EXTENSION_API_ONLY" = "YES";
+				"LD_RUNPATH_SEARCH_PATHS" = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+			};
+		};
+		"A10000000000000000000021" = {
+			"isa" = "XCConfigurationList";
+			"buildConfigurations" = (
+				"A1000000000000000000001F",
+				"A10000000000000000000020",
+			);
+			"defaultConfigurationIsVisible" = "0";
+			"defaultConfigurationName" = "Release";
+		};
+		"A10000000000000000000012" = {
+			"isa" = "PBXNativeTarget";
+			"name" = "AnoLifeWidgets";
+			"productName" = "AnoLifeWidgets";
+			"productType" = "com.apple.product-type.app-extension";
+			"productReference" = "A1000000000000000000000E";
+			"buildConfigurationList" = "A10000000000000000000021";
+			"buildPhases" = (
+				"A1000000000000000000001C",
+				"A1000000000000000000001D",
+				"A1000000000000000000001E",
 			);
 			"buildRules" = (
 			);
 			"dependencies" = (
 			);
 			"fileSystemSynchronizedGroups" = (
-				"A10000000000000000000004",
+				"A10000000000000000000019",
+				"A10000000000000000000003",
 			);
 			"packageProductDependencies" = (
-				"A10000000000000000000005",
+				"A1000000000000000000001A",
 			);
 		};
-		"A1000000000000000000000E" = {
+		"A10000000000000000000022" = {
 			"isa" = "PBXFileReference";
 			"explicitFileType" = "wrapper.cfbundle";
 			"includeInIndex" = "0";
 			"path" = "AnoLifeTests.xctest";
 			"sourceTree" = "BUILT_PRODUCTS_DIR";
 		};
-		"A1000000000000000000000F" = {
+		"A10000000000000000000023" = {
 			"isa" = "PBXFileSystemSynchronizedRootGroup";
 			"path" = "AnoLifeTests";
 			"sourceTree" = "<group>";
 		};
-		"A10000000000000000000012" = {
+		"A10000000000000000000026" = {
 			"isa" = "PBXSourcesBuildPhase";
 			"buildActionMask" = "2147483647";
 			"files" = (
 			);
 			"runOnlyForDeploymentPostprocessing" = "0";
 		};
-		"A10000000000000000000013" = {
+		"A10000000000000000000027" = {
 			"isa" = "PBXFrameworksBuildPhase";
 			"buildActionMask" = "2147483647";
 			"files" = (
 			);
 			"runOnlyForDeploymentPostprocessing" = "0";
 		};
-		"A10000000000000000000014" = {
+		"A10000000000000000000028" = {
 			"isa" = "PBXResourcesBuildPhase";
 			"buildActionMask" = "2147483647";
 			"files" = (
 			);
 			"runOnlyForDeploymentPostprocessing" = "0";
 		};
-		"A10000000000000000000016" = {
+		"A10000000000000000000029" = {
 			"isa" = "PBXContainerItemProxy";
-			"containerPortal" = "A10000000000000000000015";
+			"containerPortal" = "A10000000000000000000011";
 			"proxyType" = "1";
-			"remoteGlobalIDString" = "A1000000000000000000000D";
+			"remoteGlobalIDString" = "A10000000000000000000018";
 			"remoteInfo" = "AnoLife";
 		};
-		"A10000000000000000000017" = {
+		"A1000000000000000000002A" = {
 			"isa" = "PBXTargetDependency";
-			"target" = "A1000000000000000000000D";
-			"targetProxy" = "A10000000000000000000016";
+			"target" = "A10000000000000000000018";
+			"targetProxy" = "A10000000000000000000029";
 		};
-		"A10000000000000000000018" = {
+		"A1000000000000000000002B" = {
 			"isa" = "XCBuildConfiguration";
 			"name" = "Debug";
 			"buildSettings" = {
@@ -192,7 +373,7 @@
 				"BUNDLE_LOADER" = "$(TEST_HOST)";
 			};
 		};
-		"A10000000000000000000019" = {
+		"A1000000000000000000002C" = {
 			"isa" = "XCBuildConfiguration";
 			"name" = "Release";
 			"buildSettings" = {
@@ -206,84 +387,84 @@
 				"BUNDLE_LOADER" = "$(TEST_HOST)";
 			};
 		};
-		"A1000000000000000000001A" = {
+		"A1000000000000000000002D" = {
 			"isa" = "XCConfigurationList";
 			"buildConfigurations" = (
-				"A10000000000000000000018",
-				"A10000000000000000000019",
+				"A1000000000000000000002B",
+				"A1000000000000000000002C",
 			);
 			"defaultConfigurationIsVisible" = "0";
 			"defaultConfigurationName" = "Release";
 		};
-		"A1000000000000000000001B" = {
+		"A1000000000000000000002E" = {
 			"isa" = "PBXNativeTarget";
 			"name" = "AnoLifeTests";
 			"productName" = "AnoLifeTests";
 			"productType" = "com.apple.product-type.bundle.unit-test";
-			"productReference" = "A1000000000000000000000E";
-			"buildConfigurationList" = "A1000000000000000000001A";
+			"productReference" = "A10000000000000000000022";
+			"buildConfigurationList" = "A1000000000000000000002D";
 			"buildPhases" = (
-				"A10000000000000000000012",
-				"A10000000000000000000013",
-				"A10000000000000000000014",
+				"A10000000000000000000026",
+				"A10000000000000000000027",
+				"A10000000000000000000028",
 			);
 			"buildRules" = (
 			);
 			"dependencies" = (
-				"A10000000000000000000017",
+				"A1000000000000000000002A",
 			);
 			"fileSystemSynchronizedGroups" = (
-				"A1000000000000000000000F",
+				"A10000000000000000000023",
 			);
 			"packageProductDependencies" = (
 			);
 		};
-		"A1000000000000000000001C" = {
+		"A1000000000000000000002F" = {
 			"isa" = "PBXFileReference";
 			"explicitFileType" = "wrapper.cfbundle";
 			"includeInIndex" = "0";
 			"path" = "AnoLifeUITests.xctest";
 			"sourceTree" = "BUILT_PRODUCTS_DIR";
 		};
-		"A1000000000000000000001D" = {
+		"A10000000000000000000030" = {
 			"isa" = "PBXFileSystemSynchronizedRootGroup";
 			"path" = "AnoLifeUITests";
 			"sourceTree" = "<group>";
 		};
-		"A10000000000000000000020" = {
+		"A10000000000000000000033" = {
 			"isa" = "PBXSourcesBuildPhase";
 			"buildActionMask" = "2147483647";
 			"files" = (
 			);
 			"runOnlyForDeploymentPostprocessing" = "0";
 		};
-		"A10000000000000000000021" = {
+		"A10000000000000000000034" = {
 			"isa" = "PBXFrameworksBuildPhase";
 			"buildActionMask" = "2147483647";
 			"files" = (
 			);
 			"runOnlyForDeploymentPostprocessing" = "0";
 		};
-		"A10000000000000000000022" = {
+		"A10000000000000000000035" = {
 			"isa" = "PBXResourcesBuildPhase";
 			"buildActionMask" = "2147483647";
 			"files" = (
 			);
 			"runOnlyForDeploymentPostprocessing" = "0";
 		};
-		"A10000000000000000000023" = {
+		"A10000000000000000000036" = {
 			"isa" = "PBXContainerItemProxy";
-			"containerPortal" = "A10000000000000000000015";
+			"containerPortal" = "A10000000000000000000011";
 			"proxyType" = "1";
-			"remoteGlobalIDString" = "A1000000000000000000000D";
+			"remoteGlobalIDString" = "A10000000000000000000018";
 			"remoteInfo" = "AnoLife";
 		};
-		"A10000000000000000000024" = {
+		"A10000000000000000000037" = {
 			"isa" = "PBXTargetDependency";
-			"target" = "A1000000000000000000000D";
-			"targetProxy" = "A10000000000000000000023";
+			"target" = "A10000000000000000000018";
+			"targetProxy" = "A10000000000000000000036";
 		};
-		"A10000000000000000000025" = {
+		"A10000000000000000000038" = {
 			"isa" = "XCBuildConfiguration";
 			"name" = "Debug";
 			"buildSettings" = {
@@ -296,7 +477,7 @@
 				"TEST_TARGET_NAME" = "AnoLife";
 			};
 		};
-		"A10000000000000000000026" = {
+		"A10000000000000000000039" = {
 			"isa" = "XCBuildConfiguration";
 			"name" = "Release";
 			"buildSettings" = {
@@ -309,60 +490,66 @@
 				"TEST_TARGET_NAME" = "AnoLife";
 			};
 		};
-		"A10000000000000000000027" = {
+		"A1000000000000000000003A" = {
 			"isa" = "XCConfigurationList";
 			"buildConfigurations" = (
-				"A10000000000000000000025",
-				"A10000000000000000000026",
+				"A10000000000000000000038",
+				"A10000000000000000000039",
 			);
 			"defaultConfigurationIsVisible" = "0";
 			"defaultConfigurationName" = "Release";
 		};
-		"A10000000000000000000028" = {
+		"A1000000000000000000003B" = {
 			"isa" = "PBXNativeTarget";
 			"name" = "AnoLifeUITests";
 			"productName" = "AnoLifeUITests";
 			"productType" = "com.apple.product-type.bundle.ui-testing";
-			"productReference" = "A1000000000000000000001C";
-			"buildConfigurationList" = "A10000000000000000000027";
+			"productReference" = "A1000000000000000000002F";
+			"buildConfigurationList" = "A1000000000000000000003A";
 			"buildPhases" = (
-				"A10000000000000000000020",
-				"A10000000000000000000021",
-				"A10000000000000000000022",
+				"A10000000000000000000033",
+				"A10000000000000000000034",
+				"A10000000000000000000035",
 			);
 			"buildRules" = (
 			);
 			"dependencies" = (
-				"A10000000000000000000024",
+				"A10000000000000000000037",
 			);
 			"fileSystemSynchronizedGroups" = (
-				"A1000000000000000000001D",
+				"A10000000000000000000030",
 			);
 			"packageProductDependencies" = (
 			);
 		};
-		"A10000000000000000000029" = {
+		"A1000000000000000000003C" = {
 			"isa" = "PBXGroup";
 			"children" = (
-				"A10000000000000000000003",
+				"A10000000000000000000007",
 				"A1000000000000000000000E",
-				"A1000000000000000000001C",
+				"A10000000000000000000022",
+				"A1000000000000000000002F",
 			);
 			"name" = "Products";
 			"sourceTree" = "<group>";
 		};
-		"A1000000000000000000002A" = {
+		"A1000000000000000000003D" = {
 			"isa" = "PBXGroup";
 			"children" = (
-				"A10000000000000000000004",
-				"A1000000000000000000000F",
-				"A1000000000000000000001D",
+				"A10000000000000000000003",
+				"A10000000000000000000008",
+				"A10000000000000000000019",
+				"A10000000000000000000023",
+				"A10000000000000000000030",
 				"A10000000000000000000002",
-				"A10000000000000000000029",
+				"A10000000000000000000004",
+				"A10000000000000000000005",
+				"A10000000000000000000006",
+				"A1000000000000000000003C",
 			);
 			"sourceTree" = "<group>";
 		};
-		"A1000000000000000000002B" = {
+		"A1000000000000000000003E" = {
 			"isa" = "XCBuildConfiguration";
 			"name" = "Debug";
 			"buildSettings" = {
@@ -382,7 +569,7 @@
 			};
 			"baseConfigurationReference" = "A10000000000000000000002";
 		};
-		"A1000000000000000000002C" = {
+		"A1000000000000000000003F" = {
 			"isa" = "XCBuildConfiguration";
 			"name" = "Release";
 			"buildSettings" = {
@@ -399,24 +586,25 @@
 			};
 			"baseConfigurationReference" = "A10000000000000000000002";
 		};
-		"A1000000000000000000002D" = {
+		"A10000000000000000000040" = {
 			"isa" = "XCConfigurationList";
 			"buildConfigurations" = (
-				"A1000000000000000000002B",
-				"A1000000000000000000002C",
+				"A1000000000000000000003E",
+				"A1000000000000000000003F",
 			);
 			"defaultConfigurationIsVisible" = "0";
 			"defaultConfigurationName" = "Release";
 		};
-		"A10000000000000000000015" = {
+		"A10000000000000000000011" = {
 			"isa" = "PBXProject";
-			"buildConfigurationList" = "A1000000000000000000002D";
-			"mainGroup" = "A1000000000000000000002A";
-			"productRefGroup" = "A10000000000000000000029";
+			"buildConfigurationList" = "A10000000000000000000040";
+			"mainGroup" = "A1000000000000000000003D";
+			"productRefGroup" = "A1000000000000000000003C";
 			"targets" = (
-				"A1000000000000000000000D",
-				"A1000000000000000000001B",
-				"A10000000000000000000028",
+				"A10000000000000000000018",
+				"A10000000000000000000012",
+				"A1000000000000000000002E",
+				"A1000000000000000000003B",
 			);
 			"packageReferences" = (
 				"A10000000000000000000001",
@@ -435,15 +623,15 @@
 				"BuildIndependentTargetsInParallel" = "1";
 				"LastUpgradeCheck" = "2600";
 				"TargetAttributes" = {
-					"A1000000000000000000001B" = {
-						"TestTargetID" = "A1000000000000000000000D";
+					"A1000000000000000000002E" = {
+						"TestTargetID" = "A10000000000000000000018";
 					};
-					"A10000000000000000000028" = {
-						"TestTargetID" = "A1000000000000000000000D";
+					"A1000000000000000000003B" = {
+						"TestTargetID" = "A10000000000000000000018";
 					};
 				};
 			};
 		};
 	};
-	"rootObject" = "A10000000000000000000015";
+	"rootObject" = "A10000000000000000000011";
 }

@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Signed ad hoc, so the simulator grants the App Group that widgets need.
 # Runs the AnoCore package tests, then the app's unit and UI tests on a simulator.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -16,5 +17,5 @@ xcodebuild test \
   -destination "$DESTINATION" \
   -derivedDataPath build/DerivedData \
   -resultBundlePath "$RESULTS" \
-  CODE_SIGNING_ALLOWED=NO \
+  CODE_SIGN_IDENTITY=- \
   2>&1 | tee build/test.log
