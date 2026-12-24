@@ -18,8 +18,8 @@ Early development: Milestone 7 of 10.
 | Today and Tasks widgets, task reminders | Built; widgets confirmed on an iPhone 12, reminders not yet reported |
 | Money widget, off by default | Built |
 | Learning widget | Built |
-| Lock Screen widgets: tasks, reminders, weather | Written; not yet built or tested on a Mac |
-| Weather | Written; not yet built or tested on a Mac |
+| Lock Screen widgets: tasks, reminders, weather | Built; not yet tried on an iPhone |
+| Weather | Built; not yet tried on an iPhone |
 | Quote widget | Not built |
 | AnoFunds: transactions, budgets, savings, investments, reports, simulator | Built (Milestone 5) |
 | Password-locked backups | Built |
