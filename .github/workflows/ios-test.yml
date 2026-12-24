@@ -4,7 +4,7 @@ on:
   pull_request:
   push:
     branches: [develop, main, 'claude/**']
-    paths-ignore: [backend/**, docs/**, .github/workflows/backend-test.yml]
+    paths-ignore: [backend/**, docs/**, '*.md', .github/workflows/backend-test.yml]
   workflow_dispatch:
 
 permissions:

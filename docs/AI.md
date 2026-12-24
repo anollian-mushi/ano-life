@@ -52,5 +52,6 @@ By installing, you accept [Let's Encrypt's terms](https://letsencrypt.org/reposi
 
 ## Status
 
-Tested with simulated answers built from the providers' documentation (checked 2026-12-24). **Not yet tried with real
-keys, and not hosted anywhere.** Free tiers and model names change often: check `GEMINI_MODEL` when setting it up.
+Tested with simulated answers built from the providers' documentation. Installed on the owner's server on 2026-12-24, where
+Gemini answered and OpenRouter accepted its key. Not yet used from the app on an iPhone. Free tiers and model names change
+often: check `GEMINI_MODEL` if answers stop.

@@ -4,7 +4,7 @@
 
 ## Status
 
-Early development: Milestone 7 of 10.
+Version 0.8.0, in use by its owner before 1.0. The web companion (Milestone 9) is postponed.
 
 | Area | State |
 |---|---|
@@ -27,9 +27,9 @@ Early development: Milestone 7 of 10.
 | AnoFunds loans, widget with a choice of figures | Built |
 | AnoMind: notes, flashcards, subjects, quizzes, daily challenge | Built (Milestone 6) |
 | AnoCinema: search, watchlist, ratings, suggestions, roulette, movie nights, widget | Built (Milestone 7); needs the user's own TMDB key |
-| AnoAI gateway (`backend/`) | Built; tested with simulated answers, not yet with real keys or hosted |
-| AnoAI in the app | Built; needs a hosted gateway, not yet tried with a real one |
-| Web companion | Not built (Milestone 9) |
+| AnoAI gateway (`backend/`) | Built; running on the owner's server, answered by Gemini |
+| AnoAI in the app | Built; not yet tried on an iPhone |
+| Web companion | Not built; optional (Milestone 9) |
 
 "Built" means implemented and covered by the tests described in [docs/BUILDING.md](docs/BUILDING.md).
 The table says what has also been tried on a real iPhone.
@@ -47,6 +47,7 @@ To run on a device, copy your team ID into `ios/Config/Local.xcconfig`:
 
 ## Documentation
 
+- **[Guide: install, update, back up, repair](docs/GUIDE.md)**
 - [Assessment and plan](docs/ASSESSMENT.md)
 - [Architecture](docs/ARCHITECTURE.md)
 - [Database](docs/DATABASE.md)
