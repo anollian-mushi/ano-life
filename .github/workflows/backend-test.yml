@@ -1,0 +1,40 @@
+name: Backend tests
+
+on:
+  pull_request:
+    paths: [backend/**, .github/workflows/backend-test.yml]
+  push:
+    branches: [develop, main, 'claude/**']
+    paths: [backend/**, .github/workflows/backend-test.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  pest:
+    name: Pest (${{ matrix.database }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        database: [sqlite, pgsql]
+    defaults:
+      run:
+        working-directory: backend
+    services:
+      postgres:
+        image: postgres:16
+        env: { POSTGRES_PASSWORD: test, POSTGRES_DB: anolife }
+        ports: ['5432:5432']
+        options: --health-cmd pg_isready --health-interval 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v6
+      - run: composer install --no-interaction --no-progress
+      - run: composer audit
+      - run: vendor/bin/pint --test
+      - run: cp .env.example .env && php artisan key:generate
+      - name: Use PostgreSQL
+        if: matrix.database == 'pgsql'
+        run: sed -i -e 's/name="DB_CONNECTION" value="sqlite"/name="DB_CONNECTION" value="pgsql"/' -e 's/name="DB_DATABASE" value=":memory:"/name="DB_DATABASE" value="anolife"/' phpunit.xml
+      - run: vendor/bin/pest --compact
+        env: { DB_HOST: 127.0.0.1, DB_USERNAME: postgres, DB_PASSWORD: test }

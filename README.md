@@ -27,7 +27,8 @@ Early development: Milestone 7 of 10.
 | AnoFunds loans, widget with a choice of figures | Built |
 | AnoMind: notes, flashcards, subjects, quizzes, daily challenge | Built (Milestone 6) |
 | AnoCinema: search, watchlist, ratings, suggestions, roulette, movie nights, widget | Built (Milestone 7); needs the user's own TMDB key |
-| AI, web, backend | Not built (Milestones 8–9) |
+| AnoAI gateway (`backend/`) | Built; tested with simulated answers, not yet with real keys or hosted |
+| AnoAI in the app; web companion | Not built (Milestones 8–9) |
 
 "Built" means implemented and covered by the tests described in [docs/BUILDING.md](docs/BUILDING.md).
 The table says what has also been tried on a real iPhone.
