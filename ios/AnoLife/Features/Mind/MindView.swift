@@ -53,11 +53,12 @@ struct MindView: View {
                 if let challenge = overview.challenge {
                     NavigationLink { destination(challenge) } label: { Text(challenge.prompt) }
                 } else {
-                    Text("Add a note, a flashcard or a quiz, and a small challenge will appear here every day.")
+                    Text("Add something from Discover, or write a note, and a small challenge will appear here every day.")
                         .foregroundStyle(Color.secondary)
                 }
             }
             Section {
+                NavigationLink { DiscoverView() } label: { Label("Discover", systemImage: "sparkle.magnifyingglass") }
                 NavigationLink { NoteListView() } label: { Label("Notes", systemImage: "note.text") }
                 NavigationLink { CardListView() } label: { Label("Flashcards", systemImage: "rectangle.on.rectangle") }
                 NavigationLink { SubjectListView() } label: { Label("Subjects", systemImage: "books.vertical") }

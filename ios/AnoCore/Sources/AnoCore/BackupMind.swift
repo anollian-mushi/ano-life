@@ -130,6 +130,8 @@ extension BackupDocument {
         public var notes: [Note] = []
         public var cards: [Card] = []
         public var quizzes: [Quiz] = []
+        /// Results of daily trivia, which belongs to no saved quiz. Missing in older files.
+        public var triviaAttempts: [Attempt]?
 
         public init() {}
 

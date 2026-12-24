@@ -63,6 +63,7 @@ final class BackupServiceTests: XCTestCase {
         try mind.review(mind.save(nil, front: "q", back: "a", subject: subject), rating: .good, maximumInterval: 365)
         let quiz = try mind.save(nil, title: "Quiz", subject: subject, questions: [.init(prompt: "2+2", answer: "4", wrongAnswers: ["5"])])
         try mind.addAttempt(to: quiz, correct: 1, total: 1)
+        try mind.addAttempt(to: nil, correct: 7, total: 10)
         let original = try service.makeDocument()
         let file = try BackupFile.write(original, to: directory)
 
@@ -93,6 +94,8 @@ final class BackupServiceTests: XCTestCase {
         XCTAssertEqual(restored.mind.subjects, original.mind.subjects)
         XCTAssertEqual(restored.mind.cards, original.mind.cards)
         XCTAssertEqual(restored.mind.quizzes, original.mind.quizzes)
+        XCTAssertEqual(restored.mind.triviaAttempts, original.mind.triviaAttempts)
+        XCTAssertEqual(original.mind.triviaAttempts?.count, 1)
         XCTAssertEqual(restored.mind.notes.sorted { $0.title < $1.title }, original.mind.notes.sorted { $0.title < $1.title })
         XCTAssertEqual(original.money.transactions.first?.amount, "0.1")
         XCTAssertEqual(restored.goals.first?.milestones.count, 2)

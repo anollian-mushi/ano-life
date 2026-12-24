@@ -184,6 +184,23 @@ final class AnoLifeUITests: XCTestCase {
         attachScreenshot(app, "simulator")
     }
 
+    func testAddingALearningPack() {
+        let app = launch()
+        app.tabBars.buttons["AnoMind"].tap()
+        app.buttons["Discover"].tap()
+        let pack = app.buttons.matching(NSPredicate(format: "label CONTAINS 'history'")).firstMatch
+        XCTAssertTrue(pack.waitForExistence(timeout: 5))
+        attachScreenshot(app, "discover")
+        pack.tap()
+        app.buttons["Add to AnoMind"].tap()
+        XCTAssertTrue(app.buttons["Open in Subjects"].waitForExistence(timeout: 5))
+        attachScreenshot(app, "pack")
+        app.navigationBars.buttons.firstMatch.tap()
+        app.navigationBars.buttons.firstMatch.tap()
+        let due = app.buttons.matching(NSPredicate(format: "label CONTAINS '10 due'")).firstMatch
+        XCTAssertTrue(due.waitForExistence(timeout: 5), "Ten cards arrive on the first day")
+    }
+
     func testLendingMoney() {
         let app = launch()
         app.tabBars.buttons["AnoFunds"].tap()
