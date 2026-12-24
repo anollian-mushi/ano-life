@@ -46,10 +46,11 @@ enum SettingsKey {
 private struct AppearanceModifier: ViewModifier {
     @AppStorage(SettingsKey.appearance) private var stored: String = AppearancePreference.system.rawValue
     @AppStorage(SettingsKey.palette) private var palette = ""
+    @Environment(\.colorScheme) private var colorScheme
 
     func body(content: Content) -> some View {
         content
-            .environment(\.palette, .named(palette))
+            .environment(\.palette, .named(palette).adapted(toDark: colorScheme == .dark))
             .onAppear(perform: apply)
             .onChange(of: stored) { apply() }
             .onChange(of: palette) { apply() }

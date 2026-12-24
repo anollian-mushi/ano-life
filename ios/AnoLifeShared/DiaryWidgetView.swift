@@ -36,8 +36,9 @@ struct DiaryWidgetView: View {
 
 struct DiaryWidgetBackground: View {
     let palette: Palette
+    @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
-        LinearGradient(colors: palette.diary.map { Color(rgb: $0) }, startPoint: .topLeading, endPoint: .bottomTrailing)
+        LinearGradient(colors: palette.adapted(toDark: colorScheme == .dark).diary.map { Color(rgb: $0) }, startPoint: .topLeading, endPoint: .bottomTrailing)
     }
 }

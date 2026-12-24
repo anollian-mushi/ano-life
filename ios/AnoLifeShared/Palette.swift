@@ -12,20 +12,22 @@ struct Palette: Identifiable, Equatable, Sendable {
     let name: String
     let about: String
     /// Text on the AnoFunds header.
-    let ink: UInt32
+    var ink: UInt32
     let glass: [UInt32]
     let home: UInt32
     let faith: UInt32
     /// Ground, light band, dark band.
-    let funds: [UInt32]
+    var funds: [UInt32]
     /// Gradient top and bottom, page.
-    let cinema: [UInt32]
-    let day: [UInt32]
-    let diary: [UInt32]
+    var cinema: [UInt32]
+    var day: [UInt32]
+    var diary: [UInt32]
     /// Ground, light shape.
-    let mind: [UInt32]
+    var mind: [UInt32]
     let gold: UInt32
     var isAlwaysDark = false
+    /// The version for dark mode.
+    var isDeep = false
 
     static let night: UInt32 = 0x0D0930
     static let navy: UInt32 = 0x130E43
@@ -57,30 +59,52 @@ struct Palette: Identifiable, Equatable, Sendable {
     /// Unknown names, such as one from a newer version, become the first set.
     static func named(_ id: String?) -> Palette { all.first { $0.id == id } ?? all[0] }
 
+    /// The set as it looks in light or dark mode. In the dark the coloured tops become deep, and the
+    /// balance shines in the colour that was behind it.
+    func adapted(toDark isDark: Bool) -> Palette {
+        guard isDark && !isAlwaysDark && !isDeep else { return self }
+        var deep = self
+        deep.isDeep = true
+        deep.ink = funds[0]
+        deep.funds = zip(funds, [0.86, 0.76, 0.93]).map { Self.mix($0, Self.night, $1) }
+        deep.day = zip(day, [0.55, 0.5, 0.3]).map { Self.mix($0, Self.night, $1) }
+        deep.mind = mind.map { Self.mix($0, Self.night, 0.5) }
+        deep.diary = diary.map { Self.mix($0, Self.night, 0.45) }
+        deep.cinema = zip(cinema, [0.4, 0.45, 0.35]).map { Self.mix($0, Self.night, $1) }
+        return deep
+    }
+
+    /// The balance is written in a light colour on a dark ground.
+    var hasDarkFunds: Bool { isAlwaysDark || isDeep }
+
     /// The section's colour for text, icons and buttons. Easy to read on a card in both modes.
     func accent(_ section: AnoSection) -> Color {
         Color(uiColor: UIColor { UIColor(rgb: accentValue(section, isDark: $0.userInterfaceStyle == .dark)) })
     }
 
     func accentValue(_ section: AnoSection, isDark: Bool) -> UInt32 {
+        // Always from the original colours, which the dark version darkens.
+        let set = Self.named(id)
         let base = switch section {
-        case .home: home
-        case .day: day[0]
-        case .funds: ink
-        case .mind: mind[0]
-        case .cinema: cinema[1]
-        case .faith: faith
-        case .diary: diary[1]
+        case .home: set.home
+        case .day: set.day[0]
+        case .funds: set.ink
+        case .mind: set.mind[0]
+        case .cinema: set.cinema[1]
+        case .faith: set.faith
+        case .diary: set.diary[1]
         }
         guard isDark || isAlwaysDark else { return base }
         return section == .funds ? gold : Self.lighter(base, by: 0.55)
     }
 
     /// Mixed with white; 0 changes nothing and 1 is white.
-    static func lighter(_ value: UInt32, by amount: Double) -> UInt32 {
+    static func lighter(_ value: UInt32, by amount: Double) -> UInt32 { mix(value, 0xFFFFFF, amount) }
+
+    static func mix(_ value: UInt32, _ other: UInt32, _ amount: Double) -> UInt32 {
         [16, 8, 0].reduce(0) { result, shift in
-            let part = Double((value >> UInt32(shift)) & 0xFF)
-            return result | UInt32((part * (1 - amount) + 255 * amount).rounded()) << UInt32(shift)
+            let (a, b) = (Double((value >> UInt32(shift)) & 0xFF), Double((other >> UInt32(shift)) & 0xFF))
+            return result | UInt32((a * (1 - amount) + b * amount).rounded()) << UInt32(shift)
         }
     }
 }

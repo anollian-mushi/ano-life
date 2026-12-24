@@ -454,6 +454,27 @@ final class AnoLifeUITests: XCTestCase {
         attachScreenshot(app, "backup")
     }
 
+    private func lookAtEverySection(_ palette: String, _ theme: String) {
+        let app = XCUIApplication()
+        app.launchArguments = ["-uiTestStore", storeName, "-palette", palette, "-appearance", theme]
+        app.launchEnvironment = ["uiTestAnswers": Self.movies]
+        app.launch()
+        for tab in ["Home", "AnoDay", "AnoFunds", "AnoMind", "AnoCinema"] {
+            app.tabBars.buttons[tab].tap()
+            XCTAssertTrue(app.navigationBars[tab == "Home" ? "AnoLife" : tab].waitForExistence(timeout: 10))
+            attachScreenshot(app, "look-\(palette)-\(theme)-\(tab)")
+        }
+        app.terminate()
+    }
+
+    func testDarkModeInEveryPalette() {
+        for palette in ["domino", "cathedral", "zanzibar", "kilimanjaro", "midnight"] { lookAtEverySection(palette, "dark") }
+    }
+
+    func testLightModeInEveryPalette() {
+        for palette in ["domino", "cathedral", "zanzibar", "kilimanjaro"] { lookAtEverySection(palette, "light") }
+    }
+
     func testSwitchingThemes() {
         let app = launch()
         app.buttons["Settings"].tap()

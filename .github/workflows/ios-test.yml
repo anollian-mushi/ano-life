@@ -33,6 +33,8 @@ jobs:
             screens-3: testOpeningAnoDayAgainAndAgain testTickingAndUntickingATask testReminderAsksForPermissionAfterExplaining
             screens-4: testRatingAMovieAndVotingOnANight testChoosingATownForWeather
             screens-6: testPrayerPracticeAndIntention testAskingAnoAI testWritingInTheDiary
+            screens-7: testDarkModeInEveryPalette
+            screens-8: testLightModeInEveryPalette
         run: |
           only=$(grep -oE '\[test: [a-z0-9 -]+\]' <<<"$MESSAGE" | head -1 | sed -E 's/\[test: |\]//g' || true)
           chosen=$(sed -E 's/^([^:]+): (.*)$/\1\t\2/' <<<"$GROUPS_LIST" | jq -Rnc --arg only "$only" '
