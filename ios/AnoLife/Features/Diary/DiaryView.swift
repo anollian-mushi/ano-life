@@ -45,7 +45,9 @@ private struct DiaryTimeline: View {
                 if !entries.isEmpty && !reminds && !wasOffered { offer }
                 let memories = onThisDay(now)
                 if !memories.isEmpty && month == nil {
-                    Panel("On this day") { ForEach(memories) { row($0) } }
+                    ForEach(memories) { entry in
+                        NavigationLink { DiaryEntryView(entry: entry) } label: { MemoryCard(entry: entry, now: now) }.buttonStyle(.press)
+                    }
                 }
                 let week = entries.filter { ($0.date ?? .distantPast) > now.addingTimeInterval(-7 * 86_400) }
                 if week.count > 1 && month == nil { Panel("Your last seven days") { WeekLookBack(entries: Array(week)) } }
@@ -54,7 +56,10 @@ private struct DiaryTimeline: View {
             // Only what is on screen is made, however long the diary gets.
             LazyVStack(alignment: .leading, spacing: 18) {
                 ForEach(groups, id: \.day) { group in
-                    Panel(group.day.formatted(.dateTime.weekday(.wide).day().month(.wide).year())) { ForEach(group.entries) { row($0) } }
+                    VStack(alignment: .leading, spacing: 14) {
+                        SectionTitle(group.day.formatted(.dateTime.weekday(.wide).day().month(.wide).year()))
+                        ForEach(group.entries) { row($0).padding(.horizontal, 4) }
+                    }
                 }
             }
         }
@@ -90,7 +95,7 @@ private struct DiaryTimeline: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.top, 14)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.press)
         .accessibilityIdentifier("diaryComposer")
     }
 
@@ -145,17 +150,17 @@ struct DiaryRow: View {
     var body: some View {
         let media = entry.ordered, pictures = media.filter { $0.kind != DiaryMediaKind.audio.rawValue }
         HStack(alignment: .top, spacing: 12) {
+            if let mood = DiaryMood(rawValue: entry.mood) { Text(mood.emoji).font(.system(size: 30)).accessibilityLabel(mood.title) }
             VStack(alignment: .leading, spacing: 4) {
+                if !entry.text.isEmpty { Text(entry.text).fontWeight(.medium).lineLimit(4).multilineTextAlignment(.leading) }
                 HStack(spacing: 6) {
-                    if let mood = DiaryMood(rawValue: entry.mood) { Text(mood.emoji).accessibilityLabel(mood.title) }
-                    Text(entry.date ?? .now, format: .dateTime.hour().minute()).font(.footnote).foregroundStyle(Color.secondary)
+                    Text([entry.date?.formatted(date: .omitted, time: .shortened), entry.hasPlace ? entry.placeName : nil].compactMap { $0 }.joined(separator: ", "))
+                        .font(.footnote).foregroundStyle(Color.secondary).lineLimit(1)
                     if entry.isFavourite { Image(systemName: "heart.fill").font(.footnote).foregroundStyle(.pink).accessibilityLabel("Favourite") }
                     if media.contains(where: { $0.kind == DiaryMediaKind.audio.rawValue }) {
-                        Image(systemName: "waveform").font(.footnote).foregroundStyle(Theme.highlight).accessibilityLabel("Voice note")
+                        Image(systemName: "waveform").font(.footnote).foregroundStyle(.tint).accessibilityLabel("Voice note")
                     }
                 }
-                if !entry.text.isEmpty { Text(entry.text).lineLimit(4).multilineTextAlignment(.leading) }
-                if entry.hasPlace { Label(entry.placeName, systemImage: "mappin").font(.footnote).foregroundStyle(Color.secondary).lineLimit(1) }
             }
             Spacer(minLength: 0)
             if let first = pictures.first, let name = first.fileName {
@@ -169,6 +174,49 @@ struct DiaryRow: View {
             }
         }
         .padding(.vertical, 2)
+    }
+}
+
+/// What happened on this day in another year, over its photo or over a sunset.
+private struct MemoryCard: View {
+    @ObservedObject var entry: DiaryEntryRecord
+    let now: Date
+
+    var body: some View {
+        let years = Calendar.current.dateComponents([.year], from: Calendar.current.startOfDay(for: entry.date ?? now), to: now).year ?? 1
+        let picture = entry.ordered.first { $0.kind != DiaryMediaKind.audio.rawValue }
+        VStack(alignment: .leading, spacing: 10) {
+            SectionTitle(years <= 1 ? "A year ago today" : "\(years) years ago today")
+            ZStack(alignment: .bottomLeading) {
+                Sunset()
+                if let picture, let name = picture.fileName { DiaryThumbnail(name: name, kind: DiaryMediaKind(rawValue: picture.kind) ?? .photo, side: 176) }
+                LinearGradient(colors: [.clear, .black.opacity(0.55)], startPoint: .center, endPoint: .bottom)
+                Text(entry.text.isEmpty ? (entry.hasPlace ? entry.placeName : "Look back") : entry.text)
+                    .font(.motto(24, relativeTo: .title3)).foregroundStyle(.white).lineLimit(3).multilineTextAlignment(.leading).padding(18)
+            }
+            .frame(height: 176)
+            .clipShape(RoundedRectangle(cornerRadius: 26))
+        }
+        .accessibilityElement(children: .combine)
+    }
+}
+
+private struct Sunset: View {
+    var body: some View {
+        LinearGradient(colors: [Color(rgb: 0xFFB347), Color(rgb: 0xFF5E62)], startPoint: .top, endPoint: .bottom).overlay {
+            GeometryReader { area in
+                let (w, h) = (area.size.width, area.size.height)
+                Circle().fill(Color(rgb: 0xFFF3C4)).frame(width: 60, height: 60).position(x: w * 0.72, y: h * 0.52)
+                Path { hill in
+                    hill.move(to: CGPoint(x: 0, y: h * 0.74))
+                    hill.addQuadCurve(to: CGPoint(x: w * 0.45, y: h * 0.68), control: CGPoint(x: w * 0.22, y: h * 0.5))
+                    hill.addQuadCurve(to: CGPoint(x: w, y: h * 0.7), control: CGPoint(x: w * 0.75, y: h * 0.52))
+                    hill.addLine(to: CGPoint(x: w, y: h)); hill.addLine(to: CGPoint(x: 0, y: h)); hill.closeSubpath()
+                }
+                .fill(Color(rgb: 0x5B1A55))
+            }
+        }
+        .accessibilityHidden(true)
     }
 }
 

@@ -22,7 +22,7 @@ struct GoalListView: View {
             }
         }
         .toolbar {
-            BarItem {
+            BarItem(placement: .topBarTrailing) {
                 Button { isAdding = true } label: { BarIcon("Add goal", "plus", .day) }
             }
         }

@@ -9,9 +9,13 @@ struct SettingsView: View {
 
     var body: some View {
         BrandForm {
-            Section("You") {
+            Section {
                 TextField("Your name", text: $displayName)
                     .textContentType(.givenName)
+            } header: {
+                Text("You")
+            } footer: {
+                Text("The window on Home and in AnoFaith is made from the letters of your name.")
             }
             Section {
                 Picker("Theme", selection: $appearance) {

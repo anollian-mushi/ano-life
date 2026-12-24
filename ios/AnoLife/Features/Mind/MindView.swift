@@ -21,6 +21,8 @@ extension Error {
 }
 
 struct MindView: View {
+    @Environment(\.colorScheme) private var colorScheme
+    @State private var isWriting = false
     @Environment(\.palette) private var palette
     @FetchRequest(sortDescriptors: []) private var cards: FetchedResults<CardRecord>
     @FetchRequest(sortDescriptors: []) private var sessions: FetchedResults<SessionRecord>
@@ -35,9 +37,25 @@ struct MindView: View {
         SectionPage(section: .mind, title: "AnoMind") {
             header(overview)
         } content: {
-            TileGrid {
-                figure("\(overview.streak)", overview.streak == 1 ? "day of learning in a row" : "days of learning in a row")
-                figure(PlanView.duration(Double(overview.minutesThisWeek) * 60), "studied this week")
+            HStack(spacing: 10) {
+                VStack(alignment: .leading) {
+                    Text("\(overview.streak)").font(.brand(40, relativeTo: .largeTitle)).tracking(-2)
+                    Spacer(minLength: 0)
+                    Text(overview.streak == 1 ? "day in a row" : "days in a row").font(.subheadline.weight(.semibold))
+                }
+                .foregroundStyle(.white)
+                .tile(Color(rgb: colorScheme == .dark ? 0x2E2590 : Palette.navy))
+                .accessibilityElement(children: .combine)
+                Button { isWriting = true } label: {
+                    VStack(alignment: .leading) {
+                        Image(systemName: "note.text").font(.system(size: 26, weight: .medium)).accessibilityHidden(true)
+                        Spacer(minLength: 0)
+                        Text("Write a note").font(.subheadline.weight(.bold))
+                    }
+                    .foregroundStyle(Color(rgb: Palette.navy))
+                    .tile(Color(rgb: palette.gold))
+                }
+                .buttonStyle(.press)
             }
             Panel("Daily challenge") {
                 if let challenge = overview.challenge {
@@ -63,50 +81,73 @@ struct MindView: View {
                 LinkTile(title: "Subjects", symbol: "books.vertical") { SubjectListView() }
                 LinkTile(title: "Quizzes", symbol: "questionmark.circle") { QuizListView() }
             }
-        }
-    }
-
-    /// The cards that are due, lying on a stack.
-    private func header(_ overview: LearningOverview) -> some View {
-        NavigationLink {
-            if overview.dueCount > 0 { ReviewView() } else { CardListView() }
-        } label: {
-            VStack(alignment: .leading, spacing: 8) {
-                if overview.dueCount > 0 {
-                    Text("\(overview.dueCount) due").font(.brand(34, relativeTo: .largeTitle))
-                    Text("Review flashcards").font(.headline)
-                } else {
-                    Text(cards.isEmpty ? "No cards yet" : "All done").font(.brand(24, relativeTo: .title))
-                    if let next = overview.nextDue {
-                        Text("Next cards \(next.formatted(date: .abbreviated, time: .omitted))").font(.subheadline)
-                    } else {
-                        Text("Make your first flashcard, or add a pack from Discover.").font(.subheadline)
+            if !notes.isEmpty {
+                VStack(alignment: .leading, spacing: 0) {
+                    SectionTitle("Notes").padding(.bottom, 4)
+                    ForEach(notes.sorted { ($0.updatedAt ?? .distantPast) > ($1.updatedAt ?? .distantPast) }.prefix(3)) { note in
+                        NavigationLink { NoteDetailView(note: note) } label: {
+                            VStack(alignment: .leading, spacing: 3) {
+                                Text(note.title).fontWeight(.semibold).lineLimit(1)
+                                Text([note.category.isEmpty ? nil : note.category, note.updatedAt?.formatted(.relative(presentation: .named))].compactMap { $0 }.joined(separator: ", "))
+                                    .font(.footnote).foregroundStyle(Color.secondary).lineLimit(1)
+                            }
+                            .padding(.vertical, 10)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        Divider()
                     }
                 }
+                .padding(.horizontal, 4)
             }
-            .multilineTextAlignment(.leading)
-            .foregroundStyle(Color.primary)
-            .padding(24)
-            .frame(maxWidth: .infinity, minHeight: 168, alignment: .leading)
-            .background(Theme.card, in: RoundedRectangle(cornerRadius: 26))
-            .background { RoundedRectangle(cornerRadius: 26).fill(Color(rgb: palette.diary[1])).rotationEffect(.degrees(4)) }
-            .background { RoundedRectangle(cornerRadius: 26).fill(Color(rgb: palette.gold)).rotationEffect(.degrees(-6)) }
-            .padding(.horizontal, 26)
-            .padding(.vertical, 28)
-            .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .sheet(isPresented: $isWriting) { NoteEditorView(note: nil) }
     }
 
-    private func figure(_ value: String, _ label: String) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(value).font(.brand(26, relativeTo: .title)).foregroundStyle(.tint).lineLimit(1).minimumScaleFactor(0.5)
-            Text(label).font(.footnote.weight(.semibold)).foregroundStyle(Color.secondary)
+    /// The next card, lying on a stack.
+    private func header(_ overview: LearningOverview) -> some View {
+        let next = cards.filter { $0.isDue(on: Date()) }.min { ($0.dueAt ?? .distantPast) < ($1.dueAt ?? .distantPast) }
+        return VStack(spacing: 22) {
+            NavigationLink {
+                if overview.dueCount > 0 { ReviewView() } else { CardListView() }
+            } label: {
+                VStack(alignment: .leading, spacing: 12) {
+                    Text(next?.front ?? (cards.isEmpty ? "Your first card is waiting" : "All done for now")).font(.brand(20, relativeTo: .title2)).lineLimit(5).minimumScaleFactor(0.7)
+                    Spacer(minLength: 0)
+                    HStack {
+                        Text(next == nil ? "" : next?.subject?.title ?? "").lineLimit(1)
+                        Spacer(minLength: 8)
+                        Text(next == nil ? "Open flashcards" : "Turn over")
+                    }
+                    .font(.subheadline.weight(.semibold)).foregroundStyle(palette.accent(.mind))
+                }
+                .multilineTextAlignment(.leading)
+                .foregroundStyle(Color.primary)
+                .padding(24)
+                .frame(maxWidth: .infinity, minHeight: 190, alignment: .topLeading)
+                .background(Theme.card, in: RoundedRectangle(cornerRadius: 26))
+                .background { RoundedRectangle(cornerRadius: 26).fill(Color(rgb: palette.diary[1])).rotationEffect(.degrees(4)) }
+                .background { RoundedRectangle(cornerRadius: 26).fill(Color(rgb: palette.gold)).rotationEffect(.degrees(-6)) }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.press)
+            .accessibilityLabel(overview.dueCount > 0 ? "\(overview.dueCount) due. Review flashcards" : "Open flashcards")
+            .padding(.horizontal, 28)
+            Group {
+                if overview.dueCount > 0 {
+                    Text("\(overview.dueCount) \(overview.dueCount == 1 ? "card" : "cards") today")
+                } else if let date = overview.nextDue {
+                    Text("Next cards \(date.formatted(.dateTime.weekday(.wide).day().month()))")
+                } else {
+                    Text("Make a card, or add a pack from Discover")
+                }
+            }
+            .font(.subheadline.weight(.semibold))
+            .frame(maxWidth: .infinity)
         }
-        .frame(maxWidth: .infinity, minHeight: 74, alignment: .leading)
-        .padding(14)
-        .background(Theme.card, in: RoundedRectangle(cornerRadius: Theme.cornerRadius))
-        .accessibilityElement(children: .combine)
+        .padding(.top, 22)
+        .padding(.bottom, 10)
     }
 
     @ViewBuilder
@@ -132,5 +173,11 @@ struct SubjectPicker: View {
             Text("None").tag(SubjectRecord?.none)
             ForEach(subjects) { Text($0.title).tag(Optional($0)) }
         }
+    }
+}
+
+private extension View {
+    func tile(_ color: Color) -> some View {
+        padding(16).frame(maxWidth: .infinity, minHeight: 122, maxHeight: 122, alignment: .topLeading).background(color, in: RoundedRectangle(cornerRadius: 22))
     }
 }

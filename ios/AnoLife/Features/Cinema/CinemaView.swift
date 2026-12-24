@@ -26,7 +26,7 @@ struct CinemaView: View {
         .searchable(text: $query, prompt: "Search movies")
         .sectionBar(.cinema, "AnoCinema")
         .toolbar {
-            BarItem {
+            BarItem(placement: .topBarTrailing) {
                 NavigationLink { CinemaSettingsView() } label: { BarIcon("AnoCinema settings", "slider.horizontal.3", .cinema) }
             }
         }
@@ -86,11 +86,18 @@ struct CinemaView: View {
                 Text("What shall we watch?").font(.brand(24, relativeTo: .title))
                 Text("Search above, or let the roulette choose.").font(.subheadline).opacity(0.9)
             }
+            .foregroundStyle(.white)
             .multilineTextAlignment(.center)
             .frame(maxWidth: .infinity)
-            .padding(.top, 220)
-            .sectionHeader(.cinema)
-            .overlay(alignment: .top) { Projector().frame(height: 250).allowsHitTesting(false) }
+            .padding(.top, 320).padding(.bottom, 12).padding(.horizontal, 20)
+            .background {
+                ZStack {
+                    SectionArt(section: .cinema)
+                    LighthouseArt()
+                    LinearGradient(colors: [.clear, Color(rgb: palette.cinema[2])], startPoint: .center, endPoint: .bottom)
+                }
+                .clipped()
+            }
         }
     }
 

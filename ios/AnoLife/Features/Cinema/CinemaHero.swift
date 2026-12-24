@@ -51,7 +51,7 @@ struct CinemaHero: View {
                 if let shown = image ?? PosterLoader.inMemory(movie.posterPath, .wide) {
                     Color.clear.overlay(alignment: .top) { Image(uiImage: shown).resizable().scaledToFill() }.clipped()
                 } else {
-                    Projector()
+                    LighthouseArt()
                 }
                 LinearGradient(stops: [.init(color: SectionArt.top(.cinema, palette).opacity(0.85), location: 0), .init(color: .clear, location: 0.14),
                                        .init(color: page.opacity(0.1), location: 0.42), .init(color: page.opacity(0.92), location: 0.76), .init(color: page, location: 1)],
@@ -70,14 +70,41 @@ struct CinemaHero: View {
     }
 }
 
-/// Light falling on a screen, while there is no picture.
-struct Projector: View {
+/// A lighthouse at sunset, while there is no poster.
+struct LighthouseArt: View {
+    @Environment(\.palette) private var palette
+
     var body: some View {
-        GeometryReader { area in
-            let (w, h) = (area.size.width, area.size.height)
-            Path { $0.addLines([CGPoint(x: w * 0.46, y: h * 0.62), CGPoint(x: w * 0.54, y: h * 0.62), CGPoint(x: w * 0.92, y: 0), CGPoint(x: w * 0.08, y: 0)]) }
-                .fill(LinearGradient(colors: [Color(rgb: 0xFFE9A8).opacity(0.45), Color(rgb: 0xFFE9A8).opacity(0.05)], startPoint: .bottom, endPoint: .top))
-            Image(systemName: "movieclapper.fill").font(.system(size: 74)).foregroundStyle(Color(rgb: 0xFFE9A8)).position(x: w / 2, y: h * 0.34)
+        Canvas { context, size in
+            // Drawn on 390 by 520 points.
+            let k = max(size.width / 390, 0.1)
+            context.translateBy(x: (size.width - 390 * k) / 2, y: -40 * k)
+            context.scaleBy(x: k, y: k)
+            func shape(_ points: [(CGFloat, CGFloat)], _ color: Color) {
+                context.fill(Path { $0.addLines(points.map { CGPoint(x: $0.0, y: $0.1) }); $0.closeSubpath() }, with: .color(color))
+            }
+            func circle(_ radius: CGFloat, _ color: Color) {
+                context.fill(Path(ellipseIn: CGRect(x: 195 - radius, y: 196 - radius, width: radius * 2, height: radius * 2)), with: .color(color))
+            }
+            let sun = Color(rgb: 0xFFD98A), light = Color(rgb: 0xFFF3C4), navy = Color(rgb: Palette.navy), red = Color(rgb: palette.cinema[1])
+            circle(130, sun.opacity(0.18)); circle(96, sun)
+            for (y, tint) in [(CGFloat(318), 0.45), (356, 0.2)] {
+                let sea = Path { wave in
+                    wave.move(to: CGPoint(x: 0, y: y))
+                    for start in stride(from: CGFloat(0), to: 392, by: 98) {
+                        wave.addQuadCurve(to: CGPoint(x: start + 98, y: y), control: CGPoint(x: start + 49, y: y + (Int(start / 98).isMultiple(of: 2) ? -22 : 22)))
+                    }
+                    wave.addLine(to: CGPoint(x: 392, y: 900)); wave.addLine(to: CGPoint(x: 0, y: 900)); wave.closeSubpath()
+                }
+                context.fill(sea, with: .color(Color(rgb: Palette.mix(palette.cinema[2], palette.cinema[1], tint))))
+            }
+            shape([(181, 212), (209, 212), (222, 338), (168, 338)], .white)
+            shape([(181, 232), (209, 232), (212, 258), (178, 258)], red)
+            shape([(176, 284), (214, 284), (217, 310), (173, 310)], red)
+            shape([(177, 186), (213, 186), (213, 213), (177, 213)], navy)
+            shape([(173, 186), (195, 164), (217, 186)], navy)
+            shape([(213, 192), (443, 122), (443, 240)], light.opacity(0.5))
+            shape([(177, 192), (-53, 122), (-53, 240)], light.opacity(0.32))
         }
         .accessibilityHidden(true)
     }

@@ -1,7 +1,27 @@
 import SwiftUI
 
-enum AppTab: Hashable {
+enum AppTab: Hashable, CaseIterable {
     case home, day, money, mind, entertainment
+
+    var title: String {
+        switch self {
+        case .home: "Home"
+        case .day: "AnoDay"
+        case .money: "AnoFunds"
+        case .mind: "AnoMind"
+        case .entertainment: "AnoCinema"
+        }
+    }
+
+    var symbol: String {
+        switch self {
+        case .home: "house"
+        case .day: "sun.max"
+        case .money: "creditcard"
+        case .mind: "rectangle.on.rectangle"
+        case .entertainment: "movieclapper"
+        }
+    }
 
     var section: AnoSection {
         switch self {
@@ -20,17 +40,20 @@ struct RootView: View {
     @EnvironmentObject private var services: AppServices
     @Environment(\.scenePhase) private var scenePhase
     @State private var selection: AppTab = .home
+    @StateObject private var keyboard = KeyboardWatcher()
     @Environment(\.palette) private var palette
 
     var body: some View {
         TabView(selection: $selection) {
-            tab(.home, "Home", "house") { DashboardView(selection: $selection) }
-            tab(.day, "AnoDay", "sun.max") { MyDayView() }
-            tab(.money, "AnoFunds", "banknote") { MoneyView() }
-            tab(.mind, "AnoMind", "rectangle.on.rectangle.angled") { MindView() }
-            tab(.entertainment, "AnoCinema", "movieclapper") { CinemaView() }
+            tab(.home) { DashboardView(selection: $selection) }
+            tab(.day) { MyDayView() }
+            tab(.money) { MoneyView() }
+            tab(.mind) { MindView() }
+            tab(.entertainment) { CinemaView() }
         }
-        .tint(palette.accent(selection.section))
+        .overlay(alignment: .bottom) {
+            if !keyboard.isShown { BrandTabBar(selection: $selection).padding(.bottom, -10) }
+        }
         .onChange(of: scenePhase, initial: true) {
             if scenePhase == .active { services.becameActive() }
         }
@@ -54,13 +77,15 @@ struct RootView: View {
         }
     }
 
-    private func tab(_ tag: AppTab, _ title: String, _ icon: String,
-                     @ViewBuilder content: () -> some View) -> some View {
+    private func tab(_ tag: AppTab, @ViewBuilder content: () -> some View) -> some View {
         NavigationStack {
             content().assistantButton(tag.section)
         }
         .tint(palette.accent(tag.section))
-        .tabItem { Label(title, systemImage: icon) }
+        // Room for the bar, so that the end of every screen can be scrolled above it.
+        .safeAreaInset(edge: .bottom, spacing: 0) { Color.clear.frame(height: keyboard.isShown ? 0 : 58) }
+        .toolbar(.hidden, for: .tabBar)
+        .tabItem { Label(tag.title, systemImage: tag.symbol) }
         .tag(tag)
     }
 }

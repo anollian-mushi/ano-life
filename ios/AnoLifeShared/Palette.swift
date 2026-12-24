@@ -77,6 +77,17 @@ struct Palette: Identifiable, Equatable, Sendable {
     /// The balance is written in a light colour on a dark ground.
     var hasDarkFunds: Bool { isAlwaysDark || isDeep }
 
+    /// Behind the section's content. A breath of its colour on AnoDiary and AnoMind.
+    func page(_ section: AnoSection) -> Color {
+        let set = Self.named(id)
+        let light = switch section {
+        case .diary: Self.lighter(set.diary[1], by: 0.94)
+        case .mind: Self.lighter(set.mind[1], by: 0.91)
+        default: UInt32(0xF6F5FC)
+        }
+        return Color(uiColor: UIColor { UIColor(rgb: $0.userInterfaceStyle == .dark ? Self.night : light) })
+    }
+
     /// The section's colour for text, icons and buttons. Easy to read on a card in both modes.
     func accent(_ section: AnoSection) -> Color {
         Color(uiColor: UIColor { UIColor(rgb: accentValue(section, isDark: $0.userInterfaceStyle == .dark)) })
@@ -140,12 +151,14 @@ extension Font {
     }
 }
 
-/// A round church window: rings of coloured glass held by dark lead. Always the same pieces.
+/// A round church window: rings of coloured glass held by dark lead. The letters of the user's name decide which
+/// panes change colour and where the jewels are, so everyone has a window of their own.
 struct RoseWindow: View {
     let glass: [UInt32]
     var center = UnitPoint.center
     /// 1 gives the size of the drawing it was designed on, 390 points wide.
     var scale: CGFloat = 1
+    var name = ""
 
     var body: some View {
         Canvas { context, size in
@@ -153,7 +166,7 @@ struct RoseWindow: View {
             context.fill(Path(CGRect(origin: .zero, size: size)), with: lead)
             let middle = CGPoint(x: size.width * center.x, y: size.height * center.y)
             let reach = hypot(max(middle.x, size.width - middle.x), max(middle.y, size.height - middle.y))
-            for piece in Self.pieces where piece.inner * scale < reach {
+            for piece in Self.pieces(for: name) where piece.inner * scale < reach {
                 func point(_ radius: CGFloat, _ angle: CGFloat) -> CGPoint {
                     CGPoint(x: middle.x + radius * scale * cos(angle), y: middle.y + radius * scale * sin(angle))
                 }
@@ -187,8 +200,30 @@ struct RoseWindow: View {
         var jewel: CGFloat?
     }
 
-    private static let pieces: [Piece] = {
-        var seed = 7
+    /// The same letters always give the same number, whatever their case. No name gives 7.
+    static func seed(_ name: String) -> Int {
+        let letters = name.lowercased().filter(\.isLetter).unicodeScalars
+        guard !letters.isEmpty else { return 7 }
+        return letters.reduce(7) { ($0 * 31 + Int($1.value)) % 2_147_483_646 } + 1
+    }
+
+    private static let cache = NSCache<NSNumber, Pieces>()
+
+    private final class Pieces {
+        let list: [Piece]
+        init(_ list: [Piece]) { self.list = list }
+    }
+
+    private static func pieces(for name: String) -> [Piece] {
+        let seed = seed(name)
+        if let known = cache.object(forKey: seed as NSNumber) { return known.list }
+        let new = makePieces(seed)
+        cache.setObject(Pieces(new), forKey: seed as NSNumber)
+        return new
+    }
+
+    private static func makePieces(_ start: Int) -> [Piece] {
+        var seed = start
         func random() -> Double {
             seed = seed * 16_807 % 2_147_483_647
             return Double(seed) / 2_147_483_647
@@ -208,5 +243,5 @@ struct RoseWindow: View {
             }
         }
         return pieces
-    }()
+    }
 }

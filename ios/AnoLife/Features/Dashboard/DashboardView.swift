@@ -3,6 +3,7 @@ import SwiftUI
 
 struct DashboardView: View {
     @Binding var selection: AppTab
+    @Environment(\.palette) private var palette
     @AppStorage(SettingsKey.displayName) private var displayName = ""
     @AppStorage(SettingsKey.dashboard) private var layout = ""
     @AppStorage(SettingsKey.faithEnabled) private var faithIsOn = true
@@ -16,15 +17,16 @@ struct DashboardView: View {
         // Re-evaluated every minute so the greeting and "today" stay correct.
         TimelineView(.everyMinute) { timeline in
             let sections = DashboardLayout(storedValue: layout).visibleSections
-            SectionPage(section: .home, title: "AnoLife") {
-                HomeHeader(now: timeline.date, name: displayName, showsPrayer: faithIsOn && sections.contains(.faith))
+            SectionPage(section: .home, title: Greeting.text(for: timeline.date, name: displayName),
+                        detail: timeline.date.formatted(.dateTime.weekday(.wide).day().month(.wide))) {
+                HomeHeader(now: timeline.date, showsPrayer: faithIsOn && sections.contains(.faith))
             } content: {
                 QuickWrite()
                 ForEach(sections) { section in card(section, now: timeline.date) }
             }
         }
         .toolbar {
-            BarItem {
+            BarItem(placement: .topBarTrailing) {
                 NavigationLink {
                     SettingsView()
                 } label: {
@@ -50,36 +52,67 @@ struct DashboardView: View {
         }
     }
 
+    /// What is left today, on the page itself: time, colour and name.
     private func overview(_ now: Date) -> some View {
-        let summary = DailySummary(tasks: Array(tasks), now: now)
-        let planned = Planner.plannedTime(activities.compactMap(\.interval), on: now)
-        return Card(title: DashboardSection.overview.title, systemImage: "sun.max") {
-            ViewThatFits {
-                HStack(spacing: Theme.Spacing.large) { figures(summary) }
-                VStack(alignment: .leading, spacing: Theme.Spacing.small) { figures(summary) }
+        let calendar = Calendar.current
+        let planned = activities.filter { $0.occurs(on: now) }
+        let due = tasks.filter { $0.dueDate.map { calendar.isDate($0, inSameDayAs: now) } ?? false }
+        let done = planned.filter(\.isCompleted).count + due.filter(\.isCompleted).count
+        let left = planned.filter { !$0.isCompleted && ($0.endAt ?? now) >= now }, open = due.filter { !$0.isCompleted }
+        let overdue = DailySummary(tasks: Array(tasks), now: now).overdue
+        return VStack(alignment: .leading, spacing: 14) {
+            HStack(alignment: .firstTextBaseline) {
+                SectionTitle(calendar.component(.hour, from: now) >= 18 ? "Tonight" : "Today")
+                Spacer()
+                if !planned.isEmpty || !due.isEmpty {
+                    Text("\(done) of \(planned.count + due.count) done").font(.footnote.weight(.medium)).foregroundStyle(Color.secondary)
+                }
             }
-            if planned > 0 {
-                Text("\(PlanView.duration(planned)) planned today").foregroundStyle(Color.secondary)
+            if left.isEmpty && open.isEmpty { Text("Nothing more planned.").foregroundStyle(Color.secondary) }
+            ForEach(left.prefix(4)) { line($0.startAt, $0.title, isImportant: $0.priority == .high) }
+            ForEach(open.prefix(3)) { line(nil, $0.title, isImportant: $0.priority == .high) }
+            if overdue > 0 {
+                Text("\(overdue) \(overdue == 1 ? "task is" : "tasks are") overdue").font(.subheadline.weight(.semibold)).foregroundStyle(Color.red)
             }
         }
+        .padding(.horizontal, 4)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .contentShape(Rectangle())
+        .onTapGesture { selection = .day }
+        .accessibilityAction(named: "Open AnoDay") { selection = .day }
     }
 
-    private func plan(_ now: Date) -> some View {
-        let upcoming = activities.filter { !$0.isCompleted && $0.occurs(on: now) && ($0.endAt ?? now) >= now }
-        return Card(title: DashboardSection.plan.title, systemImage: "calendar", section: .day) {
-            if upcoming.isEmpty {
-                Text("Nothing more planned today.").foregroundStyle(Color.secondary)
-            }
-            ForEach(upcoming.prefix(3)) { activity in
-                HStack(alignment: .firstTextBaseline) {
-                    Text(activity.startAt ?? now, format: .dateTime.hour().minute())
-                        .monospacedDigit()
-                        .foregroundStyle(Color.secondary)
-                    Text(activity.title).lineLimit(2)
+    private func line(_ time: Date?, _ title: String, isImportant: Bool) -> some View {
+        HStack(spacing: 12) {
+            Group {
+                if let time { Text(time, format: .dateTime.hour(.defaultDigits(amPM: .omitted)).minute()).font(.brand(14)) } else {
+                    Text("Task").font(.footnote.weight(.semibold)).foregroundStyle(Color.secondary)
                 }
-                .accessibilityElement(children: .combine)
             }
-            Button("Open AnoDay") { selection = .day }
+            .frame(width: 52, alignment: .leading)
+            Capsule().fill(isImportant ? Color.red : palette.accent(.day)).frame(width: 4, height: 34)
+            Text(title).fontWeight(.semibold).lineLimit(2)
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    /// The next days, only when something is planned there.
+    @ViewBuilder
+    private func plan(_ now: Date) -> some View {
+        let tomorrow = Calendar.current.startOfDay(for: now).addingTimeInterval(86_400 + 3600)
+        let next = activities.filter { !$0.isCompleted && ($0.startAt ?? now) >= Calendar.current.startOfDay(for: tomorrow) }.prefix(3)
+        if !next.isEmpty {
+            Card(title: DashboardSection.plan.title, systemImage: "calendar", section: .day) {
+                ForEach(next) { activity in
+                    HStack(alignment: .firstTextBaseline) {
+                        Text(activity.title).lineLimit(2)
+                        Spacer(minLength: 8)
+                        Text(activity.startAt ?? now, format: .dateTime.weekday().day().hour().minute()).font(.footnote).foregroundStyle(Color.secondary)
+                    }
+                    .accessibilityElement(children: .combine)
+                }
+                Button("Open AnoDay") { selection = .day }
+            }
         }
     }
 
@@ -115,21 +148,6 @@ struct DashboardView: View {
             LabeledContent("Expenses") { Text(report.expenses.money(currency)).font(.brand(15)).foregroundStyle(Color.primary) }
             Button("Open AnoFunds") { selection = .money }
         }
-    }
-
-    @ViewBuilder
-    private func figures(_ summary: DailySummary) -> some View {
-        figure(summary.completedToday, "Done today")
-        figure(summary.open, "Open")
-        figure(summary.overdue, "Overdue")
-    }
-
-    private func figure(_ value: Int, _ label: String) -> some View {
-        VStack(alignment: .leading) {
-            Text(value, format: .number).font(.brand(30, relativeTo: .title))
-            Text(label).font(.footnote).foregroundStyle(Color.secondary)
-        }
-        .accessibilityElement(children: .combine)
     }
 }
 
@@ -217,16 +235,16 @@ private struct QuickWrite: View {
         HStack(spacing: 10) {
             ForEach(Kind.allCases) { item in
                 Button { kind = item } label: {
-                    VStack(spacing: 6) {
+                    VStack(alignment: .leading, spacing: 8) {
                         Image(systemName: item.symbol).font(.title3.weight(.semibold)).foregroundStyle(palette.accent(item.section)).frame(height: 26)
                             .accessibilityHidden(true)
                         Text(item.rawValue).font(.caption.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.7)
                     }
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 12)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(12)
                     .background(Theme.card, in: RoundedRectangle(cornerRadius: Theme.cornerRadius))
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.press)
                 .accessibilityLabel("Write: \(item.rawValue)")
             }
         }

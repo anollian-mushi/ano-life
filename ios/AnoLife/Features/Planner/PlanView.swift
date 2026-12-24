@@ -13,28 +13,30 @@ struct PlanView: View {
     @State private var errorMessage: String?
 
     var body: some View {
-        BrandList {
-            if showsWeek {
-                ForEach(Planner.week(containing: day), id: \.self) { date in
-                    Section(date.formatted(.dateTime.weekday(.wide).day().month())) {
+        List {
+            Group {
+                if showsWeek {
+                    ForEach(Planner.week(containing: day), id: \.self) { date in
+                        SectionTitle(date.formatted(.dateTime.weekday(.wide).day().month())).padding(.top, 10)
                         rows(on: date, emptyText: "Nothing planned")
                     }
-                }
-            } else {
-                Section {
+                } else {
                     rows(on: day, emptyText: "Nothing planned. Tap + to add an activity.")
-                } footer: {
                     let planned = Planner.plannedTime(activities.compactMap(\.interval), on: day)
-                    if planned > 0 { Text("\(Self.duration(planned)) planned") }
+                    if planned > 0 { Text("\(Self.duration(planned)) planned").font(.footnote).foregroundStyle(Color.secondary).padding(.leading, 64) }
                 }
             }
+            .listRowBackground(Color.clear)
+            .listRowSeparator(.hidden)
+            .listRowInsets(EdgeInsets(top: 4, leading: 16, bottom: 5, trailing: 20))
         }
-        .listRowSpacing(8)
+        .listStyle(.plain)
+        .scrollContentBackground(.hidden)
         .toolbar {
-            BarItem {
+            BarItem(placement: .topBarTrailing) {
                 Button { activityEditor = .new(day: day) } label: { BarIcon("Add activity", "plus", .day) }
             }
-            BarItem {
+            BarItem(placement: .topBarTrailing) {
                 Button { showsWeek.toggle() } label: {
                     BarIcon(showsWeek ? "Show day" : "Show week", showsWeek ? "calendar.day.timeline.left" : "calendar", .day)
                 }
@@ -69,7 +71,9 @@ struct PlanView: View {
             }
         }
         ForEach(due) { task in
-            TaskRow(task: task, onEdit: { taskEditor = .existing(task) }, onError: { errorMessage = $0.userMessage })
+            PlannedTaskRow(task: task) { taskEditor = .existing(task) } onAction: { action in
+                do { try action(TaskStore(context: context)) } catch { errorMessage = error.userMessage }
+            }
         }
     }
 }
@@ -92,25 +96,8 @@ private struct ActivityRow: View {
     let onAction: ((ActivityStore) throws -> Void) -> Void
 
     var body: some View {
-        HStack(spacing: 0) {
-            TickButton(title: activity.title, isCompleted: activity.isCompleted) {
-                onAction { try $0.toggleCompletion(activity) }
-            }
-            DayEdge(isImportant: activity.priority == .high)
-            Button(action: onEdit) {
-                VStack(alignment: .leading, spacing: 3) {
-                    Text(activity.title).fontWeight(.semibold)
-                        .strikethrough(activity.isCompleted)
-                        .foregroundStyle(activity.isCompleted ? Color.secondary : Color.primary)
-                    if let time { Text(time).font(.brand(13, relativeTo: .footnote)) }
-                    if !detail.isEmpty { Text(detail).font(.footnote).foregroundStyle(Color.secondary) }
-                }
-                .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.borderless)
-        }
-        .listRowInsets(EdgeInsets(top: 4, leading: 4, bottom: 4, trailing: 16))
+        PlanRow(title: activity.title, detail: detail, start: activity.startAt, end: activity.endAt, isDone: activity.isCompleted,
+                isImportant: activity.priority == .high, toggle: { onAction { try $0.toggleCompletion(activity) } }, edit: onEdit)
         .swipeActions(edge: .leading) {
             Button("Tomorrow", systemImage: "arrow.right") { onAction { try $0.move(activity, byDays: 1) } }.tint(.blue)
         }
@@ -123,73 +110,67 @@ private struct ActivityRow: View {
         }
     }
 
-    private var time: String? {
-        activity.interval.map { interval in
-            let day = Calendar.current.isDate(interval.start, inSameDayAs: interval.end)
-            return "\(interval.start.formatted(date: .omitted, time: .shortened)) – \(interval.end.formatted(date: day ? .omitted : .abbreviated, time: .shortened))"
-        }
+    private var detail: String {
+        [activity.category.isEmpty ? nil : activity.category, activity.priority == .high ? "important" : nil].compactMap { $0 }.joined(separator: ", ")
+    }
+}
+
+private struct PlannedTaskRow: View {
+    @ObservedObject var task: TaskRecord
+    let onEdit: () -> Void
+    let onAction: ((TaskStore) throws -> Void) -> Void
+
+    var body: some View {
+        PlanRow(title: task.title, detail: detail, start: reminder, isDone: task.isCompleted, isImportant: task.priority == .high,
+                toggle: { onAction { try $0.toggleCompletion(task) } }, edit: onEdit)
+            .swipeActions {
+                Button("Delete", systemImage: "trash", role: .destructive) { onAction { try $0.delete(task) } }
+            }
+    }
+
+    /// The reminder's time, when it is on the day the task is due.
+    private var reminder: Date? {
+        guard let reminder = task.reminderAt, let due = task.dueDate, Calendar.current.isDate(reminder, inSameDayAs: due) else { return nil }
+        return reminder
     }
 
     private var detail: String {
-        [activity.priority == .normal ? nil : "\(activity.priority.title) priority",
-                activity.category.isEmpty ? nil : activity.category].compactMap { $0 }.joined(separator: " · ")
+        ["Task", task.priority == .high ? "important" : nil, task.category.isEmpty ? nil : task.category].compactMap { $0 }.joined(separator: ", ")
     }
 }
 
-/// The coloured bar beside something on the plan. Red only for what is important.
-struct DayEdge: View {
-    let isImportant: Bool
-
-    var body: some View {
-        Capsule().fill(isImportant ? AnyShapeStyle(Color.red) : AnyShapeStyle(.tint)).frame(width: 4, height: 36).padding(.trailing, 12)
-            .accessibilityHidden(true)
-    }
-}
-
-/// Seven days to pick from, with arrows for other weeks. On the coloured sky.
+/// Seven days to pick from, on the coloured sky. Swiping goes to another week.
 struct WeekStrip: View {
     @Binding var day: Date
 
     var body: some View {
-        VStack(spacing: Theme.Spacing.small) {
-            HStack {
-                arrow("Previous week", "chevron.left", days: -7)
-                Spacer()
-                Button {
-                    day = Calendar.current.startOfDay(for: Date())
-                } label: {
-                    Text(day, format: .dateTime.month(.wide).year()).font(.headline)
-                }
-                .accessibilityHint("Goes to today")
-                Spacer()
-                arrow("Next week", "chevron.right", days: 7)
-            }
-            HStack(spacing: 0) {
-                ForEach(Planner.week(containing: day), id: \.self) { date in
-                    let isSelected = Calendar.current.isDate(date, inSameDayAs: day)
-                    Button { day = date } label: {
-                        VStack(spacing: 2) {
-                            Text(date, format: .dateTime.weekday(.narrow)).font(.caption2.weight(.semibold))
-                            Text(date, format: .dateTime.day()).font(.brand(15))
-                            Circle().frame(width: 4, height: 4).opacity(Calendar.current.isDateInToday(date) ? 1 : 0)
-                        }
-                        .frame(maxWidth: .infinity, minHeight: 44)
-                        .foregroundStyle(isSelected ? Color(rgb: Palette.navy) : .white)
-                        .background(isSelected ? .white : .clear, in: RoundedRectangle(cornerRadius: 14))
-                        .contentShape(Rectangle())
+        HStack(spacing: 0) {
+            ForEach(Planner.week(containing: day), id: \.self) { date in
+                let isSelected = Calendar.current.isDate(date, inSameDayAs: day)
+                Button { day = date } label: {
+                    VStack(spacing: 3) {
+                        Text(date, format: .dateTime.weekday(.narrow)).font(.caption2.weight(.semibold))
+                        Text(date, format: .dateTime.day()).font(.brand(15))
+                        Circle().frame(width: 4, height: 4).opacity(Calendar.current.isDateInToday(date) ? 1 : 0)
                     }
-                    .accessibilityLabel(date.formatted(date: .complete, time: .omitted))
-                    .accessibilityAddTraits(isSelected ? .isSelected : [])
+                    .foregroundStyle(isSelected ? Color(rgb: Palette.navy) : .white)
+                    .padding(.top, 8).padding(.bottom, 5)
+                    .frame(width: 44)
+                    .background(isSelected ? .white : .clear, in: RoundedRectangle(cornerRadius: 16))
+                    .frame(maxWidth: .infinity)
+                    .contentShape(Rectangle())
                 }
+                .accessibilityLabel(date.formatted(date: .complete, time: .omitted))
+                .accessibilityAddTraits(isSelected ? .isSelected : [])
             }
         }
-        .buttonStyle(.borderless)
-        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-    }
-
-    private func arrow(_ title: String, _ icon: String, days: Int) -> some View {
-        Button { day = Planner.move(day, byDays: days) } label: {
-            Label(title, systemImage: icon).labelStyle(.iconOnly).frame(minWidth: 44, minHeight: 36).contentShape(Rectangle())
-        }
+        .buttonStyle(.plain)
+        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+        .simultaneousGesture(DragGesture(minimumDistance: 30).onEnded { drag in
+            guard abs(drag.translation.width) > abs(drag.translation.height) else { return }
+            withAnimation(.snappy) { day = Planner.move(day, byDays: drag.translation.width < 0 ? 7 : -7) }
+        })
+        .accessibilityAction(named: "Next week") { day = Planner.move(day, byDays: 7) }
+        .accessibilityAction(named: "Previous week") { day = Planner.move(day, byDays: -7) }
     }
 }
