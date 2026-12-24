@@ -16,16 +16,16 @@ concurrency:
 jobs:
   test:
     name: test ${{ matrix.group }} (iPhone 12, ${{ matrix.runner }})
-    # Small groups run side by side, so one stuck test cannot hold up the others. The
-    # Apple silicon Macs run the simulator far better; Intel ones have shorter queues.
+    # Small groups run side by side, so one stuck test cannot hold up the others.
+    # Apple silicon Macs run the simulator better, but jobs for them often never got a Mac.
     strategy:
       fail-fast: false
       matrix:
         include:
           - { group: core, runner: macos-26-intel, tests: AnoLifeTests }
           - { group: screens-1, runner: macos-26-intel, tests: testBackupScreenOpens testAddingALearningPack testEveryTabOpens testSwitchingThemes testTaskSurvivesRestart }
-          - { group: screens-2, runner: macos-26, tests: testPlanningAnActivityAndAGoal testRecordingAnExpense testLendingMoney testWritingANoteAndReviewingACard }
-          - { group: screens-3, runner: macos-26, tests: testOpeningAnoDayAgainAndAgain testTickingAndUntickingATask testReminderAsksForPermissionAfterExplaining }
+          - { group: screens-2, runner: macos-26-intel, tests: testPlanningAnActivityAndAGoal testRecordingAnExpense testLendingMoney testWritingANoteAndReviewingACard }
+          - { group: screens-3, runner: macos-26-intel, tests: testOpeningAnoDayAgainAndAgain testTickingAndUntickingATask testReminderAsksForPermissionAfterExplaining }
           - { group: screens-4, runner: macos-26-intel, tests: testRatingAMovieAndVotingOnANight testChoosingATownForWeather }
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 45

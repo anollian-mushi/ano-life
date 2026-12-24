@@ -41,5 +41,6 @@ xcodebuild test \
   ${ONLY[@]+"${ONLY[@]}"} \
   -derivedDataPath build/DerivedData \
   -resultBundlePath "$RESULTS" \
+  -collect-test-diagnostics never \
   CODE_SIGN_IDENTITY=- \
   2>&1 | tee build/test.log

@@ -14,8 +14,8 @@ final class CinemaTests: XCTestCase {
         store = CinemaStore(context: controller.container.viewContext)
     }
 
-    private func film(_ id: Int, genre: Int = 1, director: Int = 100) -> MovieDetails {
-        MovieDetails(movie: Movie(id: id, title: "Film \(id)", releaseDate: "2001-01-01", genreIDs: [genre], score: 7, scoreCount: 100),
+    private func film(_ id: Int, genre: Int = 1, director: Int = 100, year: Int = 2001) -> MovieDetails {
+        MovieDetails(movie: Movie(id: id, title: "Film \(id)", releaseDate: "\(year)-01-01", genreIDs: [genre], score: 7, scoreCount: 100),
                      runtime: 90, directors: [MoviePerson(id: director, name: "Director \(director)")])
     }
 
@@ -85,9 +85,9 @@ final class CinemaTests: XCTestCase {
     func testSuggestionsWorkOffline() throws {
         for id in 1...3 { try store.setStars(film(id).movie, 5, details: film(id)) }
         try store.setWatchlisted(film(4).movie, true, details: film(4))
-        try store.setWatchlisted(film(5).movie, true, details: film(5, genre: 9, director: 9))
+        try store.setWatchlisted(film(5).movie, true, details: film(5, genre: 9, director: 9, year: 1980))
         let found = try store.suggestions(online: [.init(film(1)), .init(film(6))], genreNames: [1: "Drama"])
-        XCTAssertEqual(Set(found.map(\.id)), [4, 6], "Rated movies are not suggested again")
+        XCTAssertEqual(Set(found.map(\.id)), [4, 6], "Neither rated movies nor ones with nothing in common")
         XCTAssertEqual(found.first?.reason, "Directed by Director 100, whose work you liked")
     }
 
