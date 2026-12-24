@@ -4,7 +4,7 @@
 
 ## Status
 
-Early development: Milestone 6 of 10.
+Early development: Milestone 7 of 10.
 
 | Area | State |
 |---|---|
@@ -18,13 +18,14 @@ Early development: Milestone 6 of 10.
 | Today and Tasks widgets, task reminders | Built; widgets confirmed on an iPhone 12, reminders not yet reported |
 | Money widget, off by default | Built |
 | Learning widget | Built |
-| Cinema and quote widgets | Not built; they come with their modules |
+| Quote widget | Not built |
 | AnoFunds: transactions, budgets, savings, investments, reports, simulator | Built (Milestone 5) |
 | Password-locked backups | Built |
 | Discover: learning packs, trivia, daily article, deck import | Built |
 | AnoFunds loans, widget with a choice of figures | Built |
 | AnoMind: notes, flashcards, subjects, quizzes, daily challenge | Built (Milestone 6) |
-| Cinema, AI, web, backend | Not built (Milestones 7–9) |
+| AnoCinema: search, watchlist, ratings, suggestions, roulette, movie nights, widget | Built (Milestone 7); needs the user's own TMDB key |
+| AI, web, backend | Not built (Milestones 8–9) |
 
 "Built" means implemented and covered by the tests described in [docs/BUILDING.md](docs/BUILDING.md).
 The table says what has also been tried on a real iPhone.

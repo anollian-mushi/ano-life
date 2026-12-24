@@ -1,0 +1,151 @@
+import AnoCore
+import CoreData
+import XCTest
+@testable import AnoLife
+
+@MainActor
+final class CinemaTests: XCTestCase {
+    private var controller: PersistenceController!
+    private var store: CinemaStore!
+    private var context: NSManagedObjectContext { controller.container.viewContext }
+
+    override func setUp() async throws {
+        controller = try PersistenceController(location: .inMemory)
+        store = CinemaStore(context: controller.container.viewContext)
+    }
+
+    private func film(_ id: Int, genre: Int = 1, director: Int = 100) -> MovieDetails {
+        MovieDetails(movie: Movie(id: id, title: "Film \(id)", releaseDate: "2001-01-01", genreIDs: [genre], score: 7, scoreCount: 100),
+                     runtime: 90, directors: [MoviePerson(id: director, name: "Director \(director)")])
+    }
+
+    private func movies() throws -> [MovieRecord] { try context.fetch(MovieRecord.fetchRequest()) }
+
+    func testWatchlistRatingAndReview() throws {
+        let details = film(1), movie = details.movie
+        try store.setWatchlisted(movie, true, details: details)
+        try store.setStars(movie, 4)
+        try store.setReview(movie, "  Good \n")
+        let record = try XCTUnwrap(store.record(for: 1))
+        XCTAssertTrue(record.isWatchlisted)
+        XCTAssertEqual(record.stars, 4)
+        XCTAssertEqual(record.review, "Good")
+        XCTAssertEqual(record.details, details)
+
+        try store.addViewing(movie, on: Date())
+        XCTAssertTrue(record.isWatched)
+        XCTAssertFalse(record.isWatchlisted, "A watched movie leaves the watchlist")
+        XCTAssertEqual(try movies().count, 1)
+    }
+
+    func testAMovieIsForgottenOnceNothingIsLeft() throws {
+        let movie = film(1).movie
+        try store.setWatchlisted(movie, true)
+        try store.setWatchlisted(movie, false)
+        XCTAssertEqual(try movies().count, 0)
+
+        try store.addViewing(movie, on: Date())
+        try store.delete(XCTUnwrap(store.record(for: 1)?.history.first))
+        XCTAssertEqual(try movies().count, 0)
+
+        let collection = try store.save(nil, title: "Family")
+        try store.set(movie, in: collection, true)
+        try store.setFavourite(film(2).movie, true)
+        try store.set(film(2).movie, in: collection, true)
+        try store.delete(collection)
+        XCTAssertEqual(try movies().map(\.tmdbID), [2], "The favourite stays")
+    }
+
+    func testMovieNight() throws {
+        let night = try store.save(nil, title: "Friday", date: Date(timeIntervalSinceNow: 7200), reminds: true)
+        for id in 1...3 { try store.add(film(id).movie, to: night) }
+        try store.add(film(1).movie, to: night)
+        XCTAssertEqual(night.ordered.count, 3)
+        XCTAssertEqual(try store.decide(night), 0, "No votes, no winner")
+        XCTAssertNil(night.winner)
+
+        let second = try XCTUnwrap(night.ordered.first { $0.movie?.tmdbID == 2 }), third = try XCTUnwrap(night.ordered.first { $0.movie?.tmdbID == 3 })
+        try store.vote(second, 1)
+        try store.vote(third, -1)
+        XCTAssertEqual(third.votes, 0)
+        XCTAssertEqual(try store.decide(night), 1)
+        XCTAssertEqual(night.winner, second)
+        try store.vote(third, 1)
+        XCTAssertEqual(try store.decide(night), 2, "A tie")
+        XCTAssertEqual(try store.widgetFigures().nights.map(\.title), ["Friday"])
+
+        try store.setWinner(second, of: night)
+        try store.delete(second)
+        XCTAssertNil(night.winnerID)
+        try store.delete(night)
+        XCTAssertEqual(try movies().count, 0)
+        XCTAssertEqual(try context.count(for: NSFetchRequest<NSManagedObject>(entityName: "CandidateRecord")), 0)
+    }
+
+    func testSuggestionsWorkOffline() throws {
+        for id in 1...3 { try store.setStars(film(id).movie, 5, details: film(id)) }
+        try store.setWatchlisted(film(4).movie, true, details: film(4))
+        try store.setWatchlisted(film(5).movie, true, details: film(5, genre: 9, director: 9))
+        let found = try store.suggestions(online: [.init(film(1)), .init(film(6))], genreNames: [1: "Drama"])
+        XCTAssertEqual(Set(found.map(\.id)), [4, 6], "Rated movies are not suggested again")
+        XCTAssertEqual(found.first?.reason, "Directed by Director 100, whose work you liked")
+    }
+
+    func testOldCopiesAreRemovedButTheUsersDataStays() throws {
+        try store.setStars(film(1).movie, 5, details: film(1))
+        let record = try XCTUnwrap(store.record(for: 1))
+        XCTAssertEqual(try store.needingDetails(), [])
+        try store.purge()
+        XCTAssertNotNil(record.details)
+        try store.purge(now: Date(timeIntervalSinceNow: 171 * 86_400))
+        XCTAssertNil(record.details)
+        XCTAssertEqual(record.stars, 5)
+        XCTAssertEqual(record.movie.title, "Film 1")
+        XCTAssertEqual(try store.needingDetails(), [1])
+    }
+
+    private func service(_ status: Int = 200, seen: @escaping @Sendable (URLRequest) -> Void = { _ in }, _ answer: @escaping @Sendable (URL) -> String) -> CinemaService {
+        CinemaService(web: WebService(load: { request in
+            seen(request)
+            let url = request.url!
+            return (Data(answer(url).utf8), HTTPURLResponse(url: url, statusCode: status, httpVersion: nil, headerFields: nil)!)
+        }), credential: TMDBCredential(String(repeating: "0", count: 32)))
+    }
+
+    func testRouletteNeverPicksWhatIsExcluded() async throws {
+        let answers = service { _ in #"{"results":[{"id":1,"title":"A"},{"id":2,"title":"B"}],"total_pages":3}"# }
+        for _ in 0..<20 {
+            let pick = try await answers.roulette(MovieFilter(), excluding: [1])
+            XCTAssertEqual(pick?.id, 2)
+        }
+        let none = try await answers.roulette(MovieFilter(), excluding: [1, 2])
+        XCTAssertNil(none)
+    }
+
+    func testServiceProblemsBecomeMessages() async throws {
+        do {
+            _ = try await service(401) { _ in "{}" }.genres()
+            XCTFail("No error")
+        } catch { XCTAssertTrue(error.cinemaMessage.contains("did not accept the key"), error.cinemaMessage) }
+        do {
+            _ = try await service { _ in "<html>" }.genres()
+            XCTFail("No error")
+        } catch { XCTAssertTrue(error.cinemaMessage.contains("as expected"), error.cinemaMessage) }
+        do {
+            _ = try await CinemaService(web: WebService(load: { _ in throw URLError(.notConnectedToInternet) }), credential: TMDBCredential(String(repeating: "0", count: 32))).genres()
+            XCTFail("No error")
+        } catch { XCTAssertTrue(error.cinemaMessage.contains("internet"), error.cinemaMessage) }
+    }
+
+    func testKeyIsKeptInTheKeychain() throws {
+        let before = TMDBKey.current
+        defer { try? TMDBKey.set(before) }
+        let key = TMDBCredential(String(repeating: "ab", count: 16))
+        try TMDBKey.set(key)
+        XCTAssertEqual(TMDBKey.current, key)
+        let backup = try BackupService(context: context).makeDocument().encoded()
+        XCTAssertFalse(String(decoding: backup, as: UTF8.self).contains(try XCTUnwrap(key).text))
+        try TMDBKey.set(nil)
+        XCTAssertNil(TMDBKey.current)
+    }
+}

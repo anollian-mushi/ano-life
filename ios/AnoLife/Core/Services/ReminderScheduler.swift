@@ -47,6 +47,7 @@ struct ReminderScheduler {
             case .goal: "Today is the target date"
             case .payment: "Due today"
             case .loan: "Loan reminder"
+            case .night: "Movie night in one hour"
             case .review: "A few minutes in AnoMind"
             }
             content.title = showsTitles ? reminder.title : "AnoLife reminder"

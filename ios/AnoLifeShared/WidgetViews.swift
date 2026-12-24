@@ -58,6 +58,38 @@ struct LearningWidgetView: View {
     }
 }
 
+struct CinemaWidgetView: View {
+    let snapshot: WidgetSnapshot
+    let date: Date
+
+    var body: some View {
+        let cinema = snapshot.cinema
+        let night = cinema?.nights.first { $0.date.addingTimeInterval(4 * 3600) > date }
+        VStack(alignment: .leading, spacing: 4) {
+            HStack {
+                Text("AnoCinema").font(.caption.weight(.semibold)).foregroundStyle(WidgetStyle.accent)
+                Spacer()
+                Label("\(cinema?.watchlistCount ?? 0)", systemImage: "bookmark").font(.caption.weight(.semibold))
+                    .accessibilityLabel("\(cinema?.watchlistCount ?? 0) on your watchlist")
+            }
+            if let night {
+                Text(night.movie ?? night.title).font(.subheadline.bold()).lineLimit(3)
+                Text(night.date, format: .dateTime.weekday().day().month().hour().minute()).font(.footnote).foregroundStyle(.secondary)
+                Spacer(minLength: 0)
+                Text(night.movie == nil ? "No movie chosen yet" : night.title).font(.caption2).foregroundStyle(.secondary)
+            } else if let title = cinema?.featured {
+                Text(title).font(.subheadline.bold()).lineLimit(3)
+                Text(cinema?.reason ?? "").font(.footnote).foregroundStyle(.secondary).lineLimit(3)
+                Spacer(minLength: 0)
+            } else {
+                Text("Add movies to your watchlist to see one here.").font(.footnote).foregroundStyle(.secondary)
+                Spacer(minLength: 0)
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+    }
+}
+
 /// Money figures on the topic chosen in Edit Widget. Empty until allowed in the app.
 struct MoneyWidgetView: View {
     let snapshot: WidgetSnapshot

@@ -121,6 +121,7 @@ final class AppServices: NSObject, ObservableObject {
             + goals.compactMap { reminder(.goal, $0.id, $0.title, $0.reminderAt) }
             + payments.compactMap { reminder(.payment, $0.id, $0.name, $0.reminderAt) }
             + loans.flatMap(\.reminders)
+            + (try context.fetch(NightRecord.fetchRequest())).compactMap { reminder(.night, $0.id, $0.title, $0.reminderAt) }
             + reviews
     }
 
@@ -168,7 +169,8 @@ final class AppServices: NSObject, ObservableObject {
             completions: tasks.filter(\.isCompleted).compactMap(\.completedAt).filter { $0 > recently }.sorted(),
             events: events,
             finance: try makeFinance(now),
-            learning: try makeLearning(now))
+            learning: try makeLearning(now),
+            cinema: try CinemaStore(context: context).widgetFigures(now: now))
     }
 }
 

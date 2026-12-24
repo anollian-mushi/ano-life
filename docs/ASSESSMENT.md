@@ -92,7 +92,7 @@ Manual runs (`workflow_dispatch`) appear only once a workflow is on the default 
 | 4 | Planner, tasks, goals, dashboard, spirituality | 3 for reminders |
 | 5 | Money (Decimal arithmetic in AnoCore) | — |
 | 6 | Mind and spaced repetition | — |
-| 7 | AnoCinema | TMDB key and clarification |
+| 7 | AnoCinema | The user's own TMDB key |
 | 8 | Laravel AI gateway | Provider keys, hosting |
 | 9 | Web companion | Data-access decision |
 | 10 | Signed release | Signing assets, private repository advised |

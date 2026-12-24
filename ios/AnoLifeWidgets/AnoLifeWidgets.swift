@@ -10,6 +10,7 @@ struct AnoLifeWidgets: WidgetBundle {
         TasksWidget()
         MoneyWidget()
         LearningWidget()
+        CinemaWidget()
     }
 }
 
@@ -154,6 +155,25 @@ struct LearningWidget: Widget {
         }
         .configurationDisplayName("AnoMind")
         .description("Your daily challenge, learning streak and flashcards to review.")
+        .supportedFamilies([.systemSmall, .systemMedium])
+    }
+}
+
+struct CinemaWidget: Widget {
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: "CinemaWidget", provider: SnapshotProvider()) { entry in
+            Group {
+                if let snapshot = entry.snapshot {
+                    CinemaWidgetView(snapshot: snapshot, date: entry.date)
+                } else {
+                    WidgetUnavailableView()
+                }
+            }
+            .containerBackground(.background, for: .widget)
+            .widgetURL(URL(string: "anolife://cinema"))
+        }
+        .configurationDisplayName("AnoCinema")
+        .description("A movie to watch, your watchlist and your next movie night.")
         .supportedFamilies([.systemSmall, .systemMedium])
     }
 }

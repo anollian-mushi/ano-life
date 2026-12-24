@@ -1,0 +1,238 @@
+import AnoCore
+import SwiftUI
+
+/// The AnoCinema tab.
+struct CinemaView: View {
+    @EnvironmentObject private var services: AppServices
+    @Environment(\.managedObjectContext) private var context
+    @StateObject private var feed = CinemaFeed()
+    @State private var query = ""
+
+    var body: some View {
+        ScrollView {
+            if query.trimmingCharacters(in: .whitespaces).isEmpty {
+                home
+            } else {
+                MovieSearchResults(query: query)
+            }
+        }
+        .background(Color(.systemGroupedBackground))
+        .searchable(text: $query, prompt: "Search movies")
+        .navigationTitle("AnoCinema")
+        .toolbar {
+            ToolbarItem(placement: .topBarLeading) {
+                NavigationLink { CinemaSettingsView() } label: { Label("AnoCinema settings", systemImage: "slider.horizontal.3") }
+            }
+        }
+        .refreshable { await load(force: true) }
+        // Also runs when coming back from a movie, so suggestions follow a new rating.
+        .task { await load() }
+    }
+
+    private func load(force: Bool = false) async {
+        await feed.load(CinemaStore(context: context), force: force)
+        services.refresh()
+    }
+
+    private var home: some View {
+        VStack(alignment: .leading, spacing: 24) {
+            if !feed.hasKey { setup }
+            if let message = feed.message {
+                Label(message, systemImage: "wifi.exclamationmark").font(.footnote).foregroundStyle(Color.secondary).padding(.horizontal)
+            }
+            if let top = feed.suggestions.first { hero(top) }
+            CinemaShortcuts()
+            if feed.suggestions.count > 1 {
+                row("For you") { ForEach(feed.suggestions.dropFirst()) { MovieTile(movie: $0.movie, note: $0.reason) } }
+            } else if feed.hasKey && feed.suggestions.isEmpty {
+                Text("Rate at least \(MovieTaste.minimumMovies) movies you have seen, and your suggestions appear here. Your ratings stay on this iPhone.")
+                    .font(.footnote).foregroundStyle(Color.secondary).padding(.horizontal)
+            }
+            movies("Trending this week", feed.trending)
+            movies("Popular", feed.popular)
+            movies("Coming soon", feed.upcoming, showsDate: true)
+            if !feed.genres.isEmpty { genres }
+            TMDBNotice().padding()
+        }
+        .padding(.vertical)
+    }
+
+    private var setup: some View {
+        Card(title: "Connect to TMDB", systemImage: "key") {
+            Text("Movie information comes from The Movie Database. Add your own free key once to search and discover movies.")
+            NavigationLink("Add key") { CinemaSettingsView() }.buttonStyle(.borderedProminent)
+        }
+        .padding(.horizontal)
+    }
+
+    private func hero(_ suggestion: MovieTaste.Suggestion) -> some View {
+        NavigationLink {
+            MovieDetailView(movie: suggestion.movie)
+        } label: {
+            HStack(alignment: .top, spacing: 16) {
+                PosterView(movie: suggestion.movie, width: 120)
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("TOP PICK FOR YOU").font(.caption2.weight(.heavy)).foregroundStyle(Theme.highlight)
+                    Text(suggestion.movie.title).font(.title3.bold()).lineLimit(3)
+                    if let year = suggestion.movie.year { Text(verbatim: "\(year)").foregroundStyle(.white.opacity(0.7)) }
+                    Text(suggestion.reason).font(.footnote).foregroundStyle(.white.opacity(0.85))
+                }
+                .foregroundStyle(.white)
+                .multilineTextAlignment(.leading)
+                Spacer(minLength: 0)
+            }
+            .padding()
+            .background(Theme.navy, in: RoundedRectangle(cornerRadius: Theme.cornerRadius))
+            .accessibilityElement(children: .combine)
+        }
+        .buttonStyle(.plain)
+        .padding(.horizontal)
+    }
+
+    private func row(_ title: String, @ViewBuilder content: () -> some View) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(title).font(.title3.bold()).padding(.horizontal).accessibilityAddTraits(.isHeader)
+            ScrollView(.horizontal, showsIndicators: false) {
+                LazyHStack(alignment: .top, spacing: 12) { content() }.padding(.horizontal)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func movies(_ title: String, _ list: [Movie], showsDate: Bool = false) -> some View {
+        if !list.isEmpty {
+            row(title) { ForEach(list) { MovieTile(movie: $0, note: showsDate ? MovieFormat.date($0.releaseDate) : nil) } }
+        }
+    }
+
+    private var genres: some View {
+        row("Genres") {
+            ForEach(feed.genres.sorted { $0.value < $1.value }, id: \.key) { id, name in
+                NavigationLink(name) { MovieBrowseView(title: name, filter: MovieFilter(genres: [id])) }
+                    .buttonStyle(.bordered)
+                    .buttonBorderShape(.capsule)
+            }
+        }
+    }
+}
+
+enum MovieFormat {
+    /// TMDB's dates are days without a time zone.
+    static func date(_ text: String) -> String? {
+        guard let date = try? Date(text, strategy: Date.ISO8601FormatStyle(timeZone: .gmt).year().month().day()) else { return nil }
+        var style = Date.FormatStyle(date: .abbreviated, time: .omitted)
+        style.timeZone = .gmt
+        return date.formatted(style)
+    }
+
+    static func minutes(_ minutes: Int) -> String { minutes < 60 ? "\(minutes) min" : "\(minutes / 60) h \(minutes % 60) min" }
+}
+
+/// Ways into the user's own movies.
+private struct CinemaShortcuts: View {
+    @FetchRequest(sortDescriptors: []) private var movies: FetchedResults<MovieRecord>
+    @FetchRequest(sortDescriptors: []) private var collections: FetchedResults<CollectionRecord>
+    @FetchRequest(sortDescriptors: []) private var nights: FetchedResults<NightRecord>
+
+    var body: some View {
+        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 12), count: 3), spacing: 12) {
+            tile("Watchlist", "bookmark", movies.filter(\.isWatchlisted).count) { MovieLibraryView(shelf: .watchlist) }
+            tile("Watched", "eye", movies.filter(\.isWatched).count) { MovieLibraryView(shelf: .watched) }
+            tile("Favourites", "heart", movies.filter(\.isFavourite).count) { MovieLibraryView(shelf: .favourites) }
+            tile("Collections", "square.stack", collections.count) { CollectionListView() }
+            tile("Roulette", "dice", nil) { RouletteView() }
+            tile("Movie nights", "popcorn", nights.count) { NightListView() }
+        }
+        .padding(.horizontal)
+    }
+
+    private func tile(_ title: String, _ symbol: String, _ count: Int?, @ViewBuilder destination: () -> some View) -> some View {
+        NavigationLink(destination: destination()) {
+            VStack(spacing: 6) {
+                Image(systemName: symbol).font(.title2).foregroundStyle(Theme.highlight).frame(height: 26)
+                Text(title).font(.footnote.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.7)
+                Text(count.map { "\($0)" } ?? "Surprise me").font(.caption2).foregroundStyle(Color.secondary)
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 14)
+            .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: Theme.cornerRadius))
+            .accessibilityElement(children: .combine)
+        }
+        .buttonStyle(.plain)
+    }
+}
+
+private struct MovieSearchResults: View {
+    let query: String
+    @State private var movies: [Movie] = []
+    @State private var searched = ""
+    @State private var message: String?
+
+    var body: some View {
+        VStack {
+            if let message {
+                ContentUnavailableView("Search isn't available", systemImage: "magnifyingglass", description: Text(message))
+            } else if !movies.isEmpty {
+                MovieGrid(movies: movies).padding()
+            } else if searched == query {
+                ContentUnavailableView.search(text: query)
+            } else {
+                ProgressView().padding(40)
+            }
+        }
+        .task(id: query) {
+            // Waits for a pause in typing.
+            try? await Task.sleep(for: .milliseconds(400))
+            guard !Task.isCancelled else { return }
+            do {
+                movies = try await CinemaService().page(.search(query, page: 1)).movies
+                message = nil
+            } catch where error.isCancelled {
+                return
+            } catch {
+                message = error.cinemaMessage
+            }
+            searched = query
+        }
+    }
+}
+
+/// Every movie that fits a filter, loaded page by page.
+struct MovieBrowseView: View {
+    let title: String
+    let filter: MovieFilter
+
+    @State private var movies: [Movie] = []
+    @State private var page = 0
+    @State private var lastPage = 1
+    @State private var message: String?
+
+    var body: some View {
+        ScrollView {
+            MovieGrid(movies: movies).padding()
+            if let message {
+                Text(message).foregroundStyle(Color.secondary)
+                Button("Try again") { Task { await loadMore() } }.padding()
+            } else if page < lastPage {
+                ProgressView().padding().id(page).task { await loadMore() }
+            }
+        }
+        .background(Color(.systemGroupedBackground))
+        .navigationTitle(title)
+        .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private func loadMore() async {
+        do {
+            let next = try await CinemaService().page(.discover(filter, page: page + 1))
+            let known = Set(movies.map(\.id))
+            movies += next.movies.filter { !known.contains($0.id) }
+            lastPage = next.totalPages
+            page += 1
+            message = nil
+        } catch where error.isCancelled {
+        } catch {
+            message = error.cinemaMessage
+        }
+    }
+}

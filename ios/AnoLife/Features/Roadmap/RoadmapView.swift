@@ -2,25 +2,22 @@ import SwiftUI
 
 /// Modules that have not been built yet say so. They show no sample data.
 enum PlannedModule {
-    case cinema, assistant
+    case assistant
 
     var title: String {
         switch self {
-        case .cinema: "AnoCinema"
         case .assistant: "AnoAI"
         }
     }
 
     var systemImage: String {
         switch self {
-        case .cinema: "film"
         case .assistant: "sparkles"
         }
     }
 
     var summary: String {
         switch self {
-        case .cinema: "Movie discovery, watchlists and movie nights."
         case .assistant: "An optional assistant. Everything else works without it."
         }
     }
