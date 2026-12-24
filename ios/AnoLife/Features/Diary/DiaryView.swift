@@ -1,0 +1,399 @@
+import AnoCore
+import SwiftUI
+
+struct DiaryView: View {
+    var body: some View {
+        DiaryGate { DiaryTimeline() }
+            .navigationTitle("AnoDiary")
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    NavigationLink { DiarySettingsView() } label: { Label("Diary settings", systemImage: "slider.horizontal.3") }
+                }
+            }
+    }
+}
+
+private struct DiaryTimeline: View {
+    private enum Sheet: Identifiable {
+        case new(String), edit(DiaryEntryRecord)
+        var id: String {
+            switch self {
+            case .new: "new"
+            case .edit(let entry): entry.id?.uuidString ?? "edit"
+            }
+        }
+    }
+
+    @Environment(\.managedObjectContext) private var context
+    @FetchRequest(sortDescriptors: [SortDescriptor(\.date, order: .reverse)], animation: .snappy) private var entries: FetchedResults<DiaryEntryRecord>
+    @AppStorage(SettingsKey.diaryReminder) private var reminds = false
+    @AppStorage(SettingsKey.diaryReminderOffered) private var wasOffered = false
+    @State private var query = ""
+    @State private var month: Date?
+    @State private var sheet: Sheet?
+    @State private var prompt: ReminderPrompt?
+    @State private var errorMessage: String?
+    @EnvironmentObject private var services: AppServices
+
+    var body: some View {
+        let now = Date()
+        List {
+            if query.isEmpty {
+                Section { composer(now) }.listRowBackground(Color.clear).listRowInsets(EdgeInsets())
+                if !entries.isEmpty && !reminds && !wasOffered { offer }
+                if !entries.isEmpty { Section { DiaryCalendar(entries: Array(entries), selected: $month) } }
+                let memories = onThisDay(now)
+                if !memories.isEmpty && month == nil {
+                    Section("On this day") { ForEach(memories) { row($0) } }
+                }
+                let week = entries.filter { ($0.date ?? .distantPast) > now.addingTimeInterval(-7 * 86_400) }
+                if week.count > 1 && month == nil { Section("Your last seven days") { WeekLookBack(entries: Array(week)) } }
+            }
+            ForEach(groups, id: \.day) { group in
+                Section(group.day.formatted(.dateTime.weekday(.wide).day().month(.wide).year())) { ForEach(group.entries) { row($0) } }
+            }
+        }
+        .searchable(text: $query, prompt: "Search your diary")
+        .overlay { if !query.isEmpty && groups.isEmpty { ContentUnavailableView.search(text: query) } }
+        .sheet(item: $sheet) { sheet in
+            switch sheet {
+            case .new(let prompt): DiaryEditorView(entry: nil, prompt: prompt)
+            case .edit(let entry): DiaryEditorView(entry: entry)
+            }
+        }
+        .reminderPrompt($prompt) {}
+        .errorAlert($errorMessage)
+    }
+
+    private func composer(_ now: Date) -> some View {
+        let written = entries.first.flatMap(\.date).map { Calendar.current.isDate($0, inSameDayAs: now) } ?? false
+        let own = (try? DiaryStore(context: context).today(now)).map(DiaryPrompt.questions)?.first
+        let question = own ?? DiaryPrompt.ofTheDay(now)
+        return Button { sheet = .new(question) } label: {
+            VStack(alignment: .leading, spacing: 12) {
+                Text(written ? "ADD ANOTHER MOMENT" : "TODAY").font(.caption2.weight(.heavy)).foregroundStyle(Theme.highlight)
+                Text(question).font(.title3.bold()).fontDesign(.serif).foregroundStyle(.white).multilineTextAlignment(.leading)
+                HStack(spacing: 16) {
+                    Label("One line is enough", systemImage: "square.and.pencil")
+                    Spacer()
+                    Image(systemName: "photo"); Image(systemName: "mic"); Image(systemName: "location")
+                }
+                .font(.footnote).foregroundStyle(.white.opacity(0.75))
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(20)
+            .background(LinearGradient(colors: [Theme.navy, Color(red: 0.18, green: 0.145, blue: 0.565)], startPoint: .topLeading, endPoint: .bottomTrailing),
+                        in: RoundedRectangle(cornerRadius: 22))
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("diaryComposer")
+    }
+
+    private var offer: some View {
+        Section {
+            Text("Shall AnoLife ask you one small question each evening? Only on days when you have not added anything yet.")
+            HStack {
+                Button("Yes, at 9 in the evening") {
+                    (reminds, wasOffered) = (true, true)
+                    services.refresh(reschedulingReminders: true)
+                    Task { prompt = await ReminderPrompt.needed() }
+                }
+                .buttonStyle(.borderedProminent)
+                Button("No") { wasOffered = true }.buttonStyle(.bordered)
+            }
+        }
+    }
+
+    private func row(_ entry: DiaryEntryRecord) -> some View {
+        NavigationLink { DiaryEntryView(entry: entry) } label: { DiaryRow(entry: entry) }
+            .swipeActions(edge: .leading) {
+                Button(entry.isFavourite ? "Not favourite" : "Favourite", systemImage: entry.isFavourite ? "heart.slash" : "heart") {
+                    do { try DiaryStore(context: context).toggleFavourite(entry) } catch { errorMessage = error.userMessage }
+                }
+                .tint(.pink)
+            }
+    }
+
+    private var groups: [(day: Date, entries: [DiaryEntryRecord])] {
+        let calendar = Calendar.current
+        let shown = entries.filter { entry in
+            guard let date = entry.date else { return false }
+            if !query.isEmpty { return TextSearch.matches(query, in: [entry.text, entry.prompt, entry.placeName]) }
+            return month.map { calendar.isDate(date, equalTo: $0, toGranularity: .day) } ?? true
+        }
+        return Dictionary(grouping: shown) { calendar.startOfDay(for: $0.date ?? .distantPast) }.map { (day: $0.key, entries: $0.value) }.sorted { $0.day > $1.day }
+    }
+
+    private func onThisDay(_ now: Date) -> [DiaryEntryRecord] {
+        let calendar = Calendar.current, today = calendar.dateComponents([.month, .day, .year], from: now)
+        return entries.filter { entry in
+            guard let date = entry.date else { return false }
+            let parts = calendar.dateComponents([.month, .day, .year], from: date)
+            return parts.month == today.month && parts.day == today.day && parts.year != today.year
+        }
+    }
+}
+
+struct DiaryRow: View {
+    @ObservedObject var entry: DiaryEntryRecord
+
+    var body: some View {
+        let media = entry.ordered, pictures = media.filter { $0.kind != DiaryMediaKind.audio.rawValue }
+        HStack(alignment: .top, spacing: 12) {
+            VStack(alignment: .leading, spacing: 4) {
+                HStack(spacing: 6) {
+                    if let mood = DiaryMood(rawValue: entry.mood) { Text(mood.emoji).accessibilityLabel(mood.title) }
+                    Text(entry.date ?? .now, format: .dateTime.hour().minute()).font(.footnote).foregroundStyle(Color.secondary)
+                    if entry.isFavourite { Image(systemName: "heart.fill").font(.footnote).foregroundStyle(.pink).accessibilityLabel("Favourite") }
+                    if media.contains(where: { $0.kind == DiaryMediaKind.audio.rawValue }) {
+                        Image(systemName: "waveform").font(.footnote).foregroundStyle(Theme.highlight).accessibilityLabel("Voice note")
+                    }
+                }
+                if !entry.text.isEmpty { Text(entry.text).fontDesign(.serif).lineLimit(4) }
+                if entry.hasPlace { Label(entry.placeName, systemImage: "mappin").font(.footnote).foregroundStyle(Color.secondary).lineLimit(1) }
+            }
+            Spacer(minLength: 0)
+            if let first = pictures.first, let name = first.fileName {
+                DiaryThumbnail(name: name, kind: DiaryMediaKind(rawValue: first.kind) ?? .photo, side: 72)
+                    .frame(width: 72)
+                    .overlay(alignment: .bottomTrailing) {
+                        if pictures.count > 1 {
+                            Text("+\(pictures.count - 1)").font(.caption2.bold()).foregroundStyle(.white).padding(4).background(.black.opacity(0.6), in: Capsule()).padding(4)
+                        }
+                    }
+            }
+        }
+        .padding(.vertical, 2)
+    }
+}
+
+private struct WeekLookBack: View {
+    let entries: [DiaryEntryRecord]
+
+    var body: some View {
+        let days = Set(entries.compactMap(\.date).map { Calendar.current.startOfDay(for: $0) }).count
+        let pictures = entries.flatMap(\.ordered).filter { $0.kind != DiaryMediaKind.audio.rawValue }.prefix(8)
+        VStack(alignment: .leading, spacing: 10) {
+            Text("\(entries.count) moments on \(days) \(days == 1 ? "day" : "days")").font(.headline)
+            let moods = entries.reversed().compactMap { DiaryMood(rawValue: $0.mood)?.emoji }
+            if !moods.isEmpty { Text(moods.joined(separator: " ")).font(.title2) }
+            if !pictures.isEmpty {
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack { ForEach(Array(pictures)) { item in
+                        if let name = item.fileName { DiaryThumbnail(name: name, kind: DiaryMediaKind(rawValue: item.kind) ?? .photo, side: 84).frame(width: 84) }
+                    } }
+                }
+            }
+        }
+        .padding(.vertical, 4)
+    }
+}
+
+/// A month with a dot on days that have an entry. Tapping a day shows only that day.
+private struct DiaryCalendar: View {
+    let entries: [DiaryEntryRecord]
+    @Binding var selected: Date?
+    @State private var shown = Date()
+
+    var body: some View {
+        let calendar = Calendar.current
+        let written = Set(entries.compactMap(\.date).map { calendar.startOfDay(for: $0) })
+        VStack(spacing: 10) {
+            HStack {
+                Button("Previous month", systemImage: "chevron.left") { move(-1) }
+                Spacer()
+                Text(shown, format: .dateTime.month(.wide).year()).font(.headline)
+                Spacer()
+                Button("Next month", systemImage: "chevron.right") { move(1) }.disabled(calendar.isDate(shown, equalTo: Date(), toGranularity: .month))
+            }
+            .labelStyle(.iconOnly).buttonStyle(.borderless)
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 4), count: 7), spacing: 6) {
+                ForEach(Array(days(calendar).enumerated()), id: \.offset) { _, day in
+                    if let day {
+                        let hasEntry = written.contains(day), isSelected = selected == day
+                        Button { selected = isSelected ? nil : day } label: {
+                            Text(day, format: .dateTime.day())
+                                .font(.subheadline.weight(hasEntry ? .bold : .regular))
+                                .foregroundStyle(hasEntry ? .white : Color.secondary)
+                                .frame(maxWidth: .infinity, minHeight: 34)
+                                .background(isSelected ? Theme.highlight : hasEntry ? Theme.navy : .clear, in: Circle())
+                        }
+                        .buttonStyle(.plain)
+                        .disabled(!hasEntry)
+                    } else {
+                        Color.clear.frame(height: 34)
+                    }
+                }
+            }
+            if selected != nil { Button("Show every day") { selected = nil }.font(.footnote).buttonStyle(.borderless) }
+        }
+        .padding(.vertical, 4)
+    }
+
+    private func move(_ months: Int) {
+        shown = Calendar.current.date(byAdding: .month, value: months, to: shown) ?? shown
+        selected = nil
+    }
+
+    /// Empty places come first, so that the month begins under its weekday.
+    private func days(_ calendar: Calendar) -> [Date?] {
+        guard let month = calendar.dateInterval(of: .month, for: shown), let count = calendar.range(of: .day, in: .month, for: shown)?.count else { return [] }
+        let empty = (calendar.component(.weekday, from: month.start) - calendar.firstWeekday + 7) % 7
+        return Array(repeating: nil, count: empty) + (0..<count).map { calendar.date(byAdding: .day, value: $0, to: month.start) }
+    }
+}
+
+struct DiaryEntryView: View {
+    @ObservedObject var entry: DiaryEntryRecord
+
+    @Environment(\.managedObjectContext) private var context
+    @Environment(\.dismiss) private var dismiss
+    @StateObject private var player = VoicePlayer()
+    @State private var viewing: DiaryAttachment?
+    @State private var isEditing = false
+    @State private var isDeleting = false
+    @State private var errorMessage: String?
+
+    var body: some View {
+        if entry.isDeleted || entry.managedObjectContext == nil {
+            ContentUnavailableView("This entry was deleted", systemImage: "book.closed")
+        } else {
+            content
+        }
+    }
+
+    private var content: some View {
+        let draft = DiaryStore.draft(of: entry)
+        return ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                HStack {
+                    if let mood = draft.mood { Text(mood.emoji).font(.largeTitle).accessibilityLabel(mood.title) }
+                    VStack(alignment: .leading) {
+                        Text(draft.date, format: .dateTime.weekday(.wide).day().month(.wide).year()).font(.headline)
+                        Text(draft.date, format: .dateTime.hour().minute()).font(.footnote).foregroundStyle(Color.secondary)
+                    }
+                }
+                if !draft.prompt.isEmpty { Text(draft.prompt).font(.subheadline.italic()).foregroundStyle(Color.secondary) }
+                if !draft.text.isEmpty { Text(draft.text).font(.title3).fontDesign(.serif).textSelection(.enabled) }
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: 8)], spacing: 8) {
+                    ForEach(draft.media.filter { $0.kind != .audio }) { item in
+                        Button { viewing = item } label: { DiaryThumbnail(name: item.fileName, kind: item.kind, side: 160) }.buttonStyle(.plain)
+                    }
+                }
+                ForEach(draft.media.filter { $0.kind == .audio }) { VoiceNoteRow(name: $0.fileName, duration: $0.duration, player: player, files: DiaryFiles()) }
+                if let place = draft.place {
+                    Button {
+                        if let url = URL(string: "https://maps.apple.com/?ll=\(place.latitude),\(place.longitude)") { UIApplication.shared.open(url) }
+                    } label: { Label(place.name, systemImage: "mappin.circle.fill") }
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding()
+        }
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            Button(entry.isFavourite ? "Not favourite" : "Favourite", systemImage: entry.isFavourite ? "heart.fill" : "heart") {
+                perform { try $0.toggleFavourite(entry) }
+            }
+            Menu("More", systemImage: "ellipsis.circle") {
+                Button("Edit", systemImage: "pencil") { isEditing = true }
+                Button("Delete", systemImage: "trash", role: .destructive) { isDeleting = true }
+            }
+        }
+        .confirmationDialog("Delete this entry with its photos and voice notes?", isPresented: $isDeleting, titleVisibility: .visible) {
+            Button("Delete", role: .destructive) {
+                perform { try $0.delete(entry) }
+                dismiss()
+            }
+        }
+        .sheet(isPresented: $isEditing) { DiaryEditorView(entry: entry) }
+        .sheet(item: $viewing) { DiaryMediaViewer(item: $0) }
+        .onDisappear { player.stop() }
+        .errorAlert($errorMessage)
+    }
+
+    private func perform(_ action: (DiaryStore) throws -> Void) {
+        do { try action(DiaryStore(context: context)) } catch { errorMessage = error.userMessage }
+    }
+}
+
+struct DiarySettingsView: View {
+    @EnvironmentObject private var services: AppServices
+    @Environment(\.managedObjectContext) private var context
+    @AppStorage(SettingsKey.diaryLocked) private var isLocked = true
+    @AppStorage(SettingsKey.diaryReminder) private var reminds = false
+    @AppStorage(SettingsKey.diaryReminderTime) private var time = SettingsKey.defaultDiaryReminderTime
+    @State private var prompt: ReminderPrompt?
+    @State private var size: Int64 = 0
+
+    var body: some View {
+        Form {
+            Section {
+                Toggle("Lock with Face ID or passcode", isOn: $isLocked)
+            } footer: {
+                Text("The diary closes again whenever you leave AnoLife. It needs a passcode on your iPhone.")
+            }
+            Section {
+                Toggle("One question each evening", isOn: $reminds)
+                if reminds {
+                    DatePicker("Time", selection: Binding(get: {
+                        Calendar.current.date(bySettingHour: time / 60, minute: time % 60, second: 0, of: Date()) ?? Date()
+                    }, set: { new in
+                        let parts = Calendar.current.dateComponents([.hour, .minute], from: new)
+                        time = (parts.hour ?? 0) * 60 + (parts.minute ?? 0)
+                    }), displayedComponents: .hourAndMinute)
+                }
+            } footer: {
+                Text("Not on days when you already added something.")
+            }
+            Section {
+                LabeledContent("Photos, videos and voice notes") { Text(size, format: .byteCount(style: .file)) }
+                NavigationLink("Back them up") { MediaBackupView() }
+            } footer: {
+                Text("Your words are part of the normal backup. Photos, videos and voice notes have a backup of their own.")
+            }
+        }
+        .navigationTitle("Diary settings")
+        .onChange(of: time) { services.refresh() }
+        .onChange(of: reminds) {
+            services.refresh(reschedulingReminders: true)
+            if reminds { Task { prompt = await ReminderPrompt.needed() } }
+        }
+        .reminderPrompt($prompt) {}
+        .task {
+            let names = ((try? context.fetch(DiaryMediaRecord.fetchRequest())) ?? []).compactMap(\.fileName)
+            size = await Task.detached { DiaryFiles().size(names) }.value
+        }
+    }
+}
+
+/// On Home. What was written stays behind the lock; only whether there is an entry is shown.
+struct DiaryCard: View {
+    let now: Date
+    @Environment(\.managedObjectContext) private var context
+    @FetchRequest(sortDescriptors: [SortDescriptor(\.date, order: .reverse)]) private var entries: FetchedResults<DiaryEntryRecord>
+    @State private var isWriting = false
+
+    var body: some View {
+        let calendar = Calendar.current
+        let days = Set(entries.prefix(60).compactMap(\.date).map { calendar.startOfDay(for: $0) })
+        let week = (-6...0).compactMap { calendar.date(byAdding: .day, value: $0, to: calendar.startOfDay(for: now)) }
+        let question = (try? DiaryStore(context: context).today(now)).map(DiaryPrompt.questions)?.first ?? DiaryPrompt.ofTheDay(now)
+        Card(title: DashboardSection.diary.title, systemImage: "book.closed") {
+            Text(question).fontDesign(.serif)
+            HStack(spacing: 6) {
+                ForEach(week, id: \.self) { day in
+                    Circle().fill(days.contains(day) ? Theme.highlight : Color.secondary.opacity(0.2)).frame(width: 10, height: 10)
+                }
+            }
+            .accessibilityElement()
+            .accessibilityLabel("Entries on \(week.filter(days.contains).count) of the last 7 days")
+            HStack {
+                Button("Write one line", systemImage: "square.and.pencil") { isWriting = true }.buttonStyle(.borderedProminent)
+                Spacer()
+                NavigationLink("Open AnoDiary") { DiaryView() }
+            }
+        }
+        .sheet(isPresented: $isWriting) { DiaryEditorView(entry: nil, prompt: question) }
+    }
+}

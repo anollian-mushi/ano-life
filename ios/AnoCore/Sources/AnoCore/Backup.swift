@@ -10,7 +10,8 @@ public struct BackupDocument: Codable, Equatable, Sendable {
     /// 1: tasks and settings. 2: adds `reminderAt` to tasks.
     /// 3: adds categories, repetition, activities, goals and the Home layout.
     /// 4: adds AnoFunds. 5: adds AnoMind. 6: adds loans. 7: adds AnoCinema. 8: adds AnoFaith.
-    public static let currentVersion = 8
+    /// 9: adds AnoDiary, without its photos and recordings.
+    public static let currentVersion = 9
     public static let maximumFileSize = 100 * 1024 * 1024
 
     public struct Settings: Codable, Equatable, Sendable {
@@ -148,10 +149,11 @@ public struct BackupDocument: Codable, Equatable, Sendable {
     public var mind: Mind
     public var cinema: Cinema
     public var faith: Faith
+    public var diary: Diary
 
     public init(createdAt: Date, appVersion: String, settings: Settings, tasks: [Task],
                 activities: [Activity] = [], goals: [Goal] = [], money: Money = Money(), mind: Mind = Mind(),
-                cinema: Cinema = Cinema(), faith: Faith = Faith()) {
+                cinema: Cinema = Cinema(), faith: Faith = Faith(), diary: Diary = Diary()) {
         format = Self.formatIdentifier
         version = Self.currentVersion
         self.createdAt = createdAt
@@ -164,6 +166,7 @@ public struct BackupDocument: Codable, Equatable, Sendable {
         self.mind = mind
         self.cinema = cinema
         self.faith = faith
+        self.diary = diary
     }
 
     /// Lists added after version 1 are empty in older files.
@@ -186,12 +189,13 @@ public struct BackupDocument: Codable, Equatable, Sendable {
         mind = version >= 5 ? try values.decode(Mind.self, forKey: .mind) : Mind()
         cinema = version >= 7 ? try values.decode(Cinema.self, forKey: .cinema) : Cinema()
         faith = version >= 8 ? try values.decode(Faith.self, forKey: .faith) : Faith()
+        diary = version >= 9 ? try values.decode(Diary.self, forKey: .diary) : Diary()
     }
 
     /// Whether every record is usable: unique identifiers and values in range.
     private var isConsistent: Bool {
         func unique(_ ids: [UUID]) -> Bool { Set(ids).count == ids.count }
-        return money.isConsistent && mind.isConsistent && cinema.isConsistent && faith.isConsistent && unique(tasks.map(\.id)) && unique(activities.map(\.id)) && unique(goals.map(\.id))
+        return money.isConsistent && mind.isConsistent && cinema.isConsistent && faith.isConsistent && diary.isConsistent && unique(tasks.map(\.id)) && unique(activities.map(\.id)) && unique(goals.map(\.id))
             && unique(goals.flatMap(\.milestones).map(\.id))
             && (tasks.map(\.priority) + activities.map(\.priority)).allSatisfy { TaskPriority(rawValue: $0) != nil }
             && activities.allSatisfy { $0.end >= $0.start }

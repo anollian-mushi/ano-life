@@ -1,6 +1,16 @@
 # Changelog
 
-## 0.8.0 (unreleased)
+## 0.9.0 (unreleased)
+
+- AnoDiary: text, mood, photos, videos, voice notes and places, locked with Face ID or passcode; an optional question each
+  evening; calendar, search and memories; its own widget.
+- A separate backup for the diary's photos, videos and voice notes, which copies only what is new.
+- Prayer is now the first thing on Home, with a word for the day and today's practices to tick.
+- Write a diary entry, note, task or expense straight from Home.
+- 698 quotations instead of 56, each compared with its source: philosophers, theologians, Sirach, African leaders, Steve Jobs.
+- Backup format 9; older formats can still be restored.
+
+## 0.8.0
 
 - AnoFaith, an optional private section: daily practices with reminders, prayer intentions, journal,
   reflections and spiritual reading.

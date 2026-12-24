@@ -79,6 +79,10 @@ final class BackupServiceTests: XCTestCase {
         let practice = try faith.save(nil, title: "Rosary", weekdays: 3, reminderMinute: 1200)
         try faith.toggle(practice, on: Date())
         defaults.set(false, forKey: SettingsKey.faithEnabled)
+        let diary = DiaryStore(context: context, files: DiaryFiles(directory: directory.appending(path: "diary")))
+        let photo = DiaryAttachment(id: UUID(), kind: .photo, fileExtension: "jpg")
+        let entry = try diary.save(nil, .init(text: "A good day", prompt: "How was it?", mood: .good, place: .init(name: "Dodoma", latitude: -6.2, longitude: 35.7), media: [photo]))
+        try diary.toggleFavourite(entry)
         let original = try service.makeDocument()
         let file = try BackupFile.write(original, to: directory)
 
@@ -92,6 +96,7 @@ final class BackupServiceTests: XCTestCase {
         try cinema.delete(night)
         try cinema.setStars(film, 1)
         try faith.delete(practice)
+        try diary.delete(entry)
         defaults.set(true, forKey: SettingsKey.faithEnabled)
         defaults.set("Other", forKey: SettingsKey.displayName)
 
@@ -118,6 +123,8 @@ final class BackupServiceTests: XCTestCase {
         XCTAssertEqual(restored.mind.notes.sorted { $0.title < $1.title }, original.mind.notes.sorted { $0.title < $1.title })
         XCTAssertEqual(restored.cinema, original.cinema)
         XCTAssertEqual(restored.faith, original.faith)
+        XCTAssertEqual(restored.diary, original.diary)
+        XCTAssertEqual(original.diary.entries.first?.media.map(\.id), [photo.id])
         XCTAssertEqual(original.faith.practices.first?.doneDays.count, 1)
         XCTAssertEqual(original.settings.faith, false)
         XCTAssertNotNil(original.cinema.nights.first?.winner)

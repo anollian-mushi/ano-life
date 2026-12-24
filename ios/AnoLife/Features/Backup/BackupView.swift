@@ -50,6 +50,9 @@ struct BackupView: View {
                 NavigationLink { BackupPasswordView() } label: {
                     LabeledContent("Password", value: hasPassword ? "On" : "Off")
                 }
+                NavigationLink("Photos and voice notes") { MediaBackupView() }
+            } footer: {
+                Text("The backup above holds all your words and figures. The diary's photos, videos and voice notes are backed up separately, so it stays small.")
             }
 
             Section("Last backup") {
@@ -98,7 +101,7 @@ struct BackupView: View {
             Button("Replace", role: .destructive) { restore(document) }
             Button("Cancel", role: .cancel) {}
         } message: { document in
-            Text("This backup is from \(document.createdAt.formatted(date: .long, time: .shortened)) and has \(document.tasks.count) tasks, \(document.activities.count) activities, \(document.goals.count) goals, \(document.money.transactions.count) transactions, \(document.mind.notes.count) notes and \(document.mind.cards.count) flashcards.")
+            Text("This backup is from \(document.createdAt.formatted(date: .long, time: .shortened)) and has \(document.tasks.count) tasks, \(document.activities.count) activities, \(document.goals.count) goals, \(document.money.transactions.count) transactions, \(document.mind.notes.count) notes, \(document.mind.cards.count) flashcards and \(document.diary.entries.count) diary entries.")
         }
         .alert(notice?.title ?? "", isPresented: isPresent($notice)) {
             Button("OK") {}

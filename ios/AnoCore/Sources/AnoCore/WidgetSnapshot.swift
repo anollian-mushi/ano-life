@@ -142,9 +142,12 @@ public struct WidgetSnapshot: Codable, Equatable, Sendable {
     public var cinema: Cinema?
     public var reminders: [Reminder]?
     public var weather: WeatherReport?
+    /// Recent days with a diary entry. What was written never leaves the app.
+    public var diaryDays: [Date]?
 
     public init(openTasks: [Item], completions: [Date], events: [Event]? = nil, finance: Finance? = nil, learning: Learning? = nil,
-                cinema: Cinema? = nil, reminders: [Reminder]? = nil, weather: WeatherReport? = nil) {
+                cinema: Cinema? = nil, reminders: [Reminder]? = nil, weather: WeatherReport? = nil, diaryDays: [Date]? = nil) {
+        self.diaryDays = diaryDays
         self.reminders = reminders
         self.weather = weather
         self.cinema = cinema

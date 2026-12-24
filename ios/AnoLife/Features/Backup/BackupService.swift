@@ -44,7 +44,8 @@ struct BackupService {
                             currency: defaults.string(forKey: SettingsKey.currency),
                             faith: defaults.object(forKey: SettingsKey.faithEnabled) as? Bool),
             tasks: tasks, activities: activities, goals: goals, money: try makeMoney(now: now), mind: try makeMind(now: now),
-            cinema: try makeCinema(now: now), faith: try makeFaith(now: now))
+            cinema: try makeCinema(now: now), faith: try makeFaith(now: now),
+            diary: try makeDiary(now: now))
     }
 
     /// Replaces all current data with the document's.
@@ -65,6 +66,7 @@ struct BackupService {
             try replaceMind(with: document.mind)
             try replaceCinema(with: document.cinema)
             try replaceFaith(with: document.faith)
+            try replaceDiary(with: document.diary)
             for saved in document.tasks {
                 let task = TaskRecord(context: context)
                 task.id = saved.id

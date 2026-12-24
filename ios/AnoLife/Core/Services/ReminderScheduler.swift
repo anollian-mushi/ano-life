@@ -48,6 +48,7 @@ struct ReminderScheduler {
             case .payment: "Due today"
             case .loan: "Loan reminder"
             case .night: "Movie night in one hour"
+            case .diary: "One line is enough"
             case .practice: "A moment for prayer"
             case .review: "A few minutes in AnoMind"
             }

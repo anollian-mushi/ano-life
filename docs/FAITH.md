@@ -11,19 +11,14 @@ reminders. What was written is kept. It does not replace liturgical apps and giv
 
 ## Quotations
 
-`Quotes.swift` holds 30 quotations from writers and 26 Bible verses, used by the quote widget and the
-AnoFaith page. Each was compared with a public-domain text from Project Gutenberg:
+`QuoteTexts.swift` holds 362 quotations from philosophers, theologians, leaders and writers, and 336 Bible verses, 59 of them
+from Sirach. Mixed, they last almost two years without a repeat. They appear on Home, the AnoFaith page and the quote widget;
+small places leave out the longer ones.
 
-| Source | Translation | Gutenberg number |
-|---|---|---|
-| Bible | Douay-Rheims (Challoner) | 1581 |
-| Marcus Aurelius, Meditations | Casaubon | 2680 |
-| Epictetus, Enchiridion | Higginson | 45109 |
-| Plato, Apology | Jowett | 1656 |
-| Thomas à Kempis, The Imitation of Christ | Benham | 1653 |
-| Shakespeare; Franklin; Emerson; Thoreau; Whitman; Washington | – | 100; 148; 2944; 205; 1322; 2376 |
+They were copied by script from the texts in `scripts/quote-sources.json`: mostly public-domain books from Project Gutenberg,
+and for Steve Jobs and the African leaders their published speeches and letters. The Bible is Douay-Rheims (Challoner), which
+numbers most Psalms one lower than modern Bibles, so the usual number follows in brackets.
 
-Run `scripts/check-quotes.py` after changing them. It compares the words, ignoring punctuation and
-capitals, and checks that every verse stands under the chapter and verse given. The names of the plays
-and essays were checked by reading, not by the script. Douay-Rheims numbers most Psalms one lower than
-modern Bibles, so the usual number follows in brackets.
+`scripts/check-quotes.py` downloads the sources and compares every quotation, ignoring punctuation and capitals, and checks that
+each verse stands under its own chapter and verse. All 698 were found on 2026-12-24. Some begin or end inside a longer
+sentence. Names of plays and essays were checked by reading, not by the script. **Never add a quotation from memory.**

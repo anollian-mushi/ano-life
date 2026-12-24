@@ -7,6 +7,16 @@ struct AnoLifeApp: App {
     private let persistence: Result<(PersistenceController, AppServices), Error>
 
     init() {
+        // Prayer moved to the top of Home in 0.9. Whoever changes the order afterwards keeps their own.
+        let defaults = UserDefaults.standard
+        if !defaults.bool(forKey: SettingsKey.faithMovedToTop) {
+            if let stored = defaults.string(forKey: SettingsKey.dashboard), !stored.isEmpty {
+                var layout = DashboardLayout(storedValue: stored)
+                layout.moveFaithToTop()
+                defaults.set(layout.storedValue, forKey: SettingsKey.dashboard)
+            }
+            defaults.set(true, forKey: SettingsKey.faithMovedToTop)
+        }
         persistence = Result {
             let controller = try PersistenceController(location: LaunchOptions.storeLocation())
             let services = AppServices(context: controller.container.viewContext)

@@ -4,6 +4,12 @@
 <dict>
 	<key>AppGroupIdentifier</key>
 	<string>group.$(APP_BUNDLE_ID)</string>
+	<key>NSFaceIDUsageDescription</key>
+	<string>Unlocks your diary.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Records voice notes for your diary. They stay on this iPhone and in your own backups.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Adds the place to a diary entry, only when you ask for it.</string>
 	<key>UILaunchScreen</key>
 	<dict>
 		<key>UIColorName</key>

@@ -120,7 +120,11 @@ final class DashboardLayoutTests: XCTestCase {
     func testLayout() {
         XCTAssertEqual(DashboardLayout(storedValue: nil).visibleSections, DashboardSection.allCases)
         let layout = DashboardLayout(storedValue: "tasks,-overview,future,tasks")
-        XCTAssertEqual(layout.visibleSections, [.tasks, .plan, .goals, .money, .learning, .cinema, .faith])
+        XCTAssertEqual(layout.visibleSections, [.tasks, .faith, .plan, .goals, .diary, .money, .learning, .cinema])
+        var old = DashboardLayout(storedValue: "tasks,-money,faith")
+        old.moveFaithToTop()
+        XCTAssertEqual(Array(old.visibleSections.prefix(2)), [.faith, .tasks])
+        XCTAssertFalse(old.visibleSections.contains(.money))
         XCTAssertEqual(DashboardLayout(storedValue: layout.storedValue), layout)
     }
 }
