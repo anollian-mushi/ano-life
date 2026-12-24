@@ -41,6 +41,15 @@ A second provider steps in only if the user allows it, and the answer names it. 
 
 10 requests a minute, 100 requests and 200,000 tokens a day for each user; set in `.env`.
 
+## Installing the server
+
+`backend/deploy/install.sh` sets it up on Ubuntu 24.04 beside other sites, on port 8443 of the server's IP address. No
+domain is needed: Let's Encrypt gives free certificates for IP addresses, valid for six days and renewed twice a day if
+needed. It runs as its own user with at most two PHP processes, and none while idle. A failed installation takes itself
+away again, running it again updates, and `--remove` uninstalls. Set the commit to install in `ANOLIFE_VERSION`.
+
+By installing, you accept [Let's Encrypt's terms](https://letsencrypt.org/repository/).
+
 ## Status
 
 Tested with simulated answers built from the providers' documentation (checked 2026-12-24). **Not yet tried with real
