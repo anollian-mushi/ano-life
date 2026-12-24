@@ -12,7 +12,7 @@ Early development: Milestone 7 of 10.
 | On-device storage (Core Data) | Built |
 | AnoDay: plan by day and week, tasks (repeating, categories, search), goals | Built (Milestone 4) |
 | Home with sections you can hide and reorder | Built |
-| AnoFaith: practices, intentions, journal, reading; can be switched off | Written; being tested |
+| AnoFaith: practices, intentions, journal, reading; can be switched off | Built; not yet tried on an iPhone |
 | Backup to a chosen folder (such as iCloud Drive), restore, undo restore | Built; confirmed on an iPhone 12 with iCloud Drive |
 | Live iCloud sync | Deferred: needs the paid Apple Developer Program |
 | Today and Tasks widgets, task reminders | Built; widgets confirmed on an iPhone 12, reminders not yet reported |
@@ -20,7 +20,7 @@ Early development: Milestone 7 of 10.
 | Learning widget | Built |
 | Lock Screen widgets: tasks, reminders, weather | Built; not yet tried on an iPhone |
 | Weather | Built; not yet tried on an iPhone |
-| Quote widget | Written; being tested |
+| Quote widget | Built; not yet tried on an iPhone |
 | AnoFunds: transactions, budgets, savings, investments, reports, simulator | Built (Milestone 5) |
 | Password-locked backups | Built |
 | Discover: learning packs, trivia, daily article, deck import | Built |
@@ -28,7 +28,7 @@ Early development: Milestone 7 of 10.
 | AnoMind: notes, flashcards, subjects, quizzes, daily challenge | Built (Milestone 6) |
 | AnoCinema: search, watchlist, ratings, suggestions, roulette, movie nights, widget | Built (Milestone 7); needs the user's own TMDB key |
 | AnoAI gateway (`backend/`) | Built; tested with simulated answers, not yet with real keys or hosted |
-| AnoAI in the app | Written; being tested. Needs a hosted gateway |
+| AnoAI in the app | Built; needs a hosted gateway, not yet tried with a real one |
 | Web companion | Not built (Milestone 9) |
 
 "Built" means implemented and covered by the tests described in [docs/BUILDING.md](docs/BUILDING.md).
