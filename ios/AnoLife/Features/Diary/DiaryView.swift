@@ -4,8 +4,7 @@ import SwiftUI
 struct DiaryView: View {
     var body: some View {
         DiaryGate { DiaryTimeline() }
-            .navigationTitle("AnoDiary")
-            .sectionBar(.diary)
+            .sectionBar(.diary, "AnoDiary")
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     NavigationLink { DiarySettingsView() } label: { Label("Diary settings", systemImage: "slider.horizontal.3") }
@@ -39,7 +38,7 @@ private struct DiaryTimeline: View {
 
     var body: some View {
         let now = Date()
-        SectionPage(section: .diary) {
+        SectionPage(section: .diary, title: nil) {
             if query.isEmpty { composer(now) }
         } content: {
             if query.isEmpty {

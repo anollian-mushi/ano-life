@@ -32,7 +32,7 @@ struct MindView: View {
     var body: some View {
         let overview = LearningOverview(cards: Array(cards), sessions: Array(sessions), reviews: Array(reviews),
                                         attempts: Array(attempts), notes: Array(notes), quizzes: Array(quizzes), now: Date())
-        SectionPage(section: .mind) {
+        SectionPage(section: .mind, title: "AnoMind") {
             header(overview)
         } content: {
             TileGrid {
@@ -64,7 +64,6 @@ struct MindView: View {
                 LinkTile(title: "Quizzes", symbol: "questionmark.circle") { QuizListView() }
             }
         }
-        .navigationTitle("AnoMind")
     }
 
     /// The cards that are due, lying on a stack.

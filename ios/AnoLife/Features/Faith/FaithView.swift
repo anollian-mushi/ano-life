@@ -41,7 +41,7 @@ struct FaithView: View {
     var body: some View {
         TimelineView(.everyMinute) { timeline in
             let verse = Quote.ofTheDay(.scripture, on: timeline.date)
-            SectionPage(section: .faith) {
+            SectionPage(section: .faith, title: "AnoFaith") {
                 VStack(spacing: 10) {
                     Text(verse.text).font(.motto(verse.text.count > 150 ? 25 : 32)).fixedSize(horizontal: false, vertical: true)
                     Text(verse.source).font(.footnote.weight(.semibold)).foregroundStyle(Color(rgb: 0xFFD98A))
@@ -77,7 +77,6 @@ struct FaithView: View {
                     .font(.footnote).foregroundStyle(Color.secondary).padding(.horizontal, 4)
             }
         }
-        .navigationTitle("AnoFaith")
         .sheet(isPresented: $isAdding) { PracticeEditorView(practice: nil) }
         .sheet(item: $editing) { PracticeEditorView(practice: $0) }
         .errorAlert($errorMessage)

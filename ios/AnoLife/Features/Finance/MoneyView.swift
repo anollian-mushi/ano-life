@@ -32,7 +32,7 @@ struct MoneyView: View {
         let overdue = loans.filter(\.isOverdue)
         let due = repeating.filter { ($0.nextDate ?? .distantFuture) <= endOfToday }
 
-        SectionPage(section: .funds) {
+        SectionPage(section: .funds, title: "AnoFunds") {
             header(position, report)
         } content: {
             let spending = report.expensesByCategory.prefix(5)
@@ -105,7 +105,6 @@ struct MoneyView: View {
                 }
             }
         }
-        .navigationTitle("AnoFunds")
         .toolbar {
             ToolbarItem(placement: .topBarLeading) {
                 Button("Add transaction", systemImage: "plus") { editor = .new(currency: currency) }

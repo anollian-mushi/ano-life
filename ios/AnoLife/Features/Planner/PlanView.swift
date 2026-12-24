@@ -96,6 +96,7 @@ private struct ActivityRow: View {
             TickButton(title: activity.title, isCompleted: activity.isCompleted) {
                 onAction { try $0.toggleCompletion(activity) }
             }
+            DayEdge(isImportant: activity.priority == .high)
             Button(action: onEdit) {
                 VStack(alignment: .leading, spacing: 3) {
                     Text(activity.title).fontWeight(.semibold)
@@ -109,7 +110,6 @@ private struct ActivityRow: View {
             }
             .buttonStyle(.borderless)
         }
-        .overlay(alignment: .leading) { DayEdge(isImportant: activity.priority == .high) }
         .listRowInsets(EdgeInsets(top: 4, leading: 4, bottom: 4, trailing: 16))
         .swipeActions(edge: .leading) {
             Button("Tomorrow", systemImage: "arrow.right") { onAction { try $0.move(activity, byDays: 1) } }.tint(.blue)
@@ -136,13 +136,12 @@ private struct ActivityRow: View {
     }
 }
 
-/// The coloured edge of something on the plan. Red only for what is important.
+/// The coloured bar beside something on the plan. Red only for what is important.
 struct DayEdge: View {
     let isImportant: Bool
 
     var body: some View {
-        UnevenRoundedRectangle(topLeadingRadius: 0, bottomLeadingRadius: 0, bottomTrailingRadius: 4, topTrailingRadius: 4)
-            .fill(isImportant ? AnyShapeStyle(Color.red) : AnyShapeStyle(.tint)).frame(width: 5).padding(.vertical, 6).padding(.leading, -4)
+        Capsule().fill(isImportant ? AnyShapeStyle(Color.red) : AnyShapeStyle(.tint)).frame(width: 4, height: 36).padding(.trailing, 12)
             .accessibilityHidden(true)
     }
 }
