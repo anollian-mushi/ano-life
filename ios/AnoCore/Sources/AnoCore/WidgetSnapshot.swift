@@ -144,10 +144,13 @@ public struct WidgetSnapshot: Codable, Equatable, Sendable {
     public var weather: WeatherReport?
     /// Recent days with a diary entry. What was written never leaves the app.
     public var diaryDays: [Date]?
+    /// The chosen set of colours.
+    public var palette: String?
 
     public init(openTasks: [Item], completions: [Date], events: [Event]? = nil, finance: Finance? = nil, learning: Learning? = nil,
-                cinema: Cinema? = nil, reminders: [Reminder]? = nil, weather: WeatherReport? = nil, diaryDays: [Date]? = nil) {
+                cinema: Cinema? = nil, reminders: [Reminder]? = nil, weather: WeatherReport? = nil, diaryDays: [Date]? = nil, palette: String? = nil) {
         self.diaryDays = diaryDays
+        self.palette = palette
         self.reminders = reminders
         self.weather = weather
         self.cinema = cinema

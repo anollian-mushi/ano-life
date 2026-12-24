@@ -13,7 +13,7 @@ struct ReminderSettingsView: View {
     @State private var status: UNAuthorizationStatus?
 
     var body: some View {
-        Form {
+        BrandForm {
             Section {
                 Toggle("Reminders", isOn: $isEnabled)
                 Toggle("Show names", isOn: $showsTitles).disabled(!isEnabled)

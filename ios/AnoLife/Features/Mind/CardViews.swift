@@ -14,7 +14,7 @@ struct CardListView: View {
 
     var body: some View {
         let due = cards.filter { $0.isDue(on: Date()) }.count
-        List {
+        BrandList {
             Section {
                 NavigationLink { ReviewView() } label: { LabeledContent("Review now", value: "\(due) due") }.disabled(due == 0)
                 if !reviews.isEmpty {
@@ -80,7 +80,7 @@ struct CardEditorView: View {
 
     var body: some View {
         NavigationStack {
-            Form {
+            BrandForm {
                 Section("Question") {
                     TextField("Front of the card", text: $front, axis: .vertical).lineLimit(2...6)
                         .accessibilityIdentifier("cardFront")
@@ -166,7 +166,7 @@ struct ReviewView: View {
                 }
             } else {
                 Button { isRevealed = true } label: { Text("Show answer").frame(maxWidth: .infinity, minHeight: 32) }
-                    .buttonStyle(.borderedProminent)
+                    .buttonStyle(.brand)
             }
         }
         .padding(Theme.Spacing.medium)

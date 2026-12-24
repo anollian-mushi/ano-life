@@ -3,20 +3,27 @@ import SwiftUI
 
 struct SettingsView: View {
     @AppStorage(SettingsKey.appearance) private var appearance: String = AppearancePreference.system.rawValue
+    @Environment(\.palette) private var palette
     @AppStorage(SettingsKey.displayName) private var displayName = ""
     @AppStorage(SettingsKey.currency) private var currency = SettingsKey.defaultCurrency
 
     var body: some View {
-        Form {
+        BrandForm {
             Section("You") {
                 TextField("Your name", text: $displayName)
                     .textContentType(.givenName)
             }
-            Section("Appearance") {
+            Section {
                 Picker("Theme", selection: $appearance) {
                     ForEach(AppearancePreference.allCases) { Text($0.title).tag($0.rawValue) }
                 }
                 .pickerStyle(.segmented)
+                .disabled(palette.isAlwaysDark)
+                NavigationLink { PaletteView() } label: { LabeledContent("Colours", value: palette.name) }
+            } header: {
+                Text("Appearance")
+            } footer: {
+                if palette.isAlwaysDark { Text("\(palette.name) is always dark. Choose other colours to use Light.") }
             }
             Section {
                 CurrencyPicker(title: "Main currency", code: $currency)
@@ -45,7 +52,8 @@ struct SettingsView: View {
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, Theme.Spacing.medium)
                     .accessibilityLabel("AnoDomino, beyond the limits")
-                    .listRowBackground(Theme.navy)
+                    .background(Theme.navy)
+                    .listRowInsets(EdgeInsets())
                 LabeledContent("Version", value: info("CFBundleShortVersionString"))
                 LabeledContent("Build", value: info("CFBundleVersion"))
             }

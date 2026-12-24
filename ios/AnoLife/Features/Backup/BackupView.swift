@@ -25,7 +25,7 @@ struct BackupView: View {
     private var service: BackupService { BackupService(context: context) }
 
     var body: some View {
-        Form {
+        BrandForm {
             Section {
                 Button("Back up now", systemImage: "arrow.up.doc") {
                     if folderName == nil {

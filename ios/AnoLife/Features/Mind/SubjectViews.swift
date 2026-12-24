@@ -8,7 +8,7 @@ struct SubjectListView: View {
     @State private var errorMessage: String?
 
     var body: some View {
-        List {
+        BrandList {
             ForEach(subjects) { subject in
                 NavigationLink { SubjectDetailView(subject: subject) } label: {
                     VStack(alignment: .leading, spacing: 6) {
@@ -53,7 +53,7 @@ private struct SubjectEditorView: View {
 
     var body: some View {
         NavigationStack {
-            Form {
+            BrandForm {
                 TextField("Subject", text: $title)
                 TextField("What do you want to be able to do?", text: $notes, axis: .vertical).lineLimit(2...6)
             }
@@ -101,7 +101,7 @@ struct SubjectDetailView: View {
     }
 
     private var content: some View {
-        List {
+        BrandList {
             if !subject.notes.isEmpty { Text(subject.notes) }
             Section("Study time") {
                 LabeledContent("Total", value: PlanView.duration(Double(subject.minutes) * 60))

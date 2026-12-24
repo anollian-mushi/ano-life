@@ -11,7 +11,7 @@ struct CinemaSettingsView: View {
     @State private var message: String?
 
     var body: some View {
-        Form {
+        BrandForm {
             Section {
                 if hasKey {
                     Label("Your TMDB key is saved", systemImage: "checkmark.seal.fill").foregroundStyle(.green)

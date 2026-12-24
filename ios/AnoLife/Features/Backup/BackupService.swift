@@ -42,7 +42,8 @@ struct BackupService {
                             appearance: defaults.string(forKey: SettingsKey.appearance) ?? AppearancePreference.system.rawValue,
                             dashboard: defaults.string(forKey: SettingsKey.dashboard),
                             currency: defaults.string(forKey: SettingsKey.currency),
-                            faith: defaults.object(forKey: SettingsKey.faithEnabled) as? Bool),
+                            faith: defaults.object(forKey: SettingsKey.faithEnabled) as? Bool,
+                            palette: defaults.string(forKey: SettingsKey.palette)),
             tasks: tasks, activities: activities, goals: goals, money: try makeMoney(now: now), mind: try makeMind(now: now),
             cinema: try makeCinema(now: now), faith: try makeFaith(now: now),
             diary: try makeDiary(now: now))
@@ -125,6 +126,7 @@ struct BackupService {
         }
         defaults.set(document.settings.displayName, forKey: SettingsKey.displayName)
         defaults.set(AppearancePreference(storedValue: document.settings.appearance).rawValue, forKey: SettingsKey.appearance)
+        if let palette = document.settings.palette { defaults.set(palette, forKey: SettingsKey.palette) }
         if let dashboard = document.settings.dashboard { defaults.set(dashboard, forKey: SettingsKey.dashboard) }
         if let currency = document.settings.currency { defaults.set(currency, forKey: SettingsKey.currency) }
         if let faith = document.settings.faith { defaults.set(faith, forKey: SettingsKey.faithEnabled) }

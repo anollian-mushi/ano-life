@@ -12,7 +12,7 @@ struct InvestmentListView: View {
     @State private var errorMessage: String?
 
     var body: some View {
-        List {
+        BrandList {
             Section {
                 ForEach(investments) { item in
                     Button { editing = item } label: {
@@ -75,7 +75,7 @@ private struct InvestmentEditorView: View {
 
     var body: some View {
         NavigationStack {
-            Form {
+            BrandForm {
                 Section {
                     TextField("Name", text: $name)
                     SuggestionField(title: "Category", text: $category, suggestions: MoneyCategories.investment)
@@ -132,7 +132,7 @@ struct SimulatorView: View {
     @State private var compounding = InvestmentSimulation.Compounding.monthly
 
     var body: some View {
-        Form {
+        BrandForm {
             Section {
                 Label("A what-if, not a forecast. Real returns change every year and you can lose money.", systemImage: "info.circle")
                     .font(.footnote)

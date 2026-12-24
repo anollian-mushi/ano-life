@@ -211,7 +211,7 @@ final class AppServices: NSObject, ObservableObject {
             cinema: try CinemaStore(context: context).widgetFigures(now: now),
             reminders: try widgetReminders(now),
             weather: WeatherStore.saved?.trimmed(from: now),
-            diaryDays: try diaryDays())
+            diaryDays: try diaryDays(), palette: defaults.string(forKey: SettingsKey.palette))
     }
 }
 

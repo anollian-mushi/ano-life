@@ -54,7 +54,7 @@ struct DiaryGate<Content: View>: View {
                 } description: {
                     Text(lock.problem ?? "Only you can open it.")
                 } actions: {
-                    Button("Open") { Task { await lock.open() } }.buttonStyle(.borderedProminent)
+                    Button("Open") { Task { await lock.open() } }.buttonStyle(.brand)
                 }
             }
         }

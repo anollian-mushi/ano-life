@@ -23,7 +23,7 @@ struct TriviaView: View {
     @State private var errorMessage: String?
 
     var body: some View {
-        List {
+        BrandList {
             if questions.isEmpty {
                 start
             } else if index < questions.count {

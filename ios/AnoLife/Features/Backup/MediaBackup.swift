@@ -208,7 +208,7 @@ struct MediaBackupView: View {
 
     var body: some View {
         let missing = names.filter { !DiaryFiles().has($0) }.count
-        Form {
+        BrandForm {
             Section {
                 LabeledContent("In your diary", value: "\(names.count)")
                 LabeledContent("Size") { Text(size, format: .byteCount(style: .file)) }

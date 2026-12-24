@@ -463,6 +463,16 @@ final class AnoLifeUITests: XCTestCase {
             XCTAssertTrue(app.segmentedControls.buttons[theme].isSelected)
             attachScreenshot(app, "theme-\(theme)")
         }
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Colours'")).firstMatch.tap()
+        for name in ["Cathedral", "Zanzibar", "Kilimanjaro", "Midnight", "Domino"] {
+            let palette = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", name)).firstMatch
+            XCTAssertTrue(palette.waitForExistence(timeout: 5))
+            for _ in 0..<3 where !palette.isHittable { app.swipeUp() }
+            palette.tap()
+            XCTAssertTrue(palette.isSelected, name)
+            attachScreenshot(app, "palette-\(name)")
+        }
+        app.navigationBars.buttons.firstMatch.tap()
         let logo = app.images["AnoDomino, beyond the limits"]
         for _ in 0..<4 where !logo.isHittable { app.swipeUp() }
         XCTAssertTrue(logo.isHittable)

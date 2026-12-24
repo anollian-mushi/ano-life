@@ -5,6 +5,7 @@ struct DiaryView: View {
     var body: some View {
         DiaryGate { DiaryTimeline() }
             .navigationTitle("AnoDiary")
+            .sectionBar(.diary)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     NavigationLink { DiarySettingsView() } label: { Label("Diary settings", systemImage: "slider.horizontal.3") }
@@ -29,6 +30,7 @@ private struct DiaryTimeline: View {
     @AppStorage(SettingsKey.diaryReminder) private var reminds = false
     @AppStorage(SettingsKey.diaryReminderOffered) private var wasOffered = false
     @State private var query = ""
+    @Environment(\.palette) private var palette
     @State private var month: Date?
     @State private var sheet: Sheet?
     @State private var prompt: ReminderPrompt?
@@ -37,20 +39,24 @@ private struct DiaryTimeline: View {
 
     var body: some View {
         let now = Date()
-        List {
+        SectionPage(section: .diary) {
+            if query.isEmpty { composer(now) }
+        } content: {
             if query.isEmpty {
-                Section { composer(now) }.listRowBackground(Color.clear).listRowInsets(EdgeInsets())
                 if !entries.isEmpty && !reminds && !wasOffered { offer }
-                if !entries.isEmpty { Section { DiaryCalendar(entries: Array(entries), selected: $month) } }
                 let memories = onThisDay(now)
                 if !memories.isEmpty && month == nil {
-                    Section("On this day") { ForEach(memories) { row($0) } }
+                    Panel("On this day") { ForEach(memories) { row($0) } }
                 }
                 let week = entries.filter { ($0.date ?? .distantPast) > now.addingTimeInterval(-7 * 86_400) }
-                if week.count > 1 && month == nil { Section("Your last seven days") { WeekLookBack(entries: Array(week)) } }
+                if week.count > 1 && month == nil { Panel("Your last seven days") { WeekLookBack(entries: Array(week)) } }
+                if !entries.isEmpty { Panel { DiaryCalendar(entries: Array(entries), selected: $month) } }
             }
-            ForEach(groups, id: \.day) { group in
-                Section(group.day.formatted(.dateTime.weekday(.wide).day().month(.wide).year())) { ForEach(group.entries) { row($0) } }
+            // Only what is on screen is made, however long the diary gets.
+            LazyVStack(alignment: .leading, spacing: 18) {
+                ForEach(groups, id: \.day) { group in
+                    Panel(group.day.formatted(.dateTime.weekday(.wide).day().month(.wide).year())) { ForEach(group.entries) { row($0) } }
+                }
             }
         }
         .searchable(text: $query, prompt: "Search your diary")
@@ -70,47 +76,47 @@ private struct DiaryTimeline: View {
         let own = (try? DiaryStore(context: context).today(now)).map(DiaryPrompt.questions)?.first
         let question = own ?? DiaryPrompt.ofTheDay(now)
         return Button { sheet = .new(question) } label: {
-            VStack(alignment: .leading, spacing: 12) {
-                Text(written ? "ADD ANOTHER MOMENT" : "TODAY").font(.caption2.weight(.heavy)).foregroundStyle(Theme.highlight)
-                Text(question).font(.title3.bold()).fontDesign(.serif).foregroundStyle(.white).multilineTextAlignment(.leading)
-                HStack(spacing: 16) {
-                    Label("One line is enough", systemImage: "square.and.pencil")
-                    Spacer()
-                    Image(systemName: "photo"); Image(systemName: "mic"); Image(systemName: "location")
+            VStack(alignment: .leading, spacing: 20) {
+                Text(question).font(.motto(38, relativeTo: .largeTitle)).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+                HStack(spacing: 14) {
+                    Text(written ? "Add another moment" : "One line is enough").foregroundStyle(Color(rgb: Palette.navy).opacity(0.65))
+                    Spacer(minLength: 0)
+                    Image(systemName: "photo").font(.title3).foregroundStyle(Color(rgb: palette.diary[1]))
+                    Image(systemName: "mic.fill").foregroundStyle(.white).frame(width: 40, height: 40).background(Color(rgb: palette.diary[1]), in: Circle())
                 }
-                .font(.footnote).foregroundStyle(.white.opacity(0.75))
+                .padding(.leading, 20).padding(.trailing, 7)
+                .frame(minHeight: 54)
+                .background(.white, in: Capsule())
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(20)
-            .background(LinearGradient(colors: [Theme.navy, Color(red: 0.18, green: 0.145, blue: 0.565)], startPoint: .topLeading, endPoint: .bottomTrailing),
-                        in: RoundedRectangle(cornerRadius: 22))
+            .padding(.top, 14)
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier("diaryComposer")
     }
 
     private var offer: some View {
-        Section {
+        Panel {
             Text("Shall AnoLife ask you one small question each evening? Only on days when you have not added anything yet.")
-            HStack {
+            HStack(spacing: 10) {
                 Button("Yes, at 9 in the evening") {
                     (reminds, wasOffered) = (true, true)
                     services.refresh(reschedulingReminders: true)
                     Task { prompt = await ReminderPrompt.needed() }
                 }
-                .buttonStyle(.borderedProminent)
-                Button("No") { wasOffered = true }.buttonStyle(.bordered)
+                .buttonStyle(.brand)
+                Button("No") { wasOffered = true }.frame(minHeight: 44).padding(.horizontal, 12)
             }
         }
     }
 
     private func row(_ entry: DiaryEntryRecord) -> some View {
-        NavigationLink { DiaryEntryView(entry: entry) } label: { DiaryRow(entry: entry) }
-            .swipeActions(edge: .leading) {
+        NavigationLink { DiaryEntryView(entry: entry) } label: { DiaryRow(entry: entry).contentShape(Rectangle()) }
+            .buttonStyle(.plain)
+            .contextMenu {
                 Button(entry.isFavourite ? "Not favourite" : "Favourite", systemImage: entry.isFavourite ? "heart.slash" : "heart") {
                     do { try DiaryStore(context: context).toggleFavourite(entry) } catch { errorMessage = error.userMessage }
                 }
-                .tint(.pink)
             }
     }
 
@@ -149,7 +155,7 @@ struct DiaryRow: View {
                         Image(systemName: "waveform").font(.footnote).foregroundStyle(Theme.highlight).accessibilityLabel("Voice note")
                     }
                 }
-                if !entry.text.isEmpty { Text(entry.text).fontDesign(.serif).lineLimit(4) }
+                if !entry.text.isEmpty { Text(entry.text).lineLimit(4).multilineTextAlignment(.leading) }
                 if entry.hasPlace { Label(entry.placeName, systemImage: "mappin").font(.footnote).foregroundStyle(Color.secondary).lineLimit(1) }
             }
             Spacer(minLength: 0)
@@ -191,6 +197,7 @@ private struct WeekLookBack: View {
 
 /// A month with a dot on days that have an entry. Tapping a day shows only that day.
 private struct DiaryCalendar: View {
+    @Environment(\.palette) private var palette
     let entries: [DiaryEntryRecord]
     @Binding var selected: Date?
     @State private var shown = Date()
@@ -214,9 +221,9 @@ private struct DiaryCalendar: View {
                         Button { selected = isSelected ? nil : day } label: {
                             Text(day, format: .dateTime.day())
                                 .font(.subheadline.weight(hasEntry ? .bold : .regular))
-                                .foregroundStyle(hasEntry ? .white : Color.secondary)
+                                .foregroundStyle(hasEntry ? Theme.card : Color.secondary)
                                 .frame(maxWidth: .infinity, minHeight: 34)
-                                .background(isSelected ? Theme.highlight : hasEntry ? Theme.navy : .clear, in: Circle())
+                                .background(isSelected ? AnyShapeStyle(Theme.highlight) : hasEntry ? AnyShapeStyle(palette.accent(.diary)) : AnyShapeStyle(.clear), in: Circle())
                         }
                         .buttonStyle(.plain)
                         .disabled(!hasEntry)
@@ -273,8 +280,8 @@ struct DiaryEntryView: View {
                         Text(draft.date, format: .dateTime.hour().minute()).font(.footnote).foregroundStyle(Color.secondary)
                     }
                 }
-                if !draft.prompt.isEmpty { Text(draft.prompt).font(.subheadline.italic()).foregroundStyle(Color.secondary) }
-                if !draft.text.isEmpty { Text(draft.text).font(.title3).fontDesign(.serif).textSelection(.enabled) }
+                if !draft.prompt.isEmpty { Text(draft.prompt).font(.motto(26, relativeTo: .title2)).foregroundStyle(.tint) }
+                if !draft.text.isEmpty { Text(draft.text).font(.title3).textSelection(.enabled) }
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: 8)], spacing: 8) {
                     ForEach(draft.media.filter { $0.kind != .audio }) { item in
                         Button { viewing = item } label: { DiaryThumbnail(name: item.fileName, kind: item.kind, side: 160) }.buttonStyle(.plain)
@@ -327,7 +334,7 @@ struct DiarySettingsView: View {
     @State private var size: Int64 = 0
 
     var body: some View {
-        Form {
+        BrandForm {
             Section {
                 Toggle("Lock with Face ID or passcode", isOn: $isLocked)
             } footer: {
@@ -379,17 +386,17 @@ struct DiaryCard: View {
         let days = Set(entries.prefix(60).compactMap(\.date).map { calendar.startOfDay(for: $0) })
         let week = (-6...0).compactMap { calendar.date(byAdding: .day, value: $0, to: calendar.startOfDay(for: now)) }
         let question = (try? DiaryStore(context: context).today(now)).map(DiaryPrompt.questions)?.first ?? DiaryPrompt.ofTheDay(now)
-        Card(title: DashboardSection.diary.title, systemImage: "book.closed") {
-            Text(question).fontDesign(.serif)
+        Card(title: DashboardSection.diary.title, systemImage: "book.closed", section: .diary) {
+            Text(question).font(.motto(23, relativeTo: .title3))
             HStack(spacing: 6) {
                 ForEach(week, id: \.self) { day in
-                    Circle().fill(days.contains(day) ? Theme.highlight : Color.secondary.opacity(0.2)).frame(width: 10, height: 10)
+                    Circle().fill(days.contains(day) ? AnyShapeStyle(.tint) : AnyShapeStyle(Color.secondary.opacity(0.2))).frame(width: 10, height: 10)
                 }
             }
             .accessibilityElement()
             .accessibilityLabel("Entries on \(week.filter(days.contains).count) of the last 7 days")
             HStack {
-                Button("Write one line", systemImage: "square.and.pencil") { isWriting = true }.buttonStyle(.borderedProminent)
+                Button("Write one line", systemImage: "square.and.pencil") { isWriting = true }.buttonStyle(.brand)
                 Spacer()
                 NavigationLink("Open AnoDiary") { DiaryView() }
             }

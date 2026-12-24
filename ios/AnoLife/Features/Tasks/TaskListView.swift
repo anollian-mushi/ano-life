@@ -15,7 +15,7 @@ struct TaskListView: View {
         let done = shown.filter(\.isCompleted)
             .sorted { ($0.completedAt ?? .distantPast) > ($1.completedAt ?? .distantPast) }
 
-        List {
+        BrandList {
             if !open.isEmpty {
                 Section("To do") { ForEach(open) { row($0) } }
             }

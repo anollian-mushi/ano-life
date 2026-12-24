@@ -50,7 +50,7 @@ struct TransactionEditorView: View {
 
     var body: some View {
         NavigationStack {
-            Form {
+            BrandForm {
                 Section {
                     Picker("Kind", selection: $kind) {
                         ForEach(TransactionKind.allCases) { Text($0.title).tag($0) }
@@ -126,7 +126,7 @@ struct TransactionListView: View {
 
     var body: some View {
         let shown = all.filter(matches)
-        List {
+        BrandList {
             if period == .month { MonthPicker(month: $month) }
             ForEach(shown) { item in
                 Button { editor = .existing(item) } label: { TransactionRow(item: item) }
@@ -184,7 +184,7 @@ struct RepeatingListView: View {
     @State private var errorMessage: String?
 
     var body: some View {
-        List {
+        BrandList {
             Section {
                 ForEach(all) { item in
                     Button { editing = item } label: {
@@ -248,7 +248,7 @@ private struct RepeatingEditorView: View {
 
     var body: some View {
         NavigationStack {
-            Form {
+            BrandForm {
                 Section {
                     Picker("Kind", selection: $kind) {
                         Text(TransactionKind.expense.title).tag(TransactionKind.expense)

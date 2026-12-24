@@ -19,7 +19,7 @@ struct NoteListView: View {
                 && (tag == nil || Tags.parse(note.tags).contains(tag ?? ""))
                 && TextSearch.matches(search, in: [note.title, note.body, note.tags, note.category, note.subject?.title ?? ""])
         }
-        List {
+        BrandList {
             ForEach(shown) { note in
                 NavigationLink { NoteDetailView(note: note) } label: { NoteRow(note: note) }
                     .swipeActions(edge: .leading) {
@@ -105,7 +105,7 @@ struct NoteDetailView: View {
     }
 
     private var content: some View {
-        List {
+        BrandList {
             Section {
                 Text(note.title).font(.title3.bold())
                 if startsHidden && !isRevealed {
@@ -202,7 +202,7 @@ struct NoteEditorView: View {
 
     var body: some View {
         NavigationStack {
-            Form {
+            BrandForm {
                 Section {
                     TextField("Title", text: $title).accessibilityIdentifier("noteTitle")
                     TextField("Write here", text: $text, axis: .vertical).lineLimit(8...).accessibilityIdentifier("noteText")
@@ -212,7 +212,7 @@ struct NoteEditorView: View {
                     CategoryField(category: $category, used: all.map(\.category))
                     SubjectPicker(subject: $subject)
                     NavigationLink {
-                        List(all.filter { $0 != note }) { other in
+                        BrandList(all.filter { $0 != note }) { other in
                             Button {
                                 if related.remove(other) == nil { related.insert(other) }
                             } label: {

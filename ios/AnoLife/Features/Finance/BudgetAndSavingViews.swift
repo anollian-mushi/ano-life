@@ -15,7 +15,7 @@ struct BudgetListView: View {
         let period = Calendar.current.dateInterval(of: .month, for: Date())
         let spent = Dictionary(uniqueKeysWithValues: MoneyReport(entries: transactions.map(\.entry), currency: currency, period: period)
             .expensesByCategory.map { ($0.category, $0.amount) })
-        List {
+        BrandList {
             Section("This month") {
                 let shown = budgets.filter { $0.currency == currency }
                 ForEach(shown) { budget in
@@ -75,7 +75,7 @@ struct SavingListView: View {
     @State private var errorMessage: String?
 
     var body: some View {
-        List {
+        BrandList {
             Section {
                 ForEach(savings) { saving in
                     NavigationLink { SavingDetailView(saving: saving) } label: { SavingSummary(saving: saving) }
@@ -124,7 +124,7 @@ private struct SavingDetailView: View {
         if saving.isDeleted || saving.managedObjectContext == nil {
             ContentUnavailableView("This goal was deleted", systemImage: "banknote")
         } else {
-            List {
+            BrandList {
                 Section {
                     SavingSummary(saving: saving)
                     if let date = saving.targetDate {
@@ -190,7 +190,7 @@ private struct SavingEditorView: View {
 
     var body: some View {
         NavigationStack {
-            Form {
+            BrandForm {
                 TextField("What are you saving for?", text: $title)
                 AmountField(title: "Target", text: $target, currency: currency)
                 if saving?.contributions?.isEmpty ?? true { CurrencyPicker(code: $currency) }

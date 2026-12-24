@@ -16,7 +16,7 @@ struct AssistantSettingsView: View {
     @State private var usage: AIGateway.Usage?
 
     var body: some View {
-        Form {
+        BrandForm {
             Section {
                 Toggle("AnoAI", isOn: $isEnabled)
             } footer: {
@@ -144,7 +144,7 @@ private struct AssistantModelPicker: View {
     @State private var message: String?
 
     var body: some View {
-        List {
+        BrandList {
             row("", "Automatic", nil)
             ForEach(models.filter { query.isEmpty || TextSearch.matches(query, in: [$0.name, $0.id]) }) { row($0.id, $0.name, $0.isFree) }
         }

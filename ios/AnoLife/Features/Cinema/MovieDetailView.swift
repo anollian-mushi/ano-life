@@ -28,7 +28,7 @@ struct MovieDetailView: View {
     private var shown: Movie { known?.movie ?? movie }
 
     var body: some View {
-        List {
+        BrandList {
             header.listRowInsets(EdgeInsets()).listRowBackground(Color.clear)
             Section { actions }
             Section {
@@ -234,7 +234,7 @@ private struct ReviewEditor: View {
 
     var body: some View {
         NavigationStack {
-            Form {
+            BrandForm {
                 Section(title) {
                     TextField("What did you think?", text: $text, axis: .vertical).lineLimit(8...).accessibilityIdentifier("reviewText")
                 }
@@ -268,7 +268,7 @@ private struct DateSheet: View {
 
     var body: some View {
         NavigationStack {
-            Form { DatePicker("Watched on", selection: $date, in: ...Date(), displayedComponents: .date).datePickerStyle(.graphical) }
+            BrandForm { DatePicker("Watched on", selection: $date, in: ...Date(), displayedComponents: .date).datePickerStyle(.graphical) }
                 .navigationTitle("Add a date")
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
@@ -307,7 +307,7 @@ struct PersonView: View {
             }
             .padding()
         }
-        .background(Color(.systemGroupedBackground))
+        .background(Theme.page)
         .navigationTitle(person.name)
         .navigationBarTitleDisplayMode(.inline)
         .task {

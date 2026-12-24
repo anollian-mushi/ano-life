@@ -12,7 +12,7 @@ struct GoalListView: View {
             .sorted { ($0.targetDate ?? .distantFuture) < ($1.targetDate ?? .distantFuture) }
         let done = goals.filter(\.isCompleted)
             .sorted { ($0.completedAt ?? .distantPast) > ($1.completedAt ?? .distantPast) }
-        List {
+        BrandList {
             if !open.isEmpty { Section("In progress") { ForEach(open) { row($0) } } }
             if !done.isEmpty { Section("Reached") { ForEach(done) { row($0) } } }
         }
@@ -84,7 +84,7 @@ struct GoalDetailView: View {
     }
 
     private var content: some View {
-        List {
+        BrandList {
             Section {
                 GoalSummary(goal: goal)
                 if !goal.notes.isEmpty { Text(goal.notes) }
@@ -160,7 +160,7 @@ struct GoalEditorView: View {
 
     var body: some View {
         NavigationStack {
-            Form {
+            BrandForm {
                 Section {
                     TextField("Goal", text: $draft.title).accessibilityIdentifier("goalTitle")
                     TextField("Why it matters", text: $draft.notes, axis: .vertical).lineLimit(2...8)

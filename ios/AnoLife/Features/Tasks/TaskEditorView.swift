@@ -36,7 +36,7 @@ struct TaskEditorView: View {
 
     var body: some View {
         NavigationStack {
-            Form {
+            BrandForm {
                 Section {
                     TextField("Title", text: $draft.title)
                         .accessibilityIdentifier("taskTitle")

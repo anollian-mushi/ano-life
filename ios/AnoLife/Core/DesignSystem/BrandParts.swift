@@ -1,0 +1,321 @@
+import SwiftUI
+
+/// The lower edge of the logo's panel: it rises towards the middle, like the pinched domino.
+struct HingeShape: Shape {
+    static let rise: CGFloat = 34
+
+    func path(in rect: CGRect) -> Path {
+        let (w, h) = (rect.width, rect.height), radius = min(30, h / 2), top = h - Self.rise, middle = w / 2
+        var path = Path()
+        path.move(to: .zero)
+        path.addLine(to: CGPoint(x: w, y: 0))
+        path.addLine(to: CGPoint(x: w, y: h - radius))
+        path.addQuadCurve(to: CGPoint(x: w - radius - 4, y: h - 5), control: CGPoint(x: w, y: h + 2))
+        path.addLine(to: CGPoint(x: middle + 34, y: top + 3))
+        path.addQuadCurve(to: CGPoint(x: middle - 34, y: top + 3), control: CGPoint(x: middle, y: top - 5))
+        path.addLine(to: CGPoint(x: radius + 4, y: h - 5))
+        path.addQuadCurve(to: CGPoint(x: 0, y: h - radius), control: CGPoint(x: 0, y: h + 2))
+        path.closeSubpath()
+        return path.offsetBy(dx: rect.minX, dy: rect.minY)
+    }
+}
+
+/// What is painted behind the top of a section.
+struct SectionArt: View {
+    let section: AnoSection
+    @Environment(\.palette) private var palette
+
+    var body: some View {
+        ZStack {
+            switch section {
+            case .home, .faith: window
+            case .funds: funds
+            case .day: LinearGradient(stops: [.init(color: Color(rgb: palette.day[0]), location: 0), .init(color: Color(rgb: palette.day[1]), location: 0.82),
+                                              .init(color: Color(rgb: palette.day[2]), location: 1)], startPoint: .top, endPoint: .bottom)
+            case .cinema: LinearGradient(colors: palette.cinema.map { Color(rgb: $0) }, startPoint: .top, endPoint: .bottom)
+            case .diary: diary
+            case .mind: mind
+            }
+        }
+        .accessibilityHidden(true)
+    }
+
+    /// The colour at the very top, which the navigation bar continues.
+    static func top(_ section: AnoSection, _ palette: Palette) -> Color {
+        switch section {
+        case .home, .faith: Color(rgb: Palette.night)
+        case .funds: Color(rgb: palette.funds[0])
+        case .day: Color(rgb: palette.day[0])
+        case .cinema: Color(rgb: palette.cinema[0])
+        case .diary: Color(rgb: palette.diary[0])
+        case .mind: Color(rgb: palette.mind[0])
+        }
+    }
+
+    private var window: some View {
+        let isFaith = section == .faith, night = Color(rgb: Palette.night)
+        return ZStack {
+            RoseWindow(glass: palette.glass, center: UnitPoint(x: 0.5, y: isFaith ? 0.36 : 0.24))
+            RadialGradient(colors: [Color(rgb: 0xFFF2C8).opacity(0.5), .clear], center: UnitPoint(x: 0.5, y: isFaith ? 0.36 : 0.24), startRadius: 0, endRadius: 170)
+            LinearGradient(stops: [.init(color: night, location: 0), .init(color: night.opacity(0.1), location: 0.16),
+                                   .init(color: night.opacity(0.1), location: isFaith ? 0.5 : 0.24),
+                                   .init(color: night.opacity(0.88), location: isFaith ? 0.68 : 0.5), .init(color: night.opacity(0.97), location: 1)],
+                           startPoint: .top, endPoint: .bottom)
+        }
+    }
+
+    private var funds: some View {
+        Color(rgb: palette.funds[0]).overlay {
+            GeometryReader { area in
+                let (w, h) = (area.size.width, area.size.height)
+                Path { $0.addLines([CGPoint(x: w, y: h * 0.02), CGPoint(x: w, y: h * 0.26), CGPoint(x: w * 0.1, y: h), CGPoint(x: -w * 0.1, y: h * 0.86)]) }
+                    .fill(Color(rgb: palette.funds[1]).opacity(0.6))
+                Path { $0.addLines([CGPoint(x: w, y: h * 0.42), CGPoint(x: w, y: h * 0.68), CGPoint(x: w * 0.66, y: h), CGPoint(x: w * 0.44, y: h)]) }
+                    .fill(Color(rgb: palette.funds[2]).opacity(0.55))
+            }
+        }
+    }
+
+    private var diary: some View {
+        LinearGradient(colors: palette.diary.map { Color(rgb: $0) }, startPoint: .top, endPoint: .bottomTrailing).overlay {
+            GeometryReader { area in
+                Circle().fill(Color(rgb: palette.gold).opacity(0.14)).frame(width: 300, height: 300).position(x: area.size.width * 0.86, y: area.size.height * 0.34)
+                Circle().fill(Color(rgb: palette.diary[2]).opacity(0.3)).frame(width: 260, height: 260).position(x: area.size.width * 0.08, y: area.size.height * 0.95)
+            }
+        }
+    }
+
+    private var mind: some View {
+        Color(rgb: palette.mind[0]).overlay {
+            GeometryReader { area in
+                Circle().fill(Color(rgb: palette.mind[1]).opacity(0.3)).frame(width: 330, height: 330).position(x: 0, y: area.size.height * 0.42)
+                Circle().fill(Color(rgb: palette.gold).opacity(0.16)).frame(width: 340, height: 340).position(x: area.size.width, y: area.size.height * 0.98)
+            }
+        }
+    }
+}
+
+/// The coloured top of a section, ending in the logo's edge. Goes on above itself, so pulling down shows no gap.
+private struct SectionHeader: ViewModifier {
+    let section: AnoSection
+    @Environment(\.palette) private var palette
+
+    func body(content: Content) -> some View {
+        content
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 20)
+            .padding(.top, 10)
+            .padding(.bottom, HingeShape.rise + 16)
+            .foregroundStyle(section == .funds ? Color(rgb: palette.ink) : .white)
+            .tint(section == .funds ? Color(rgb: palette.ink) : .white)
+            .background {
+                SectionArt(section: section).clipShape(HingeShape())
+                    .background(alignment: .top) { SectionArt.top(section, palette).frame(height: 900).offset(y: -899) }
+            }
+    }
+}
+
+private struct SectionBar: ViewModifier {
+    let section: AnoSection
+    @Environment(\.palette) private var palette
+
+    func body(content: Content) -> some View {
+        content
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbarBackground(SectionArt.top(section, palette), for: .navigationBar)
+            .toolbarBackground(.visible, for: .navigationBar)
+            .toolbarColorScheme(section == .funds && !palette.isAlwaysDark ? .light : .dark, for: .navigationBar)
+            .tint(palette.accent(section))
+    }
+}
+
+extension View {
+    func sectionHeader(_ section: AnoSection) -> some View { modifier(SectionHeader(section: section)) }
+    /// The navigation bar in the section's colour, and its tint.
+    func sectionBar(_ section: AnoSection) -> some View { modifier(SectionBar(section: section)) }
+}
+
+/// A section's first screen: the coloured top scrolls away with the content.
+struct SectionPage<Header: View, Content: View>: View {
+    let section: AnoSection
+    @ViewBuilder var header: Header
+    @ViewBuilder var content: Content
+
+    var body: some View {
+        ScrollView {
+            VStack(spacing: 0) {
+                header.sectionHeader(section)
+                VStack(alignment: .leading, spacing: 18) { content }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, Theme.Spacing.medium)
+                    .padding(.top, 6)
+                    .padding(.bottom, Theme.Spacing.large)
+            }
+        }
+        .background(Theme.page)
+        .sectionBar(section)
+    }
+}
+
+/// A heading with a card below it, for pages that scroll freely.
+struct Panel<Content: View>: View {
+    var title: String?
+    var footer: String?
+    @ViewBuilder var content: Content
+
+    init(_ title: String? = nil, footer: String? = nil, @ViewBuilder content: () -> Content) {
+        (self.title, self.footer) = (title, footer)
+        self.content = content()
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            if let title { SectionTitle(title) }
+            VStack(alignment: .leading, spacing: 14) { content }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(Theme.Spacing.medium)
+                .background(Theme.card, in: RoundedRectangle(cornerRadius: Theme.cornerRadius))
+            if let footer { Text(footer).font(.footnote).foregroundStyle(Color.secondary).padding(.horizontal, 4) }
+        }
+    }
+}
+
+struct SectionTitle: View {
+    let text: String
+    init(_ text: String) { self.text = text }
+
+    var body: some View {
+        Text(text).font(.brand(17, relativeTo: .headline)).padding(.horizontal, 4).accessibilityAddTraits(.isHeader)
+    }
+}
+
+/// A way into another screen, with an icon in the section's colour.
+struct LinkTile<Destination: View>: View {
+    let title: String
+    let symbol: String
+    var detail: String?
+    @ViewBuilder var destination: Destination
+
+    var body: some View {
+        NavigationLink {
+            destination
+        } label: {
+            HStack(spacing: 10) {
+                Image(systemName: symbol).font(.title3).foregroundStyle(.tint).frame(width: 28).accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(title).font(.subheadline.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.75)
+                    if let detail { Text(detail).font(.caption).foregroundStyle(Color.secondary).lineLimit(1) }
+                }
+                Spacer(minLength: 0)
+            }
+            .padding(.horizontal, 12)
+            .frame(maxWidth: .infinity, minHeight: 56)
+            .background(Theme.card, in: RoundedRectangle(cornerRadius: 16))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+}
+
+struct TileGrid<Content: View>: View {
+    @ViewBuilder var content: Content
+
+    var body: some View {
+        LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: 10)], spacing: 10) { content }
+    }
+}
+
+/// The most important button of a screen, in the section's colour.
+struct BrandButtonStyle: ButtonStyle {
+    @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.isEnabled) private var isEnabled
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.subheadline.weight(.bold))
+            .foregroundStyle(colorScheme == .dark ? Color(rgb: Palette.navy) : .white)
+            .padding(.horizontal, 20)
+            .frame(minHeight: 44)
+            .background(.tint, in: Capsule())
+            .opacity(!isEnabled ? 0.4 : configuration.isPressed ? 0.7 : 1)
+            .contentShape(Capsule())
+    }
+}
+
+extension ButtonStyle where Self == BrandButtonStyle {
+    static var brand: BrandButtonStyle { BrandButtonStyle() }
+}
+
+/// Lists and forms on the app's own page and card colours.
+struct BrandList<Content: View>: View {
+    @ViewBuilder var content: Content
+
+    var body: some View {
+        List { Group { content }.listRowBackground(Theme.card) }
+            .scrollContentBackground(.hidden)
+            .background(Theme.page)
+    }
+}
+
+struct BrandForm<Content: View>: View {
+    @ViewBuilder var content: Content
+
+    var body: some View {
+        Form { Group { content }.listRowBackground(Theme.card) }
+            .scrollContentBackground(.hidden)
+            .background(Theme.page)
+    }
+}
+
+/// Puts views side by side and goes on below when a line is full.
+struct FlowLayout: Layout {
+    var spacing: CGFloat = 8
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let rows = arrange(subviews, width: proposal.width ?? .infinity)
+        return CGSize(width: proposal.width ?? rows.map(\.width).max() ?? 0, height: rows.last.map { $0.y + $0.height } ?? 0)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        for row in arrange(subviews, width: bounds.width) {
+            var x = bounds.minX
+            for (index, size) in row.items {
+                subviews[index].place(at: CGPoint(x: x, y: bounds.minY + row.y), proposal: ProposedViewSize(size))
+                x += size.width + spacing
+            }
+        }
+    }
+
+    private struct Row {
+        var y: CGFloat = 0, width: CGFloat = 0, height: CGFloat = 0
+        var items: [(Int, CGSize)] = []
+    }
+
+    private func arrange(_ subviews: Subviews, width: CGFloat) -> [Row] {
+        var rows = [Row()]
+        for index in subviews.indices {
+            var size = subviews[index].sizeThatFits(.unspecified)
+            size.width = min(size.width, width)
+            if !rows[rows.count - 1].items.isEmpty && rows[rows.count - 1].width + spacing + size.width > width {
+                rows.append(Row(y: rows[rows.count - 1].y + rows[rows.count - 1].height + spacing))
+            }
+            let last = rows.count - 1
+            rows[last].width += (rows[last].items.isEmpty ? 0 : spacing) + size.width
+            rows[last].height = max(rows[last].height, size.height)
+            rows[last].items.append((index, size))
+        }
+        return rows
+    }
+}
+
+extension BrandList {
+    init<Data: RandomAccessCollection, Row: View>(_ data: Data, @ViewBuilder row: @escaping (Data.Element) -> Row)
+    where Data.Element: Identifiable, Content == ForEach<Data, Data.Element.ID, Row> {
+        self.init { ForEach(data, content: row) }
+    }
+
+    init<Data: RandomAccessCollection, ID: Hashable, Row: View>(_ data: Data, id: KeyPath<Data.Element, ID>, @ViewBuilder row: @escaping (Data.Element) -> Row)
+    where Content == ForEach<Data, ID, Row> {
+        self.init { ForEach(data, id: id, content: row) }
+    }
+}

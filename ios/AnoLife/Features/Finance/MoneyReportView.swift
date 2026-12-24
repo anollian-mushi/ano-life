@@ -19,7 +19,7 @@ struct MoneyReportView: View {
     var body: some View {
         let entries = transactions.map(\.entry)
         let report = MoneyReport(entries: entries, currency: currency, period: Calendar.current.dateInterval(of: .month, for: month))
-        List {
+        BrandList {
             Section {
                 MonthPicker(month: $month)
                 LabeledContent("Income", value: report.income.money(currency))
