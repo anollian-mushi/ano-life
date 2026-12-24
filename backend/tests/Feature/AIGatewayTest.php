@@ -91,6 +91,12 @@ test('when every provider fails the user is told about each', function () {
     expect(AIUsage::pluck('result')->all())->toBe(['timeout', 'no_credit']);
 });
 
+test('a wrong key is named as the problem', function () {
+    signIn();
+    Http::fake(['generativelanguage.googleapis.com/*' => Http::response(['error' => ['code' => 400, 'details' => [['reason' => 'API_KEY_INVALID']]]], 400)]);
+    ask()->assertStatus(502)->assertJsonPath('error.providers.gemini', 'key_refused');
+});
+
 test('a refusal over the content is not worked around', function () {
     signIn();
     Http::fake(['generativelanguage.googleapis.com/*' => Http::response(['promptFeedback' => ['blockReason' => 'SAFETY']])]);

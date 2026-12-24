@@ -44,7 +44,9 @@ abstract class HttpProvider implements AIProvider
             throw new ProviderException('timeout');
         }
         if (! $response->successful()) {
-            throw ProviderException::fromStatus($response->status());
+            // Google answers 400, not 401, to a key that is wrong.
+            $isBadKey = in_array('API_KEY_INVALID', (array) $response->json('error.details.*.reason'), true);
+            throw $isBadKey ? new ProviderException('key_refused', $response->status()) : ProviderException::fromStatus($response->status());
         }
         $body = $response->json();
 
