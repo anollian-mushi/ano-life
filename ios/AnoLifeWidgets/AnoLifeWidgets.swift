@@ -47,7 +47,7 @@ struct SnapshotProvider: TimelineProvider {
         let hours = isHourly ? (1...24).map { thisHour.addingTimeInterval(Double($0) * 3600) } : []
         let snapshot = current()
         let ends = (snapshot?.events ?? []).map(\.end).filter { $0 > now }.prefix(20)
-        let reminders = (snapshot?.reminders ?? []).map(\.date).filter { $0 > now }
+        let reminders = (snapshot?.reminders ?? []).flatMap { [$0.date, $0.end].compactMap { $0 } }.filter { $0 > now }
         completion(Timeline(entries: ([now] + Set(midnights + ends + reminders + hours).sorted()).map { SnapshotEntry(date: $0, snapshot: snapshot) }, policy: .atEnd))
     }
 

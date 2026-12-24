@@ -191,12 +191,15 @@ final class AppServicesTests: XCTestCase {
     func testLockScreenRemindersNeverShowAmounts() async throws {
         let money = MoneyStore(context: controller.container.viewContext)
         try store.create(TaskDraft(title: "Call the bank", reminderAt: Date(timeIntervalSinceNow: 3600)))
+        try ActivityStore(context: controller.container.viewContext)
+            .create(ActivityDraft(title: "Read", start: Date(timeIntervalSinceNow: 1800), end: Date(timeIntervalSinceNow: 5400), reminderMinutes: 5))
         for days in [-5, 5] {
             try money.save(nil, direction: .lent, person: "Asha", amount: 61234, currency: "TZS", startedAt: Date(timeIntervalSinceNow: -30 * 86_400),
                            dueAt: Planner.move(Date(), byDays: days), interest: .none, remindDaysBefore: 2, affectsBalance: false, notes: "")
         }
         await settle()
         let items = try XCTUnwrap(exchange.snapshot()?.reminders)
+        XCTAssertEqual(items.filter { $0.kind == "activity" }.map(\.title), ["Read"], "Listed once, with its times")
         XCTAssertEqual(items.first?.title, "Asha owes you: overdue")
         XCTAssertEqual(items.first?.isOverdue, true)
         XCTAssertTrue(items.contains { $0.title == "Call the bank" })
@@ -206,10 +209,10 @@ final class AppServicesTests: XCTestCase {
         defaults.set(false, forKey: SettingsKey.remindersShowTitles)
         await settle()
         let hidden = try XCTUnwrap(exchange.snapshot()?.reminders)
-        XCTAssertFalse(hidden.contains { $0.title.contains("Asha") || $0.title.contains("bank") })
+        XCTAssertFalse(hidden.contains { $0.title.contains("Asha") || $0.title.contains("bank") || $0.title == "Read" })
         defaults.set(false, forKey: SettingsKey.remindersEnabled)
         await settle()
-        XCTAssertEqual(exchange.snapshot()?.reminders, [])
+        XCTAssertEqual(exchange.snapshot()?.reminders?.map(\.kind), ["activity"])
     }
 
     func testTurningRemindersOffCancelsThem() async throws {
@@ -266,6 +269,9 @@ final class AppServicesTests: XCTestCase {
         try attach("lock-tasks-circle", circle, LockTasksView(snapshot: lock, date: now, shape: .circle))
         try attach("lock-tasks", wide, LockTasksView(snapshot: lock, date: now, shape: .rectangle))
         try attach("lock-reminders", wide, LockRemindersView(snapshot: lock, date: now, shape: .rectangle))
+        let plan = WidgetSnapshot(openTasks: [], completions: [], reminders: [
+            .init(kind: "activity", title: "Read a chapter of the new book", date: now.addingTimeInterval(60), end: now.addingTimeInterval(3660))])
+        try attach("lock-plan", wide, LockRemindersView(snapshot: plan, date: now, shape: .rectangle))
         try attach("lock-weather-circle", circle, LockWeatherView(report: report, date: now, shape: .circle))
         try attach("lock-weather", wide, LockWeatherView(report: report, date: now, shape: .rectangle))
         try attach("widget-setup", CGSize(width: 158, height: 158), WidgetUnavailableView())

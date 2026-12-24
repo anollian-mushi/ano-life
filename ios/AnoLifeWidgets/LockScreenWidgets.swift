@@ -21,8 +21,8 @@ struct LockRemindersWidget: Widget {
             LockContent(entry: entry) { LockRemindersView(snapshot: $0, date: entry.date, shape: $1) }
                 .widgetURL(URL(string: "anolife://day"))
         }
-        .configurationDisplayName("Reminders")
-        .description("Your next reminders, including loans and payments. Amounts are never shown.")
+        .configurationDisplayName("Coming up")
+        .description("Your next plan or reminder, including loans and payments. Amounts are never shown.")
         .supportedFamilies([.accessoryRectangular, .accessoryInline])
     }
 }

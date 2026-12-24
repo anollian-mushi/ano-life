@@ -53,5 +53,8 @@ final class WeatherTests: XCTestCase {
         snapshot.reminders = [item("late loan", -90_000, overdue: true), item("past", -10), item("next", 10), item("later", 500)]
         XCTAssertEqual(snapshot.reminders(at: now).map(\.title), ["late loan", "next", "later"])
         XCTAssertEqual(snapshot.reminders(at: now.addingTimeInterval(20)).map(\.title), ["late loan", "later"])
+        snapshot.reminders = [.init(kind: "activity", title: "Read", date: now.addingTimeInterval(-60), end: now.addingTimeInterval(60))]
+        XCTAssertEqual(snapshot.reminders(at: now).count, 1, "Shown until it ends")
+        XCTAssertEqual(snapshot.reminders(at: now.addingTimeInterval(60)).count, 0)
     }
 }
