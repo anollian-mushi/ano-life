@@ -88,7 +88,7 @@ struct SectionArt: View {
     private var mind: some View {
         Color(rgb: palette.mind[0]).overlay {
             GeometryReader { area in
-                Circle().fill(Color(rgb: palette.mind[1]).opacity(0.3)).frame(width: 330, height: 330).position(x: 0, y: area.size.height * 0.42)
+                Circle().fill(Color(rgb: palette.mind[1]).opacity(0.3)).frame(width: 330, height: 330).position(x: 0, y: 185)
                 Circle().fill(Color(rgb: palette.gold).opacity(0.16)).frame(width: 340, height: 340).position(x: area.size.width, y: area.size.height * 0.98)
             }
         }
@@ -117,11 +117,20 @@ private struct SectionHeader: ViewModifier {
 
 private struct SectionBar: ViewModifier {
     let section: AnoSection
+    let title: String
     @Environment(\.palette) private var palette
 
     func body(content: Content) -> some View {
         content
+            .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .principal) {
+                    Text(title).font(.brand(17, relativeTo: .headline)).lineLimit(1)
+                        .foregroundStyle(section == .funds ? Color(rgb: palette.ink) : .white)
+                        .accessibilityAddTraits(.isHeader)
+                }
+            }
             .toolbarBackground(SectionArt.top(section, palette), for: .navigationBar)
             .toolbarBackground(.visible, for: .navigationBar)
             .toolbarColorScheme(section == .funds && !palette.hasDarkFunds ? .light : .dark, for: .navigationBar)
@@ -129,15 +138,26 @@ private struct SectionBar: ViewModifier {
     }
 }
 
+private struct OptionalSectionBar: ViewModifier {
+    let section: AnoSection
+    let title: String?
+
+    func body(content: Content) -> some View {
+        if let title { content.sectionBar(section, title) } else { content }
+    }
+}
+
 extension View {
     func sectionHeader(_ section: AnoSection) -> some View { modifier(SectionHeader(section: section)) }
     /// The navigation bar in the section's colour, and its tint.
-    func sectionBar(_ section: AnoSection) -> some View { modifier(SectionBar(section: section)) }
+    func sectionBar(_ section: AnoSection, _ title: String) -> some View { modifier(SectionBar(section: section, title: title)) }
 }
 
 /// A section's first screen: the coloured top scrolls away with the content.
 struct SectionPage<Header: View, Content: View>: View {
     let section: AnoSection
+    /// Nil when the screen around it sets the bar.
+    let title: String?
     @ViewBuilder var header: Header
     @ViewBuilder var content: Content
 
@@ -153,7 +173,7 @@ struct SectionPage<Header: View, Content: View>: View {
             }
         }
         .background(Theme.page)
-        .sectionBar(section)
+        .modifier(OptionalSectionBar(section: section, title: title))
     }
 }
 

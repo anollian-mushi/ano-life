@@ -16,14 +16,13 @@ struct DashboardView: View {
         // Re-evaluated every minute so the greeting and "today" stay correct.
         TimelineView(.everyMinute) { timeline in
             let sections = DashboardLayout(storedValue: layout).visibleSections
-            SectionPage(section: .home) {
+            SectionPage(section: .home, title: "AnoLife") {
                 HomeHeader(now: timeline.date, name: displayName, showsPrayer: faithIsOn && sections.contains(.faith))
             } content: {
                 QuickWrite()
                 ForEach(sections) { section in card(section, now: timeline.date) }
             }
         }
-        .navigationTitle("AnoLife")
         .toolbar {
             ToolbarItem(placement: .topBarLeading) {
                 NavigationLink {

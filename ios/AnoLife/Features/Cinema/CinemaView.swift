@@ -24,8 +24,7 @@ struct CinemaView: View {
         // A cinema is dark, in every set and in light mode too.
         .environment(\.colorScheme, .dark)
         .searchable(text: $query, prompt: "Search movies")
-        .navigationTitle("AnoCinema")
-        .sectionBar(.cinema)
+        .sectionBar(.cinema, "AnoCinema")
         .toolbar {
             ToolbarItem(placement: .topBarLeading) {
                 NavigationLink { CinemaSettingsView() } label: { Label("AnoCinema settings", systemImage: "slider.horizontal.3") }

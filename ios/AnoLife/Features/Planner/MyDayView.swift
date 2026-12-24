@@ -32,8 +32,7 @@ struct MyDayView: View {
             .contentMargins(.top, Theme.Spacing.small, for: .scrollContent)
         }
         .background(Theme.page)
-        .navigationTitle("AnoDay")
-        .sectionBar(.day)
+        .sectionBar(.day, "AnoDay")
     }
 }
 
@@ -74,10 +73,10 @@ private struct DaySky: View {
         let progress = isNight ? (hour >= 18 ? hour - 18 : hour + 6) / 12 : (hour - 6) / 12
         return GeometryReader { area in
             // Kept in the right part, clear of the weekday.
-            let x = area.size.width * (0.66 + 0.28 * progress), y = 34 - 22 * sin(progress * .pi)
+            let x = area.size.width * (0.66 + 0.28 * progress), y = 46 - 18 * sin(progress * .pi)
             Circle().fill(Color(rgb: 0xFFF3C4)).frame(width: isNight ? 34 : 44)
                 .overlay { if isNight { Circle().fill(Color(rgb: 0xE3D9AE)).frame(width: 9).offset(x: 6, y: -5) } }
-                .background { Circle().fill(Color(rgb: 0xFFE9A8).opacity(0.25)).frame(width: 78, height: 78) }
+                .background { Circle().fill(Color(rgb: 0xFFE9A8).opacity(0.25)).frame(width: 68, height: 68) }
                 .position(x: x, y: y)
         }
         .frame(height: 60)
