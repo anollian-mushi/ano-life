@@ -12,7 +12,8 @@ Requests carry no personal information, cookies or identifiers.
 ## Packs
 
 Each pack has lessons, cards, a quiz and sources. On 2026-12-24 the Catechism numbers in the faith pack
-were compared with the Vatican's online text, and the main dates in the history pack with Wikipedia.
+were compared with the Vatican's online text, and the main dates in the history pack with Wikipedia
+(Ghana's independence with the [Ghana Independence Act 1957](https://www.legislation.gov.uk/ukpga/Eliz2/5-6/6)).
 The other packs were written from general knowledge and have not been reviewed by an expert. `LearningPack.problems` is
 tested for every pack. Identifiers are derived from the pack, so adding one twice never makes copies.
 To add a pack, put a JSON file in the folder; do not reorder cards in an existing one, because their

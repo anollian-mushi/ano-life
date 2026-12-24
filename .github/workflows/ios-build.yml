@@ -3,7 +3,7 @@ name: iOS build (unsigned)
 on:
   push:
     branches: [main, 'claude/**']
-    paths-ignore: [backend/**, docs/**, .github/workflows/backend-test.yml]
+    paths-ignore: [backend/**, docs/**, '*.md', .github/workflows/backend-test.yml]
   workflow_dispatch:
     inputs:
       scheme:
