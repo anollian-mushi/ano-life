@@ -42,6 +42,7 @@ struct AmountField: View {
     let title: String
     @Binding var text: String
     var currency: String?
+    @FocusState private var isFocused: Bool
 
     var body: some View {
         // Not a LabeledContent: that adds its title to each part, so VoiceOver said it twice.
@@ -49,10 +50,22 @@ struct AmountField: View {
             Text(title).accessibilityHidden(true)
             TextField("0", text: $text)
                 .keyboardType(.decimalPad)
+                .focused($isFocused)
                 .multilineTextAlignment(.trailing)
                 .accessibilityLabel(title)
                 .accessibilityHint(currency ?? "")
-            if let currency { Text(currency).foregroundStyle(.secondary).accessibilityHidden(true) }
+            if let currency { Text(currency).foregroundStyle(Color.secondary).accessibilityHidden(true) }
+        }
+        .contentShape(Rectangle())
+        .onTapGesture { isFocused = true }
+        // The number keyboard has no return key. Only the active field adds the button.
+        .toolbar {
+            if isFocused {
+                ToolbarItemGroup(placement: .keyboard) {
+                    Spacer()
+                    Button("Done") { isFocused = false }
+                }
+            }
         }
     }
 }

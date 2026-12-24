@@ -65,7 +65,7 @@ struct PlanView: View {
             task.dueDate.map { Calendar.current.isDate($0, inSameDayAs: date) } ?? false
         })
         if planned.isEmpty && due.isEmpty {
-            Text(emptyText).foregroundStyle(.secondary)
+            Text(emptyText).foregroundStyle(Color.secondary)
         }
         ForEach(planned) { activity in
             ActivityRow(activity: activity) { activityEditor = .existing(activity) } onAction: { action in
@@ -105,7 +105,7 @@ private struct ActivityRow: View {
                     Text(activity.title)
                         .strikethrough(activity.isCompleted)
                         .foregroundStyle(activity.isCompleted ? Color.secondary : Color.primary)
-                    Text(detail).font(.footnote).foregroundStyle(.secondary)
+                    Text(detail).font(.footnote).foregroundStyle(Color.secondary)
                 }
                 .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
                 .contentShape(Rectangle())

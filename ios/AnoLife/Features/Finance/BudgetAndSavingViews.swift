@@ -32,7 +32,7 @@ struct BudgetListView: View {
                         Button("Delete", systemImage: "trash", role: .destructive) { perform { try $0.delete(budget) } }
                     }
                 }
-                if shown.isEmpty { Text("No budgets yet").foregroundStyle(.secondary) }
+                if shown.isEmpty { Text("No budgets yet").foregroundStyle(Color.secondary) }
             }
             Section {
                 SuggestionField(title: "Category", text: $category,
@@ -85,7 +85,7 @@ struct SavingListView: View {
                             }
                         }
                 }
-                if savings.isEmpty { Text("No savings goals yet").foregroundStyle(.secondary) }
+                if savings.isEmpty { Text("No savings goals yet").foregroundStyle(Color.secondary) }
             } footer: {
                 Text("Money you set aside stays part of your recorded balance.")
             }
@@ -106,7 +106,7 @@ private struct SavingSummary: View {
             Text(saving.title)
             ProgressView(value: saving.progress).tint(Theme.highlight)
             Text("\(saving.saved.money(saving.currency)) of \(saving.target.money(saving.currency))")
-                .font(.footnote).foregroundStyle(.secondary)
+                .font(.footnote).foregroundStyle(Color.secondary)
         }
         .accessibilityElement(children: .combine)
     }
@@ -146,7 +146,7 @@ private struct SavingDetailView: View {
                         LabeledContent(item.date?.formatted(date: .abbreviated, time: .omitted) ?? "",
                                        value: (item.amount < 0 ? "" : "+") + item.amount.money(saving.currency))
                     }
-                    if saving.history.isEmpty { Text("Nothing yet").foregroundStyle(.secondary) }
+                    if saving.history.isEmpty { Text("Nothing yet").foregroundStyle(Color.secondary) }
                 }
             }
             .navigationTitle(saving.title)

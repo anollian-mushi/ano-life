@@ -179,6 +179,8 @@ final class AnoLifeUITests: XCTestCase {
         let start = app.textFields["Start with"]
         XCTAssertTrue(start.waitForExistence(timeout: 5))
         type("1000000", into: start)
+        app.buttons["Done"].tap()
+        XCTAssertTrue(app.staticTexts["Paid in"].waitForExistence(timeout: 5))
         attachScreenshot(app, "simulator")
     }
 
@@ -198,10 +200,10 @@ final class AnoLifeUITests: XCTestCase {
         app.buttons["Flashcards"].tap()
         app.buttons["Add card"].tap()
         // A field that can grow is a text view for XCTest.
-        let front = app.descendants(matching: .any).matching(NSPredicate(format: "placeholderValue == 'Front of the card'")).firstMatch
+        let front = app.descendants(matching: .any)["cardFront"].firstMatch
         XCTAssertTrue(front.waitForExistence(timeout: 5))
         type("Capital of Tanzania?", into: front)
-        let back = app.descendants(matching: .any).matching(NSPredicate(format: "placeholderValue == 'Back of the card'")).firstMatch
+        let back = app.descendants(matching: .any)["cardBack"].firstMatch
         type("Dodoma", into: back)
         app.buttons["Save"].tap()
         let review = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Review now'")).firstMatch

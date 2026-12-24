@@ -126,7 +126,7 @@ private struct SubjectDetailView: View {
                         runningSubject = subject.id?.uuidString ?? ""
                     }
                 } else {
-                    Text("A session is running for another subject.").foregroundStyle(.secondary)
+                    Text("A session is running for another subject.").foregroundStyle(Color.secondary)
                     Button("Discard that session", role: .destructive) { runningSubject = "" }
                 }
                 Stepper("\(minutes) minutes", value: $minutes, in: 5...600, step: 5)

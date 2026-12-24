@@ -16,6 +16,7 @@ struct MyDayView: View {
             case .goals: GoalListView()
             }
         }
+        .contentMargins(.top, Theme.Spacing.small, for: .scrollContent)
         .safeAreaInset(edge: .top) {
             Picker("Page", selection: $page) {
                 ForEach(Page.allCases) { Text($0.rawValue).tag($0) }

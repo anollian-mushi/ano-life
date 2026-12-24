@@ -34,7 +34,7 @@ struct MoneyReportView: View {
                             .accessibilityHidden(true)
                     }
                 }
-                if report.expensesByCategory.isEmpty { Text("No expenses this month").foregroundStyle(.secondary) }
+                if report.expensesByCategory.isEmpty { Text("No expenses this month").foregroundStyle(Color.secondary) }
             }
             Section("Last six months") {
                 Chart(bars(entries)) { bar in

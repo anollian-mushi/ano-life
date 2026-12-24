@@ -42,7 +42,7 @@ struct ReminderSettingsView: View {
             } else if status == .notDetermined {
                 Section {
                     Text("AnoLife asks for permission when you set your first reminder.")
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Color.secondary)
                 }
             }
         }
