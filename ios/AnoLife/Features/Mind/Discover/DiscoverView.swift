@@ -41,7 +41,7 @@ struct DiscoverView: View {
             } header: {
                 Text("Learning packs")
             } footer: {
-                Text("They work without internet. Written for AnoLife, with sources in every lesson. If something looks wrong, check the source and edit your copy.")
+                Text("They work without internet. Written for AnoLife, with the sources listed in every pack. If something looks wrong, check the source and edit your copy.")
             }
             Section {
                 Button("Import a deck", systemImage: "square.and.arrow.down") { isImporting = true }

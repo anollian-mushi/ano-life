@@ -188,7 +188,7 @@ final class AnoLifeUITests: XCTestCase {
         let app = launch()
         app.tabBars.buttons["AnoMind"].tap()
         app.buttons["Discover"].tap()
-        let pack = app.buttons.matching(NSPredicate(format: "label CONTAINS 'history'")).firstMatch
+        let pack = app.buttons.matching(NSPredicate(format: "label CONTAINS 'lessons' AND label CONTAINS[c] 'history'")).firstMatch
         XCTAssertTrue(pack.waitForExistence(timeout: 5))
         attachScreenshot(app, "discover")
         pack.tap()

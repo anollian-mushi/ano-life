@@ -72,7 +72,7 @@ struct MoneyWidgetView: View {
             HStack {
                 Text(topic.title).font(.caption.weight(.semibold)).foregroundStyle(WidgetStyle.accent)
                 Spacer()
-                if isWide { Text(date, format: .dateTime.month(.wide)).font(.caption).foregroundStyle(.secondary) }
+                if isWide && topic.isMonthly { Text(date, format: .dateTime.month(.wide)).font(.caption).foregroundStyle(.secondary) }
             }
             if let finance = snapshot.finance {
                 let lines = finance.lines(topic)
@@ -108,7 +108,14 @@ struct MoneyWidgetView: View {
                 value(line, .footnote)
             }
             if let progress = line.progress {
-                ProgressView(value: min(1, max(0, progress))).tint(line.isWarning ? .red : WidgetStyle.highlight)
+                // Plain shapes, which every widget style and the test pictures can draw.
+                Capsule().fill(.quaternary).frame(height: 5)
+                    .overlay {
+                        Capsule().fill(line.isWarning ? Color.red : WidgetStyle.highlight)
+                            .scaleEffect(x: min(1, max(0, progress)), anchor: .leading)
+                    }
+                    .clipShape(Capsule())
+                    .accessibilityHidden(true)
             }
         }
         .accessibilityElement(children: .combine)
