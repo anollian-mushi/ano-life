@@ -14,21 +14,42 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # A commit message with, for example, [test: core screens-2] runs only those groups while work
+  # is in progress. Without it everything runs, which is required before a version is given out.
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      groups: ${{ steps.choose.outputs.groups }}
+    steps:
+      - id: choose
+        env:
+          MESSAGE: ${{ github.event.head_commit.message }}
+          GROUPS_LIST: |
+            core: AnoLifeTests
+            screens-1: testBackupScreenOpens testAddingALearningPack testEveryTabOpens testSwitchingThemes testTaskSurvivesRestart
+            screens-2: testRecordingAnExpense testLendingMoney
+            screens-5: testPlanningAnActivityAndAGoal testWritingANoteAndReviewingACard
+            screens-3: testOpeningAnoDayAgainAndAgain testTickingAndUntickingATask testReminderAsksForPermissionAfterExplaining
+            screens-4: testRatingAMovieAndVotingOnANight testChoosingATownForWeather
+            screens-6: testPrayerPracticeAndIntention
+        run: |
+          only=$(grep -oE '\[test: [a-z0-9 -]+\]' <<<"$MESSAGE" | head -1 | sed -E 's/\[test: |\]//g' || true)
+          chosen=$(sed -E 's/^([^:]+): (.*)$/\1\t\2/' <<<"$GROUPS_LIST" | jq -Rnc --arg only "$only" '
+            [inputs | select(length > 0) | split("\t") | {group: .[0], tests: .[1]}
+             | select($only == "" or (.group | IN($only | split(" ")[])))]')
+          [ "$chosen" != "[]" ] || { echo "No such group: $only"; exit 1; }
+          echo "groups=$chosen" | tee -a "$GITHUB_OUTPUT"
+
   test:
-    name: test ${{ matrix.group }} (iPhone 12, ${{ matrix.runner }})
-    # Small groups run side by side, so one stuck test cannot hold up the others.
-    # Apple silicon Macs run the simulator better, but jobs for them often never got a Mac.
+    name: test ${{ matrix.group }}
+    needs: plan
+    # Small groups run side by side, so one stuck test cannot hold up the others. Apple silicon
+    # Macs run the simulator better, but jobs for them often never got a Mac.
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - { group: core, runner: macos-26-intel, tests: AnoLifeTests }
-          - { group: screens-1, runner: macos-26-intel, tests: testBackupScreenOpens testAddingALearningPack testEveryTabOpens testSwitchingThemes testTaskSurvivesRestart }
-          - { group: screens-2, runner: macos-26-intel, tests: testRecordingAnExpense testLendingMoney }
-          - { group: screens-5, runner: macos-26-intel, tests: testPlanningAnActivityAndAGoal testWritingANoteAndReviewingACard }
-          - { group: screens-3, runner: macos-26-intel, tests: testOpeningAnoDayAgainAndAgain testTickingAndUntickingATask testReminderAsksForPermissionAfterExplaining }
-          - { group: screens-4, runner: macos-26-intel, tests: testRatingAMovieAndVotingOnANight testChoosingATownForWeather }
-    runs-on: ${{ matrix.runner }}
+        include: ${{ fromJSON(needs.plan.outputs.groups) }}
+    runs-on: macos-26-intel
     timeout-minutes: 45
     env:
       DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
@@ -71,13 +92,13 @@ jobs:
         continue-on-error: true
         uses: actions/upload-artifact@v6
         with:
-          name: screenshots-${{ matrix.group }}-${{ matrix.runner }}
+          name: screenshots-${{ matrix.group }}
           path: build/screenshots
       - name: Upload results
         if: always()
         uses: actions/upload-artifact@v6
         with:
-          name: test-results-${{ matrix.group }}-${{ matrix.runner }}
+          name: test-results-${{ matrix.group }}
           path: |
             build/TestResults.xcresult
             build/test.log

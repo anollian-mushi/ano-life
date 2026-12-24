@@ -12,7 +12,7 @@ Early development: Milestone 7 of 10.
 | On-device storage (Core Data) | Built |
 | AnoDay: plan by day and week, tasks (repeating, categories, search), goals | Built (Milestone 4) |
 | Home with sections you can hide and reorder | Built |
-| Spirituality section | Not built (rest of Milestone 4) |
+| AnoFaith: practices, intentions, journal, reading; can be switched off | Written; being tested |
 | Backup to a chosen folder (such as iCloud Drive), restore, undo restore | Built; confirmed on an iPhone 12 with iCloud Drive |
 | Live iCloud sync | Deferred: needs the paid Apple Developer Program |
 | Today and Tasks widgets, task reminders | Built; widgets confirmed on an iPhone 12, reminders not yet reported |
@@ -20,7 +20,7 @@ Early development: Milestone 7 of 10.
 | Learning widget | Built |
 | Lock Screen widgets: tasks, reminders, weather | Built; not yet tried on an iPhone |
 | Weather | Built; not yet tried on an iPhone |
-| Quote widget | Not built |
+| Quote widget | Written; being tested |
 | AnoFunds: transactions, budgets, savings, investments, reports, simulator | Built (Milestone 5) |
 | Password-locked backups | Built |
 | Discover: learning packs, trivia, daily article, deck import | Built |

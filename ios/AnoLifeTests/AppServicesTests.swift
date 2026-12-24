@@ -188,6 +188,23 @@ final class AppServicesTests: XCTestCase {
         XCTAssertEqual(notifications.requests.count, 0)
     }
 
+    func testPracticeReminders() async throws {
+        let faith = FaithStore(context: controller.container.viewContext)
+        let practice = try faith.save(nil, title: "Rosary", weekdays: Practice.everyDay, reminderMinute: 1439)
+        await settle()
+        XCTAssertGreaterThanOrEqual(notifications.requests.count, 6)
+        XCTAssertEqual(notifications.requests.values.first?.content.title, "Rosary")
+        let before = notifications.requests.count
+        try faith.toggle(practice, on: Date(timeIntervalSinceNow: 86_400))
+        await settle()
+        XCTAssertEqual(notifications.requests.count, before - 1, "A day that is done needs no reminder")
+
+        defaults.set(false, forKey: SettingsKey.faithEnabled)
+        await settle()
+        XCTAssertEqual(notifications.requests.count, 0, "Switched off")
+        XCTAssertFalse(exchange.snapshot()?.reminders?.contains { $0.title == "Rosary" } ?? true)
+    }
+
     func testLockScreenRemindersNeverShowAmounts() async throws {
         let money = MoneyStore(context: controller.container.viewContext)
         try store.create(TaskDraft(title: "Call the bank", reminderAt: Date(timeIntervalSinceNow: 3600)))
@@ -256,6 +273,13 @@ final class AppServicesTests: XCTestCase {
             let cinema = WidgetSnapshot(openTasks: [], completions: [], cinema: .init(
                 watchlistCount: 12, featured: "The Lighthouse Keeper", reason: "Because you like Drama", nights: nights))
             try attach(name, small, CinemaWidgetView(snapshot: cinema, date: now))
+        }
+        // The longest one of each kind.
+        for (name, topic) in [("quote", Quote.Topic.everyday), ("quote-bible", .scripture)] {
+            let quote = try XCTUnwrap(Quote.all(topic).max { $0.text.count < $1.text.count })
+            try attach("widget-\(name)", small, QuoteWidgetView(quote: quote))
+            try attach("widget-\(name)-medium", medium, QuoteWidgetView(quote: quote))
+            try attach("lock-\(name)", CGSize(width: 192, height: 96), QuoteWidgetView(quote: quote, isOnLockScreen: true))
         }
         let hour = Calendar.current.dateInterval(of: .hour, for: now)?.start ?? now
         let report = WeatherReport(place: "Dodoma", timeZone: TimeZone.current.identifier, fetchedAt: now,

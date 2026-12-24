@@ -41,9 +41,10 @@ struct BackupService {
             settings: .init(displayName: defaults.string(forKey: SettingsKey.displayName) ?? "",
                             appearance: defaults.string(forKey: SettingsKey.appearance) ?? AppearancePreference.system.rawValue,
                             dashboard: defaults.string(forKey: SettingsKey.dashboard),
-                            currency: defaults.string(forKey: SettingsKey.currency)),
+                            currency: defaults.string(forKey: SettingsKey.currency),
+                            faith: defaults.object(forKey: SettingsKey.faithEnabled) as? Bool),
             tasks: tasks, activities: activities, goals: goals, money: try makeMoney(now: now), mind: try makeMind(now: now),
-            cinema: try makeCinema(now: now))
+            cinema: try makeCinema(now: now), faith: try makeFaith(now: now))
     }
 
     /// Replaces all current data with the document's.
@@ -63,6 +64,7 @@ struct BackupService {
             try replaceMoney(with: document.money)
             try replaceMind(with: document.mind)
             try replaceCinema(with: document.cinema)
+            try replaceFaith(with: document.faith)
             for saved in document.tasks {
                 let task = TaskRecord(context: context)
                 task.id = saved.id
@@ -123,6 +125,7 @@ struct BackupService {
         defaults.set(AppearancePreference(storedValue: document.settings.appearance).rawValue, forKey: SettingsKey.appearance)
         if let dashboard = document.settings.dashboard { defaults.set(dashboard, forKey: SettingsKey.dashboard) }
         if let currency = document.settings.currency { defaults.set(currency, forKey: SettingsKey.currency) }
+        if let faith = document.settings.faith { defaults.set(faith, forKey: SettingsKey.faithEnabled) }
         return safetyCopy
     }
 

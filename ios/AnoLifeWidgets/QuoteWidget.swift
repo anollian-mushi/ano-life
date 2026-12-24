@@ -1,0 +1,58 @@
+import AnoCore
+import AppIntents
+import SwiftUI
+import WidgetKit
+
+enum QuoteTopic: String, AppEnum {
+    case everyday, scripture
+
+    static let typeDisplayRepresentation: TypeDisplayRepresentation = "Quotes"
+    static let caseDisplayRepresentations: [QuoteTopic: DisplayRepresentation] = [.everyday: "Writers and thinkers", .scripture: "The Bible"]
+
+    var topic: Quote.Topic { self == .scripture ? .scripture : .everyday }
+}
+
+struct QuoteWidgetSettings: WidgetConfigurationIntent {
+    static let title: LocalizedStringResource = "Quote of the day"
+    static let description = IntentDescription("Choose where the quotes come from.")
+
+    @Parameter(title: "From", default: .everyday) var from: QuoteTopic
+}
+
+struct QuoteEntry: TimelineEntry {
+    let date: Date
+    let quote: Quote
+}
+
+struct QuoteProvider: AppIntentTimelineProvider {
+    func placeholder(in context: Context) -> QuoteEntry { entry(.everyday, Date()) }
+
+    func snapshot(for configuration: QuoteWidgetSettings, in context: Context) async -> QuoteEntry { entry(configuration.from, Date()) }
+
+    /// A new quote at every midnight for a week.
+    func timeline(for configuration: QuoteWidgetSettings, in context: Context) async -> Timeline<QuoteEntry> {
+        let now = Date(), calendar = Calendar.current
+        let days = (1...7).compactMap { calendar.date(byAdding: .day, value: $0, to: calendar.startOfDay(for: now)) }
+        return Timeline(entries: ([now] + days).map { entry(configuration.from, $0) }, policy: .atEnd)
+    }
+
+    private func entry(_ from: QuoteTopic, _ date: Date) -> QuoteEntry { QuoteEntry(date: date, quote: .ofTheDay(from.topic, on: date)) }
+}
+
+struct QuoteWidget: Widget {
+    var body: some WidgetConfiguration {
+        AppIntentConfiguration(kind: "QuoteWidget", intent: QuoteWidgetSettings.self, provider: QuoteProvider()) { entry in
+            QuoteWidgetContent(quote: entry.quote).containerBackground(.background, for: .widget)
+        }
+        .configurationDisplayName("Quote of the day")
+        .description("A new quote every day, without internet. Hold the widget and tap Edit Widget to choose where they come from.")
+        .supportedFamilies([.systemSmall, .systemMedium, .accessoryRectangular])
+    }
+}
+
+private struct QuoteWidgetContent: View {
+    @Environment(\.widgetFamily) private var family
+    let quote: Quote
+
+    var body: some View { QuoteWidgetView(quote: quote, isOnLockScreen: family == .accessoryRectangular) }
+}

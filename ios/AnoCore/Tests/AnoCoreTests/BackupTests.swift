@@ -37,9 +37,12 @@ final class BackupTests: XCTestCase {
         cinema.collections = [.init(id: UUID(), title: "c", createdAt: nil, movies: [movie])]
         cinema.nights = [.init(id: UUID(), title: "n", date: Date(), reminds: true, createdAt: nil, winner: candidate,
                                candidates: [.init(id: candidate, movie: movie, votes: 2)])]
+        var faith = BackupDocument.Faith()
+        faith.entries = [.init(id: UUID(), kind: "intention", title: "t", text: "x", source: "", date: Date(), completedAt: Date())]
+        faith.practices = [.init(id: UUID(), title: "p", weekdays: 3, reminderMinute: 1439, createdAt: nil, doneDays: [Date()])]
         return BackupDocument(createdAt: Date(), appVersion: "0.1.0",
                               settings: .init(displayName: "Sam", appearance: "dark", dashboard: "tasks,-goals"), tasks: tasks ?? [task],
-                              activities: [activity], goals: [goal], money: money, mind: mind, cinema: cinema)
+                              activities: [activity], goals: [goal], money: money, mind: mind, cinema: cinema, faith: faith)
     }
 
     private func edited(_ change: (inout [String: Any]) -> Void) throws -> Data {
@@ -93,6 +96,13 @@ final class BackupTests: XCTestCase {
         document = sample()
         document.cinema.nights[0].winner = UUID()
         assertDecode(try document.encoded(), throws: .damaged)
+        document = sample()
+        document.faith.practices[0].weekdays = 0
+        assertDecode(try document.encoded(), throws: .damaged)
+        document = sample()
+        document.faith.entries[0].kind = "other"
+        assertDecode(try document.encoded(), throws: .damaged)
+        XCTAssertEqual(try BackupDocument.decode(edited { $0["version"] = 7; $0["faith"] = nil }).faith, .init(), "A 0.7 backup")
         task.priority = 7
         assertDecode(try sample(tasks: [task]).encoded(), throws: .damaged)
     }

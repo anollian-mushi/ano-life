@@ -114,6 +114,8 @@ final class AppServices: NSObject, ObservableObject {
             let due = try context.fetch(CardRecord.fetchRequest()).compactMap(\.dueAt)
             reviews = ReminderPlan.reviews(dueDates: due, hour: time / 60, minute: time % 60, now: Date())
         }
+        let faithIsOn = defaults.object(forKey: SettingsKey.faithEnabled) as? Bool ?? true
+        let practices = faithIsOn ? ReminderPlan.practices(try context.fetch(PracticeRecord.fetchRequest()).compactMap(\.practice), now: Date()) : []
         let loans = try context.fetch(LoanRecord.fetchRequest())
         let payments = try context.fetch(RepeatingRecord.fetchRequest())
         return tasks.compactMap { reminder(.task, $0.id, $0.title, $0.reminderAt) }
@@ -122,7 +124,7 @@ final class AppServices: NSObject, ObservableObject {
             + payments.compactMap { reminder(.payment, $0.id, $0.name, $0.reminderAt) }
             + loans.flatMap(\.reminders)
             + (try context.fetch(NightRecord.fetchRequest())).compactMap { reminder(.night, $0.id, $0.title, $0.reminderAt) }
-            + reviews
+            + reviews + practices
     }
 
     private func makeLearning(_ now: Date) throws -> WidgetSnapshot.Learning {
@@ -212,7 +214,9 @@ extension AppServices: UNUserNotificationCenterDelegate {
         _ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse,
         withCompletionHandler completionHandler: @escaping () -> Void
     ) {
-        Task { @MainActor in self.wantsMyDay = true }
+        // Prayer reminders belong to Home, not to AnoDay.
+        let isPractice = response.notification.request.identifier.hasPrefix("\(PlannedReminder.Kind.practice.rawValue)-")
+        if !isPractice { Task { @MainActor in self.wantsMyDay = true } }
         completionHandler()
     }
 }

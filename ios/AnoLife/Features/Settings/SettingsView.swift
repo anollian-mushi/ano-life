@@ -29,6 +29,7 @@ struct SettingsView: View {
                 NavigationLink("Widgets") { WidgetStatusView() }
                 NavigationLink("Weather") { WeatherView() }
                 NavigationLink("AnoCinema") { CinemaSettingsView() }
+                NavigationLink("AnoFaith") { FaithSettingsView() }
             }
             Section("Your data") {
                 NavigationLink("Backup and restore") { BackupView() }

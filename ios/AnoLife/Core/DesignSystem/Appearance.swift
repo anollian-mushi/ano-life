@@ -18,6 +18,8 @@ enum SettingsKey {
     /// Minutes after midnight.
     static let reviewReminderTime = "reviewReminderTime"
     static let defaultReviewReminderTime = 19 * 60
+    /// AnoFaith is optional. On unless switched off.
+    static let faithEnabled = "faithEnabled"
     static let weatherPlace = "weatherPlace"
     static let hidesPlots = "hidesPlots"
     static let sessionSubject = "sessionSubject"
