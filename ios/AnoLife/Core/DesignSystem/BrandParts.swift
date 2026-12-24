@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 /// The lower edge of the logo's panel: it rises towards the middle, like the pinched domino.
 struct HingeShape: Shape {
@@ -148,15 +149,20 @@ private struct SectionBar: ViewModifier {
     let detail: String?
     @Environment(\.palette) private var palette
 
+    private var width: CGFloat {
+        let font = UIFont(name: "Unbounded-Bold", size: 20) ?? .boldSystemFont(ofSize: 20)
+        let size = UIFontMetrics(forTextStyle: .headline).scaledFont(for: font, maximumPointSize: 25)
+        return min(240, ceil((title as NSString).size(withAttributes: [.font: size]).width) + 4)
+    }
+
     private var heading: some View {
         VStack(alignment: .leading, spacing: 1) {
             Text(title).font(.brand(detail == nil ? 20 : 18, relativeTo: .headline)).lineLimit(1).minimumScaleFactor(0.6)
             if let detail { Text(detail).font(.footnote.weight(.semibold)).lineLimit(1) }
         }
         .foregroundStyle(section == .funds ? Color(rgb: palette.ink) : .white)
-        .frame(width: detail == nil ? nil : 220, alignment: .leading)
-        // Bars offer their items too little room otherwise.
-        .fixedSize(horizontal: detail == nil, vertical: false)
+        // Bars give their items too little room, so the width is measured.
+        .frame(width: detail == nil ? width : 220, alignment: .leading)
         .padding(.leading, 4)
         .dynamicTypeSize(...DynamicTypeSize.xLarge)
         .accessibilityElement(children: .combine)

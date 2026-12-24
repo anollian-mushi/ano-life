@@ -147,7 +147,7 @@ private struct CinemaShortcuts: View {
     @FetchRequest(sortDescriptors: []) private var nights: FetchedResults<NightRecord>
 
     var body: some View {
-        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 12), count: 3), spacing: 12) {
+        TileLayout(minimum: 100, spacing: 12) {
             tile("Watchlist", "bookmark", movies.filter(\.isWatchlisted).count) { MovieLibraryView(shelf: .watchlist) }
             tile("Watched", "eye", movies.filter(\.isWatched).count) { MovieLibraryView(shelf: .watched) }
             tile("Favourites", "heart", movies.filter(\.isFavourite).count) { MovieLibraryView(shelf: .favourites) }
@@ -167,7 +167,7 @@ private struct CinemaShortcuts: View {
             }
             .frame(maxWidth: .infinity)
             .padding(.vertical, 14)
-            .background(Theme.card, in: RoundedRectangle(cornerRadius: Theme.cornerRadius))
+            .background(.white.opacity(0.1), in: RoundedRectangle(cornerRadius: Theme.cornerRadius))
             .accessibilityElement(children: .combine)
         }
         .buttonStyle(.plain)
