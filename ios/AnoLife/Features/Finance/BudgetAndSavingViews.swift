@@ -22,7 +22,7 @@ struct BudgetListView: View {
                     let used = spent[budget.category] ?? 0
                     VStack(alignment: .leading, spacing: 6) {
                         LabeledContent(budget.category, value: "\(used.money(currency)) of \(budget.amount.money(currency))")
-                        ProgressView(value: share(used, of: budget.amount)).tint(used > budget.amount ? .red : Theme.accent)
+                        ProgressView(value: share(used, of: budget.amount)).tint(used > budget.amount ? .red : Theme.highlight)
                         Text(used > budget.amount ? "\((used - budget.amount).money(currency)) over" : "\((budget.amount - used).money(currency)) left")
                             .font(.footnote)
                             .foregroundStyle(used > budget.amount ? Color.red : Color.secondary)
@@ -104,7 +104,7 @@ private struct SavingSummary: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(saving.title)
-            ProgressView(value: saving.progress).tint(Theme.accent)
+            ProgressView(value: saving.progress).tint(Theme.highlight)
             Text("\(saving.saved.money(saving.currency)) of \(saving.target.money(saving.currency))")
                 .font(.footnote).foregroundStyle(.secondary)
         }

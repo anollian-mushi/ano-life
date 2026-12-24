@@ -178,7 +178,7 @@ struct SimulatorView: View {
                     .foregroundStyle(by: .value("Series", "Paid in"))
             }
         }
-        .chartForegroundStyleScale(["Value": Theme.accent, "Paid in": Color.secondary])
+        .chartForegroundStyleScale(["Value": Theme.highlight, "Paid in": Color.secondary])
         .frame(height: 180)
         .padding(.vertical, Theme.Spacing.small)
     }

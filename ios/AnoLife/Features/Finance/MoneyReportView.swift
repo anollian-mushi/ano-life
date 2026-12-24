@@ -30,7 +30,7 @@ struct MoneyReportView: View {
                 ForEach(report.expensesByCategory) { item in
                     VStack(alignment: .leading, spacing: 6) {
                         LabeledContent(item.category.isEmpty ? "No category" : item.category, value: item.amount.money(currency))
-                        ProgressView(value: NSDecimalNumber(decimal: item.amount / report.expenses).doubleValue).tint(Theme.accent)
+                        ProgressView(value: NSDecimalNumber(decimal: item.amount / report.expenses).doubleValue).tint(Theme.highlight)
                             .accessibilityHidden(true)
                     }
                 }
@@ -42,7 +42,7 @@ struct MoneyReportView: View {
                         .foregroundStyle(by: .value("Kind", bar.kind))
                         .position(by: .value("Kind", bar.kind))
                 }
-                .chartForegroundStyleScale(["Income": Theme.accent, "Expenses": Color.orange])
+                .chartForegroundStyleScale(["Income": Color.teal, "Expenses": Theme.highlight])
                 .frame(height: 200)
                 .padding(.vertical, Theme.Spacing.small)
             }

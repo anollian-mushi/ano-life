@@ -4,6 +4,13 @@
 <dict>
 	<key>AppGroupIdentifier</key>
 	<string>group.$(APP_BUNDLE_ID)</string>
+	<key>UILaunchScreen</key>
+	<dict>
+		<key>UIColorName</key>
+		<string>LaunchBackground</string>
+		<key>UIImageName</key>
+		<string>BrandMark</string>
+	</dict>
 	<key>CFBundleURLTypes</key>
 	<array>
 		<dict>

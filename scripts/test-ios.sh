@@ -14,6 +14,20 @@ if [ -n "${SUITE:-}" ]; then ONLY=("-only-testing:$SUITE"); fi
 if [ "${SUITE:-}" != AnoLifeUITests ]; then swift test --package-path ios/AnoCore; fi
 
 mkdir -p build
+
+# If the app is busy for long, record what it is doing. Harmless when all is well.
+(
+  while sleep 10; do
+    for pid in $(pgrep -x AnoLife || true); do
+      cpu=$(ps -o %cpu= -p "$pid" | tr -d ' ' || true)
+      echo "$(date +%T) load $(sysctl -n vm.loadavg) app cpu ${cpu:-?}" >> build/activity.log
+      if [ "${cpu%%.*}" -ge 70 ] 2>/dev/null; then sample "$pid" 1 -file "build/sample-$(date +%H%M%S).txt" >/dev/null 2>&1 || true; fi
+    done
+  done
+) &
+WATCHER=$!
+trap 'kill $WATCHER 2>/dev/null || true' EXIT
+
 rm -rf "$RESULTS"
 xcodebuild test \
   -project ios/AnoLife.xcodeproj \

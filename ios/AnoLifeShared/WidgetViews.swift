@@ -5,8 +5,8 @@ import UIKit
 enum WidgetStyle {
     static let accent = Color(UIColor { traits in
         traits.userInterfaceStyle == .dark
-            ? UIColor(red: 0xA5 / 255, green: 0xA2 / 255, blue: 1, alpha: 1)
-            : UIColor(red: 0x3D / 255, green: 0x3A / 255, blue: 0xA8 / 255, alpha: 1)
+            ? UIColor(red: 0xE5 / 255, green: 0x94 / 255, blue: 0x1F / 255, alpha: 1)
+            : UIColor(red: 0x2E / 255, green: 0x25 / 255, blue: 0x90 / 255, alpha: 1)
     })
 }
 
