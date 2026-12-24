@@ -20,6 +20,10 @@ enum SettingsKey {
     static let defaultReviewReminderTime = 19 * 60
     /// AnoFaith is optional. On unless switched off.
     static let faithEnabled = "faithEnabled"
+    static let assistantEnabled = "assistantEnabled"
+    static let assistantProvider = "assistantProvider"
+    static let assistantModel = "assistantModel"
+    static let assistantFallback = "assistantFallback"
     static let weatherPlace = "weatherPlace"
     static let hidesPlots = "hidesPlots"
     static let sessionSubject = "sessionSubject"

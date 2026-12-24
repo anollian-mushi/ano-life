@@ -9,12 +9,16 @@ public struct Quote: Equatable, Sendable {
         case everyday, scripture
     }
 
+    /// What the Lock Screen shows in full.
+    public static let lockScreenLength = 95
+
     public var text: String
     public var source: String
 
     /// One for each calendar day. The list is used up before any comes back.
-    public static func ofTheDay(_ topic: Topic, on date: Date, calendar: Calendar = .current) -> Quote {
-        let list = all(topic)
+    /// `maximumLength` leaves out quotations that do not fit a small space.
+    public static func ofTheDay(_ topic: Topic, on date: Date, maximumLength: Int = .max, calendar: Calendar = .current) -> Quote {
+        let list = all(topic).filter { $0.text.count <= maximumLength }
         // Counted from a fixed day in the user's calendar, so it changes at local midnight.
         let start = calendar.date(from: DateComponents(year: 2026, month: 1, day: 1)) ?? .distantPast
         let day = calendar.dateComponents([.day], from: start, to: calendar.startOfDay(for: date)).day ?? 0

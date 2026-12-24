@@ -14,6 +14,14 @@ The provider keys exist only in the gateway's environment. The app holds one acc
 | `GET ai/providers`, `ai/models?provider=` | What can be chosen; model lists are kept for an hour |
 | `GET ai/usage` | Today's requests and tokens, and the limits |
 
+## In the app
+
+The sparkle button opens it from every tab. The address and access code are typed once in AnoAI settings and kept in
+the keychain, never in backups. Only https addresses are accepted. The user picks a task, may attach their own data
+(off by default) and can read exactly what will be sent. Money goes only as monthly totals by category, without
+descriptions or names. A conversation is gone when the screen closes; answers can be saved as notes, and flashcards
+added to AnoMind. AnoAI cannot change anything by itself.
+
 ## Privacy rules, enforced by the server
 
 - The app attaches information only for a task, and each task accepts only its own kinds

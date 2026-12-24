@@ -1,6 +1,7 @@
 import Foundation
 
-/// Fetches public information. Sends nothing about the user or their data.
+/// Fetches public information without sending anything about the user. Only AnoAI sends what the
+/// user asks, to the user's own server.
 struct WebService: Sendable {
     enum WebError: Error {
         case offline
@@ -24,15 +25,21 @@ struct WebService: Sendable {
     func get(_ url: URL, headers: [String: String] = [:]) async throws -> Data {
         var request = URLRequest(url: url)
         for (name, value) in headers { request.setValue(value, forHTTPHeaderField: name) }
+        let (data, status) = try await send(request)
+        guard status == 200 else { throw WebError.status(status) }
+        return data
+    }
+
+    /// Any answer from the server counts, including refusals.
+    func send(_ request: URLRequest) async throws -> (Data, Int) {
         let data: Data, response: URLResponse
         do {
             (data, response) = try await load(request)
         } catch let error as URLError where error.code != .cancelled {
             throw WebError.offline
         }
-        if let status = (response as? HTTPURLResponse)?.statusCode, status != 200 { throw WebError.status(status) }
         guard data.count <= Self.maximumSize else { throw WebError.tooLarge }
-        return data
+        return (data, (response as? HTTPURLResponse)?.statusCode ?? 200)
     }
 }
 

@@ -17,7 +17,7 @@ added only where a screen has state worth testing apart from the view.
 ## Module boundaries
 
 One folder per feature under `Features/`. A feature may use `Core/` and `AnoCore`, not
-another feature's internals. Unbuilt modules show `RoadmapView`, never sample data.
+another feature's internals. Unbuilt parts are left out; nothing shows sample data.
 
 ## Data flow
 
