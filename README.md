@@ -18,6 +18,8 @@ Early development: Milestone 7 of 10.
 | Today and Tasks widgets, task reminders | Built; widgets confirmed on an iPhone 12, reminders not yet reported |
 | Money widget, off by default | Built |
 | Learning widget | Built |
+| Lock Screen widgets: tasks, reminders, weather | Written; not yet built or tested on a Mac |
+| Weather | Written; not yet built or tested on a Mac |
 | Quote widget | Not built |
 | AnoFunds: transactions, budgets, savings, investments, reports, simulator | Built (Milestone 5) |
 | Password-locked backups | Built |
@@ -50,6 +52,7 @@ To run on a device, copy your team ID into `ios/Config/Local.xcconfig`:
 - [Building and CI](docs/BUILDING.md)
 - [How flashcards are scheduled](docs/LEARNING.md)
 - [Discover: sources and licences](docs/DISCOVER.md)
+- [Weather: source and accuracy check](docs/WEATHER.md)
 - [AnoCinema: TMDB rules and suggestions](docs/CINEMA.md)
 - [Security and privacy](docs/SECURITY.md)
 - [Decisions](docs/decisions/)

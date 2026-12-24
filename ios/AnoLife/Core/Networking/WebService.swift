@@ -47,5 +47,7 @@ struct OfflineCopy<Value: Codable> {
         if let data = try? JSONEncoder().encode(value) { try? data.write(to: url, options: .atomic) }
     }
 
+    func remove() { try? FileManager.default.removeItem(at: url) }
+
     func load() -> Value? { (try? Data(contentsOf: url)).flatMap { try? JSONDecoder().decode(Value.self, from: $0) } }
 }

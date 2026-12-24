@@ -26,6 +26,7 @@ struct RootView: View {
             if url.host() == "day" { selection = .day }
             if url.host() == "money" { selection = .money }
             if url.host() == "mind" { selection = .mind }
+            if url.host() == "weather" { selection = .home }
             if url.host() == "cinema" { selection = .entertainment }
         }
         .onChange(of: services.wantsMyDay, initial: true) {

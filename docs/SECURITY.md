@@ -2,14 +2,14 @@
 
 ## Current state
 
-- Data stays on the device. The app contacts only Open Trivia DB, Wikipedia and TMDB, without
+- Data stays on the device. The app contacts only Open Trivia DB, Wikipedia, Open-Meteo and TMDB, without
   cookies and without sending any of the user's records. TMDB sees searches; see [CINEMA.md](CINEMA.md).
 - The user's own TMDB key is kept in the keychain ([decision 0007](decisions/0007-tmdb-key-in-the-keychain.md)).
 - The database uses the `completeUntilFirstUserAuthentication` file-protection class, so
   widgets and background sync can read it after the first unlock.
 - No analytics, tracking or third-party code. Privacy manifest declares UserDefaults only.
-- Widgets get a copy of task titles and dates through the App Group. There are no Lock Screen
-  widgets. Reminders can hide task names.
+- Widgets get a copy of task titles and dates through the App Group. Lock Screen
+  widgets show task titles and reminders, never amounts. Names in reminders can be hidden.
 - The app writes no user content to logs.
 - Device backups made by iOS include the database. AnoLife's own backup files
   can be locked with a password: AES-256-GCM, key from PBKDF2-SHA256 with 600,000 rounds and a random

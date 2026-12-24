@@ -188,6 +188,30 @@ final class AppServicesTests: XCTestCase {
         XCTAssertEqual(notifications.requests.count, 0)
     }
 
+    func testLockScreenRemindersNeverShowAmounts() async throws {
+        let money = MoneyStore(context: controller.container.viewContext)
+        try store.create(TaskDraft(title: "Call the bank", reminderAt: Date(timeIntervalSinceNow: 3600)))
+        for days in [-5, 5] {
+            try money.save(nil, direction: .lent, person: "Asha", amount: 61234, currency: "TZS", startedAt: Date(timeIntervalSinceNow: -30 * 86_400),
+                           dueAt: Planner.move(Date(), byDays: days), interest: .none, remindDaysBefore: 2, affectsBalance: false, notes: "")
+        }
+        await settle()
+        let items = try XCTUnwrap(exchange.snapshot()?.reminders)
+        XCTAssertEqual(items.first?.title, "Asha owes you: overdue")
+        XCTAssertEqual(items.first?.isOverdue, true)
+        XCTAssertTrue(items.contains { $0.title == "Call the bank" })
+        XCTAssertTrue(items.contains { $0.title == "Asha owes you: due today" })
+        XCTAssertFalse(items.contains { $0.title.contains("61") })
+
+        defaults.set(false, forKey: SettingsKey.remindersShowTitles)
+        await settle()
+        let hidden = try XCTUnwrap(exchange.snapshot()?.reminders)
+        XCTAssertFalse(hidden.contains { $0.title.contains("Asha") || $0.title.contains("bank") })
+        defaults.set(false, forKey: SettingsKey.remindersEnabled)
+        await settle()
+        XCTAssertEqual(exchange.snapshot()?.reminders, [])
+    }
+
     func testTurningRemindersOffCancelsThem() async throws {
         try store.create(TaskDraft(title: "Call", reminderAt: Date(timeIntervalSinceNow: 3600)))
         await settle()
@@ -230,6 +254,20 @@ final class AppServicesTests: XCTestCase {
                 watchlistCount: 12, featured: "The Lighthouse Keeper", reason: "Because you like Drama", nights: nights))
             try attach(name, small, CinemaWidgetView(snapshot: cinema, date: now))
         }
+        let hour = Calendar.current.dateInterval(of: .hour, for: now)?.start ?? now
+        let report = WeatherReport(place: "Dodoma", timeZone: TimeZone.current.identifier, fetchedAt: now,
+                                   hours: [.init(date: hour, temperature: 27.4, code: 80, rainChance: 60)],
+                                   days: [.init(date: Calendar.current.startOfDay(for: now), high: 31, low: 19, code: 80, rainChance: 70, rain: 3)])
+        let lock = WidgetSnapshot(openTasks: items, completions: [now], reminders: [
+            .init(kind: "loan", title: "Asha owes you: overdue", date: now.addingTimeInterval(-3 * 86_400), isOverdue: true),
+            .init(kind: "task", title: "Call the bank", date: now.addingTimeInterval(3600)),
+        ])
+        let circle = CGSize(width: 90, height: 90), wide = CGSize(width: 192, height: 96)
+        try attach("lock-tasks-circle", circle, LockTasksView(snapshot: lock, date: now, shape: .circle))
+        try attach("lock-tasks", wide, LockTasksView(snapshot: lock, date: now, shape: .rectangle))
+        try attach("lock-reminders", wide, LockRemindersView(snapshot: lock, date: now, shape: .rectangle))
+        try attach("lock-weather-circle", circle, LockWeatherView(report: report, date: now, shape: .circle))
+        try attach("lock-weather", wide, LockWeatherView(report: report, date: now, shape: .rectangle))
         try attach("widget-setup", CGSize(width: 158, height: 158), WidgetUnavailableView())
     }
 

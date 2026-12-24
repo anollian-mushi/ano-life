@@ -27,6 +27,7 @@ struct SettingsView: View {
                 NavigationLink("Home screen") { DashboardSettingsView() }
                 NavigationLink("Reminders") { ReminderSettingsView() }
                 NavigationLink("Widgets") { WidgetStatusView() }
+                NavigationLink("Weather") { WeatherView() }
                 NavigationLink("AnoCinema") { CinemaSettingsView() }
             }
             Section("Your data") {
