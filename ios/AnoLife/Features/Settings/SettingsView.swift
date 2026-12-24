@@ -21,7 +21,7 @@ struct SettingsView: View {
             Section {
                 CurrencyPicker(title: "Main currency", code: $currency)
             } footer: {
-                Text("My Money starts with this currency. Amounts you already recorded keep theirs.")
+                Text("AnoFunds starts with this currency. Amounts you already recorded keep theirs.")
             }
             Section {
                 NavigationLink("Home screen") { DashboardSettingsView() }

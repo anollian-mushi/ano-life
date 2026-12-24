@@ -24,7 +24,7 @@ struct MyDayView: View {
             .padding(.horizontal, Theme.Spacing.medium)
             .padding(.vertical, Theme.Spacing.small)
         }
-        .navigationTitle("My Day")
+        .navigationTitle("AnoDay")
         .navigationBarTitleDisplayMode(.inline)
     }
 }

@@ -6,7 +6,7 @@ import WidgetKit
 /// Keeps widgets and reminders in step with the database.
 @MainActor
 final class AppServices: NSObject, ObservableObject {
-    /// Set when a notification or widget asks for My Day.
+    /// Set when a notification or widget asks for AnoDay.
     @Published var wantsMyDay = false
 
     private let context: NSManagedObjectContext

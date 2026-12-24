@@ -1,7 +1,7 @@
 import AnoCore
 import SwiftUI
 
-/// The overview of My Money for one currency and one month.
+/// The overview of AnoFunds for one currency and one month.
 struct MoneyView: View {
     @Environment(\.managedObjectContext) private var context
     @AppStorage(SettingsKey.currency) private var mainCurrency = SettingsKey.defaultCurrency
@@ -90,7 +90,7 @@ struct MoneyView: View {
                 }
             }
         }
-        .navigationTitle("My Money")
+        .navigationTitle("AnoFunds")
         .toolbar {
             ToolbarItem(placement: .topBarLeading) {
                 Button("Add transaction", systemImage: "plus") { editor = .new(currency: currency) }

@@ -7,7 +7,7 @@ enum PlannedModule {
     var title: String {
         switch self {
         case .cinema: "AnoCinema"
-        case .assistant: "My AI"
+        case .assistant: "AnoAI"
         }
     }
 
@@ -46,7 +46,7 @@ private struct AssistantButton: ViewModifier {
         content
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button("My AI", systemImage: "sparkles") { isPresented = true }
+                    Button("AnoAI", systemImage: "sparkles") { isPresented = true }
                 }
             }
             .sheet(isPresented: $isPresented) {

@@ -80,7 +80,7 @@ struct MoneyWidget: Widget {
             .containerBackground(.background, for: .widget)
             .widgetURL(URL(string: "anolife://money"))
         }
-        .configurationDisplayName("Money")
+        .configurationDisplayName("AnoFunds")
         .description("This month's income and expenses. Off until you allow it in AnoLife.")
         .supportedFamilies([.systemSmall])
     }
@@ -99,7 +99,7 @@ struct LearningWidget: Widget {
             .containerBackground(.background, for: .widget)
             .widgetURL(URL(string: "anolife://mind"))
         }
-        .configurationDisplayName("Learning")
+        .configurationDisplayName("AnoMind")
         .description("Your daily challenge, learning streak and flashcards to review.")
         .supportedFamilies([.systemSmall, .systemMedium])
     }

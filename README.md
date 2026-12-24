@@ -10,7 +10,7 @@ Early development: Milestone 6 of 10.
 |---|---|
 | App shell, navigation, light/dark/system theme | Built |
 | On-device storage (Core Data) | Built |
-| My Day: plan by day and week, tasks (repeating, categories, search), goals | Built (Milestone 4) |
+| AnoDay: plan by day and week, tasks (repeating, categories, search), goals | Built (Milestone 4) |
 | Home with sections you can hide and reorder | Built |
 | Spirituality section | Not built (rest of Milestone 4) |
 | Backup to a chosen folder (such as iCloud Drive), restore, undo restore | Built; confirmed on an iPhone 12 with iCloud Drive |
@@ -19,9 +19,9 @@ Early development: Milestone 6 of 10.
 | Money widget, off by default | Built |
 | Learning widget | Built |
 | Cinema and quote widgets | Not built; they come with their modules |
-| My Money: transactions, budgets, savings, investments, reports, simulator | Built (Milestone 5) |
+| AnoFunds: transactions, budgets, savings, investments, reports, simulator | Built (Milestone 5) |
 | Password-locked backups | Built |
-| My Mind: notes, flashcards, subjects, quizzes, daily challenge | Built (Milestone 6) |
+| AnoMind: notes, flashcards, subjects, quizzes, daily challenge | Built (Milestone 6) |
 | Cinema, AI, web, backend | Not built (Milestones 7–9) |
 
 "Built" means implemented and covered by the tests described in [docs/BUILDING.md](docs/BUILDING.md).

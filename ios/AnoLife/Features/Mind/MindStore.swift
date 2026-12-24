@@ -1,7 +1,7 @@
 import AnoCore
 import CoreData
 
-/// All writes to My Mind.
+/// All writes to AnoMind.
 struct MindStore {
     let context: NSManagedObjectContext
 
