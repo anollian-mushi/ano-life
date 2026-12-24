@@ -26,8 +26,8 @@ struct CinemaView: View {
         .searchable(text: $query, prompt: "Search movies")
         .sectionBar(.cinema, "AnoCinema")
         .toolbar {
-            ToolbarItem(placement: .topBarLeading) {
-                NavigationLink { CinemaSettingsView() } label: { Label("AnoCinema settings", systemImage: "slider.horizontal.3") }
+            BarItem {
+                NavigationLink { CinemaSettingsView() } label: { BarIcon("AnoCinema settings", "slider.horizontal.3", .cinema) }
             }
         }
         .refreshable { await load(force: true) }

@@ -33,10 +33,10 @@ struct TaskListView: View {
         }
         .searchable(text: $filter.text, prompt: "Search tasks")
         .toolbar {
-            ToolbarItem(placement: .topBarLeading) {
-                Button("Add task", systemImage: "plus") { editor = .new(due: nil) }
+            BarItem {
+                Button { editor = .new(due: nil) } label: { BarIcon("Add task", "plus", .day) }
             }
-            ToolbarItem(placement: .topBarLeading) { filterMenu }
+            BarItem { filterMenu }
         }
         .taskEditor($editor)
         .errorAlert($errorMessage)
@@ -63,7 +63,7 @@ struct TaskListView: View {
                 Button("Clear filters", systemImage: "xmark") { filter = TaskFilter(text: filter.text) }
             }
         } label: {
-            Label("Filter", systemImage: filter.isNarrowed ? "line.3.horizontal.decrease.circle.fill" : "line.3.horizontal.decrease.circle")
+            BarIcon("Filter", filter.isNarrowed ? "line.3.horizontal.decrease.circle.fill" : "line.3.horizontal.decrease", .day)
         }
     }
 }

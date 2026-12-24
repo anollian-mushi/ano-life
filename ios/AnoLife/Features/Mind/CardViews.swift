@@ -138,6 +138,8 @@ struct ReviewView: View {
                 ProgressView()
             }
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(Theme.page)
         .navigationTitle(queue.map { $0.isEmpty ? "Review" : "\($0.count) left" } ?? "Review")
         .navigationBarTitleDisplayMode(.inline)
         .onAppear(perform: load)
@@ -148,15 +150,16 @@ struct ReviewView: View {
         VStack(spacing: Theme.Spacing.large) {
             ScrollView {
                 VStack(spacing: Theme.Spacing.large) {
-                    Text(card.front).font(.title2.bold())
+                    Text(card.front).font(.brand(21, relativeTo: .title2))
                     if isRevealed {
                         Divider()
                         Text(card.back).font(.title3)
                     }
                 }
                 .multilineTextAlignment(.center)
-                .frame(maxWidth: .infinity)
+                .frame(maxWidth: .infinity, minHeight: 200)
                 .padding(Theme.Spacing.large)
+                .background(Theme.card, in: RoundedRectangle(cornerRadius: 26))
             }
             if isRevealed {
                 Text("How well did you know it?").font(.footnote).foregroundStyle(Color.secondary)

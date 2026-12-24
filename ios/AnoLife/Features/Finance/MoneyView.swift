@@ -3,6 +3,7 @@ import SwiftUI
 
 /// The overview of AnoFunds for one currency and one month.
 struct MoneyView: View {
+    @Environment(\.palette) private var palette
     @Environment(\.managedObjectContext) private var context
     @AppStorage(SettingsKey.currency) private var mainCurrency = SettingsKey.defaultCurrency
     @FetchRequest(sortDescriptors: [SortDescriptor(\.date, order: .reverse), SortDescriptor(\.createdAt, order: .reverse)], animation: .snappy)
@@ -106,13 +107,16 @@ struct MoneyView: View {
             }
         }
         .toolbar {
-            ToolbarItem(placement: .topBarLeading) {
-                Button("Add transaction", systemImage: "plus") { editor = .new(currency: currency) }
+            BarItem {
+                Button { editor = .new(currency: currency) } label: { BarIcon("Add transaction", "plus", .funds) }
             }
             if currencies.count > 1 {
-                ToolbarItem(placement: .topBarLeading) {
-                    Menu(currency) {
+                BarItem {
+                    Menu {
                         ForEach(currencies, id: \.self) { code in Button(code) { chosenCurrency = code } }
+                    } label: {
+                        Text(currency).font(.brand(13)).foregroundStyle(Color(rgb: palette.ink)).fixedSize()
+                            .padding(.horizontal, 12).frame(height: 38).background(Color(rgb: palette.ink).opacity(0.15), in: Capsule())
                     }
                 }
             }

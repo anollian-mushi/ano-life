@@ -385,6 +385,7 @@ private struct AttachmentPreview: View {
 }
 
 private struct AssistantButton: ViewModifier {
+    let section: AnoSection
     @AppStorage(SettingsKey.assistantEnabled) private var isEnabled = true
     @State private var isPresented = false
 
@@ -392,8 +393,8 @@ private struct AssistantButton: ViewModifier {
         content
             .toolbar {
                 if isEnabled {
-                    ToolbarItem(placement: .topBarTrailing) {
-                        Button("AnoAI", systemImage: "sparkles") { isPresented = true }
+                    BarItem(placement: .topBarTrailing) {
+                        Button { isPresented = true } label: { BarIcon("AnoAI", "sparkles", section) }
                     }
                 }
             }
@@ -411,5 +412,5 @@ private struct AssistantButton: ViewModifier {
 }
 
 extension View {
-    func assistantButton() -> some View { modifier(AssistantButton()) }
+    func assistantButton(_ section: AnoSection) -> some View { modifier(AssistantButton(section: section)) }
 }

@@ -22,8 +22,8 @@ struct GoalListView: View {
             }
         }
         .toolbar {
-            ToolbarItem(placement: .topBarLeading) {
-                Button("Add goal", systemImage: "plus") { isAdding = true }
+            BarItem {
+                Button { isAdding = true } label: { BarIcon("Add goal", "plus", .day) }
             }
         }
         .sheet(isPresented: $isAdding) { GoalEditorView(goal: nil) }

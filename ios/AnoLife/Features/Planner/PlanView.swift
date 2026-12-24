@@ -31,12 +31,12 @@ struct PlanView: View {
         }
         .listRowSpacing(8)
         .toolbar {
-            ToolbarItem(placement: .topBarLeading) {
-                Button("Add activity", systemImage: "plus") { activityEditor = .new(day: day) }
+            BarItem {
+                Button { activityEditor = .new(day: day) } label: { BarIcon("Add activity", "plus", .day) }
             }
-            ToolbarItem(placement: .topBarLeading) {
-                Button(showsWeek ? "Show day" : "Show week", systemImage: showsWeek ? "calendar.day.timeline.left" : "calendar") {
-                    showsWeek.toggle()
+            BarItem {
+                Button { showsWeek.toggle() } label: {
+                    BarIcon(showsWeek ? "Show day" : "Show week", showsWeek ? "calendar.day.timeline.left" : "calendar", .day)
                 }
             }
         }

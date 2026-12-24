@@ -24,11 +24,11 @@ struct DashboardView: View {
             }
         }
         .toolbar {
-            ToolbarItem(placement: .topBarLeading) {
+            BarItem {
                 NavigationLink {
                     SettingsView()
                 } label: {
-                    Label("Settings", systemImage: "gearshape")
+                    BarIcon("Settings", "gearshape", .home)
                 }
             }
         }
