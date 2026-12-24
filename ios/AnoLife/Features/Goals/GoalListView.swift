@@ -50,7 +50,7 @@ struct GoalSummary: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(goal.title)
-            ProgressView(value: goal.progress).tint(Theme.accent)
+            ProgressView(value: goal.progress).tint(Theme.highlight)
             Text(detail).font(.footnote).foregroundStyle(.secondary)
         }
         .accessibilityElement(children: .combine)

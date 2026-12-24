@@ -13,7 +13,7 @@ struct SubjectListView: View {
                 NavigationLink { SubjectDetailView(subject: subject) } label: {
                     VStack(alignment: .leading, spacing: 6) {
                         LabeledContent(subject.title, value: PlanView.duration(Double(subject.minutes) * 60))
-                        if !(subject.objectives ?? []).isEmpty { ProgressView(value: subject.progress).tint(Theme.accent) }
+                        if !(subject.objectives ?? []).isEmpty { ProgressView(value: subject.progress).tint(Theme.highlight) }
                     }
                 }
                 .swipeActions {

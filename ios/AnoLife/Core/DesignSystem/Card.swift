@@ -7,9 +7,13 @@ struct Card<Content: View>: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Theme.Spacing.medium) {
-            Label(title, systemImage: systemImage)
-                .font(.headline)
-                .accessibilityAddTraits(.isHeader)
+            Label {
+                Text(title)
+            } icon: {
+                Image(systemName: systemImage).foregroundStyle(Theme.highlight)
+            }
+            .font(.headline)
+            .accessibilityAddTraits(.isHeader)
             content
         }
         .frame(maxWidth: .infinity, alignment: .leading)

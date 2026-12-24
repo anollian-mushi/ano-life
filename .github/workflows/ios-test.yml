@@ -58,3 +58,5 @@ jobs:
           path: |
             build/TestResults.xcresult
             build/test.log
+            build/activity.log
+            build/sample-*.txt

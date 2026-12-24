@@ -5,6 +5,7 @@
 - My Mind: notes with tags, links and attachments; flashcards with spaced repetition; subjects with
   objectives and a study timer; quizzes; a daily challenge and learning streak.
 - Learning widget and optional review reminders.
+- AnoDomino branding: new icon and opening screen, navy and orange throughout.
 - Backup format 5; formats 1 to 4 can still be restored.
 
 ## 0.4.0 (unreleased)

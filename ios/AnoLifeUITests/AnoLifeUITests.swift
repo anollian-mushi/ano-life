@@ -19,6 +19,19 @@ final class AnoLifeUITests: XCTestCase {
         app.segmentedControls.buttons["Tasks"].tap()
     }
 
+    /// Types and checks the result, because a busy simulator can drop letters.
+    private func type(_ text: String, into field: XCUIElement) {
+        for _ in 0..<3 {
+            field.tap()
+            field.typeText(text)
+            let typed = field.value as? String ?? ""
+            if typed == text { return }
+            let entered = typed == field.placeholderValue ? 0 : typed.count
+            field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: entered))
+        }
+        XCTFail("Could not type \(text)")
+    }
+
     private func attachScreenshot(_ app: XCUIApplication, _ name: String) {
         let attachment = XCTAttachment(screenshot: app.screenshot())
         attachment.name = name
@@ -41,8 +54,7 @@ final class AnoLifeUITests: XCTestCase {
         app.buttons["Add task"].tap()
         let field = app.textFields["taskTitle"]
         XCTAssertTrue(field.waitForExistence(timeout: 5))
-        field.tap()
-        field.typeText("Water the plants")
+        type("Water the plants", into: field)
         app.buttons["Save"].tap()
         // The row is a button, so its title is the button's label, not a separate text element.
         XCTAssertTrue(app.buttons["Water the plants"].waitForExistence(timeout: 5))
@@ -62,8 +74,8 @@ final class AnoLifeUITests: XCTestCase {
         app.buttons["Add task"].tap()
         let field = app.textFields["taskTitle"]
         XCTAssertTrue(field.waitForExistence(timeout: 5))
-        field.tap()
-        field.typeText("Call home\n")
+        type("Call home", into: field)
+        field.typeText("\n")
         // Tap the switch itself; the middle of the row does not toggle it.
         let toggle = app.switches["Remind me"]
         XCTAssertTrue(toggle.waitForExistence(timeout: 5))
@@ -89,8 +101,7 @@ final class AnoLifeUITests: XCTestCase {
         app.buttons["Add task"].tap()
         let field = app.textFields["taskTitle"]
         XCTAssertTrue(field.waitForExistence(timeout: 5))
-        field.tap()
-        field.typeText("Read")
+        type("Read", into: field)
         app.buttons["Save"].tap()
         let done = app.buttons["Mark Read as done"], notDone = app.buttons["Mark Read as not done"]
         XCTAssertTrue(done.waitForExistence(timeout: 5))
@@ -115,8 +126,7 @@ final class AnoLifeUITests: XCTestCase {
         app.buttons["Add activity"].tap()
         let title = app.textFields["activityTitle"]
         XCTAssertTrue(title.waitForExistence(timeout: 5))
-        title.tap()
-        title.typeText("Team meeting")
+        type("Team meeting", into: title)
         app.buttons["Save"].tap()
         XCTAssertTrue(app.buttons["Mark Team meeting as done"].waitForExistence(timeout: 5))
         attachScreenshot(app, "plan")
@@ -128,16 +138,15 @@ final class AnoLifeUITests: XCTestCase {
         app.buttons["Add goal"].tap()
         let goal = app.textFields["goalTitle"]
         XCTAssertTrue(goal.waitForExistence(timeout: 5))
-        goal.tap()
-        goal.typeText("Read 12 books")
+        type("Read 12 books", into: goal)
         app.buttons["Save"].tap()
         let row = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Read 12 books'")).firstMatch
         XCTAssertTrue(row.waitForExistence(timeout: 5))
         row.tap()
         let milestone = app.textFields["New milestone"]
         XCTAssertTrue(milestone.waitForExistence(timeout: 5))
-        milestone.tap()
-        milestone.typeText("First book\n")
+        type("First book", into: milestone)
+        milestone.typeText("\n")
         XCTAssertTrue(app.buttons["Mark First book as done"].waitForExistence(timeout: 5))
         attachScreenshot(app, "goal")
 
@@ -152,10 +161,9 @@ final class AnoLifeUITests: XCTestCase {
         app.buttons["Add transaction"].tap()
         let amount = app.textFields["Amount"]
         XCTAssertTrue(amount.waitForExistence(timeout: 5))
-        amount.tap()
-        amount.typeText("12500")
-        app.textFields["Description"].tap()
-        app.textFields["Description"].typeText("Groceries\n")
+        type("12500", into: amount)
+        type("Groceries", into: app.textFields["Description"])
+        app.textFields["Description"].typeText("\n")
         app.buttons["Save"].tap()
         // Two rows say it: the month's expenses and the transaction further down.
         let total = app.staticTexts.matching(NSPredicate(format: "label CONTAINS '12,500'")).firstMatch
@@ -170,8 +178,7 @@ final class AnoLifeUITests: XCTestCase {
         app.buttons["Investment simulator"].tap()
         let start = app.textFields["Start with"]
         XCTAssertTrue(start.waitForExistence(timeout: 5))
-        start.tap()
-        start.typeText("1000000")
+        type("1000000", into: start)
         attachScreenshot(app, "simulator")
     }
 
@@ -182,8 +189,7 @@ final class AnoLifeUITests: XCTestCase {
         app.buttons["Add note"].tap()
         let title = app.textFields["noteTitle"]
         XCTAssertTrue(title.waitForExistence(timeout: 5))
-        title.tap()
-        title.typeText("Photosynthesis")
+        type("Photosynthesis", into: title)
         app.buttons["Save"].tap()
         XCTAssertTrue(app.staticTexts["Photosynthesis"].waitForExistence(timeout: 5))
         attachScreenshot(app, "notes")
@@ -194,11 +200,9 @@ final class AnoLifeUITests: XCTestCase {
         // A field that can grow is a text view for XCTest.
         let front = app.descendants(matching: .any).matching(NSPredicate(format: "placeholderValue == 'Front of the card'")).firstMatch
         XCTAssertTrue(front.waitForExistence(timeout: 5))
-        front.tap()
-        front.typeText("Capital of Tanzania?")
+        type("Capital of Tanzania?", into: front)
         let back = app.descendants(matching: .any).matching(NSPredicate(format: "placeholderValue == 'Back of the card'")).firstMatch
-        back.tap()
-        back.typeText("Dodoma")
+        type("Dodoma", into: back)
         app.buttons["Save"].tap()
         let review = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Review now'")).firstMatch
         XCTAssertTrue(review.waitForExistence(timeout: 5))

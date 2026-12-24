@@ -35,9 +35,17 @@ struct SettingsView: View {
                     .foregroundStyle(.secondary)
             }
             Section("About") {
+                VStack(spacing: Theme.Spacing.small) {
+                    Image("BrandMark").resizable().scaledToFit().frame(width: 150).accessibilityHidden(true)
+                    Text("AnoDomino").font(.headline).foregroundStyle(.white)
+                    Text("Beyond the limits").font(.footnote).foregroundStyle(Theme.highlight)
+                }
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, Theme.Spacing.medium)
+                .accessibilityElement(children: .combine)
+                .listRowBackground(Theme.navy)
                 LabeledContent("Version", value: info("CFBundleShortVersionString"))
                 LabeledContent("Build", value: info("CFBundleVersion"))
-                LabeledContent("Made by", value: "AnoDomino")
             }
         }
         .navigationTitle("Settings")

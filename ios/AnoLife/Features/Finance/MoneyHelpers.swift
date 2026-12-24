@@ -44,14 +44,15 @@ struct AmountField: View {
     var currency: String?
 
     var body: some View {
-        LabeledContent(title) {
-            HStack {
-                TextField("0", text: $text)
-                    .keyboardType(.decimalPad)
-                    .multilineTextAlignment(.trailing)
-                    .accessibilityLabel(title)
-                if let currency { Text(currency).foregroundStyle(.secondary) }
-            }
+        // Not a LabeledContent: that adds its title to each part, so VoiceOver said it twice.
+        HStack {
+            Text(title).accessibilityHidden(true)
+            TextField("0", text: $text)
+                .keyboardType(.decimalPad)
+                .multilineTextAlignment(.trailing)
+                .accessibilityLabel(title)
+                .accessibilityHint(currency ?? "")
+            if let currency { Text(currency).foregroundStyle(.secondary).accessibilityHidden(true) }
         }
     }
 }
