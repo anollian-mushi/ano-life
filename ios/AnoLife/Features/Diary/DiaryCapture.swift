@@ -13,7 +13,7 @@ final class DiaryLock: ObservableObject {
     @Published private(set) var problem: String?
     private var isAsking = false
 
-    static var isEnabled: Bool { UserDefaults.standard.object(forKey: SettingsKey.diaryLocked) as? Bool ?? true }
+    static var isEnabled: Bool { UserDefaults.standard.object(forKey: SettingsKey.diaryLocked) == nil || UserDefaults.standard.bool(forKey: SettingsKey.diaryLocked) }
 
     func open() async {
         guard !isOpen, !isAsking else { return }
@@ -26,6 +26,9 @@ final class DiaryLock: ObservableObject {
         do {
             isOpen = try await context.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: "Open your diary")
             problem = nil
+        } catch LAError.passcodeNotSet {
+            // Some systems only say so now.
+            isOpen = true
         } catch {
             problem = "The diary is still locked."
         }

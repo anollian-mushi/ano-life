@@ -321,7 +321,10 @@ final class AnoLifeUITests: XCTestCase {
     }
 
     func testWritingInTheDiary() {
-        let app = launch()
+        let app = XCUIApplication()
+        // Nobody can show a face or type a passcode here, so the lock is off. It is checked on a real iPhone.
+        app.launchArguments = ["-uiTestStore", storeName, "-diaryLocked", "NO"]
+        app.launch()
         let write = app.buttons["Write: Diary"]
         XCTAssertTrue(write.waitForExistence(timeout: 10))
         write.tap()
@@ -333,7 +336,6 @@ final class AnoLifeUITests: XCTestCase {
         app.buttons["Save"].tap()
         app.tabBars.buttons["AnoMind"].tap()
         app.buttons["Diary"].tap()
-        // A simulator has no passcode, so the lock opens by itself.
         XCTAssertTrue(app.buttons["diaryComposer"].waitForExistence(timeout: 10))
         let yes = app.buttons["Yes, at 9 in the evening"]
         XCTAssertTrue(yes.waitForExistence(timeout: 5), "Offers the evening question after the first entry")

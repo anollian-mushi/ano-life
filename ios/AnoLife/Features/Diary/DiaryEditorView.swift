@@ -36,6 +36,7 @@ struct DiaryEditorView: View {
     @State private var errorMessage: String?
     /// Files saved while editing. They are removed again if the entry is not kept.
     @State private var added: [DiaryAttachment] = []
+    @Environment(\.palette) private var palette
     @StateObject private var recorder = VoiceRecorder()
     @StateObject private var places = PlaceFinder()
     @StateObject private var player = VoicePlayer()
@@ -57,7 +58,7 @@ struct DiaryEditorView: View {
                 VStack(alignment: .leading, spacing: 18) {
                     if !draft.prompt.isEmpty { question }
                     TextField("One line is enough", text: $draft.text, axis: .vertical)
-                        .font(.title3).fontDesign(.serif)
+                        .font(.title3)
                         .lineLimit(5...)
                         .focused($isWriting)
                         .accessibilityIdentifier("diaryText")
@@ -70,6 +71,8 @@ struct DiaryEditorView: View {
                 }
                 .padding()
             }
+            .background(Theme.page)
+            .tint(palette.accent(.diary))
             .scrollDismissesKeyboard(.interactively)
             .safeAreaInset(edge: .bottom) { tools }
             .navigationTitle(entry == nil ? "Today" : "Edit entry")
@@ -96,17 +99,18 @@ struct DiaryEditorView: View {
 
     private var question: some View {
         HStack(alignment: .top) {
-            Text(draft.prompt).font(.headline).foregroundStyle(.white).frame(maxWidth: .infinity, alignment: .leading)
+            Text(draft.prompt).font(.motto(27, relativeTo: .title2)).foregroundStyle(.white).frame(maxWidth: .infinity, alignment: .leading)
             if questions.count > 1 {
                 Button("Another question", systemImage: "arrow.triangle.2.circlepath") {
                     questionIndex += 1
                     draft.prompt = questions[questionIndex % questions.count]
                 }
-                .labelStyle(.iconOnly).foregroundStyle(Theme.highlight)
+                .labelStyle(.iconOnly).foregroundStyle(.white)
             }
         }
         .padding()
-        .background(Theme.navy, in: RoundedRectangle(cornerRadius: Theme.cornerRadius))
+        .background(LinearGradient(colors: palette.diary.map { Color(rgb: $0) }, startPoint: .topLeading, endPoint: .bottomTrailing),
+                    in: RoundedRectangle(cornerRadius: Theme.cornerRadius))
     }
 
     private var moods: some View {
@@ -115,7 +119,7 @@ struct DiaryEditorView: View {
                 Button { draft.mood = draft.mood == mood ? nil : mood } label: {
                     Text(mood.emoji).font(.title)
                         .frame(maxWidth: .infinity, minHeight: 48)
-                        .background(draft.mood == mood ? Theme.highlight.opacity(0.3) : .clear, in: RoundedRectangle(cornerRadius: 12))
+                        .background(draft.mood == mood ? palette.accent(.diary).opacity(0.22) : .clear, in: RoundedRectangle(cornerRadius: 12))
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(mood.title)
