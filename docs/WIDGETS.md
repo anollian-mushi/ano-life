@@ -6,6 +6,7 @@
 | AnoFunds | Small, medium, large | Income and expenses, balance, budgets, savings or loans, chosen under Edit Widget; only if allowed in Settings → Widgets |
 | Learning | Small, medium | Daily challenge, streak, flashcards to review |
 | AnoCinema | Small, medium | Next movie night, or a suggested movie; watchlist count |
+| Quote of the day | Small, medium, Lock Screen rectangular | A quotation that changes daily, from writers or the Bible, chosen under Edit Widget; see [FAITH.md](FAITH.md) |
 | Lock Screen: Tasks | Circular, rectangular, inline | Open tasks |
 | Lock Screen: Coming up | Rectangular, inline | Overdue loans, then the next activity or reminder; names follow Settings → Reminders |
 | Lock Screen: Weather | Circular, rectangular, inline | Above the clock only a symbol and the temperature; below it also chance of rain. Needs AnoLife to have been opened in the last 24 hours |

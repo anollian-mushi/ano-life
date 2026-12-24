@@ -28,6 +28,12 @@ signature only so that signing tools can see the App Group. Signed releases are 
 Debug builds accept `-uiTestStore <name>` and use a temporary database, so UI tests do
 not touch real tasks. Release builds ignore it. Settings such as theme are shared.
 
+## Which tests run
+
+Every push runs all groups of `ios-test.yml`, unless the last commit message names some, for example
+`[test: core screens-2]`. Use that only while working: a version is given out only after a full run.
+A new UI test must be added to a group there.
+
 ## Troubleshooting CI
 
 Tests run on a simulated iPhone 12, the owner's model. To check another size, change `DEVICE`

@@ -11,6 +11,7 @@ struct AnoLifeWidgets: WidgetBundle {
         MoneyWidget()
         LearningWidget()
         CinemaWidget()
+        QuoteWidget()
         LockTasksWidget()
         LockRemindersWidget()
         LockWeatherWidget()

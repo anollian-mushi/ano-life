@@ -1,6 +1,13 @@
 # Changelog
 
-## 0.7.0 (unreleased)
+## 0.8.0 (unreleased)
+
+- AnoFaith, an optional private section: daily practices with reminders, prayer intentions, journal,
+  reflections and spiritual reading.
+- Quote of the day widget for the Home Screen and Lock Screen, without internet.
+- Backup format 8; older formats can still be restored.
+
+## 0.7.0
 
 - AnoCinema: search and discover movies from TMDB with your own key; watchlist, viewing dates, stars,
   reviews, favourites and collections; suggestions with reasons; roulette; movie nights with voting.

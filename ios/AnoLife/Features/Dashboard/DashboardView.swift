@@ -5,6 +5,7 @@ struct DashboardView: View {
     @Binding var selection: AppTab
     @AppStorage(SettingsKey.displayName) private var displayName = ""
     @AppStorage(SettingsKey.dashboard) private var layout = ""
+    @AppStorage(SettingsKey.faithEnabled) private var faithIsOn = true
     @FetchRequest(sortDescriptors: []) private var tasks: FetchedResults<TaskRecord>
     @FetchRequest(sortDescriptors: [SortDescriptor(\.startAt)]) private var activities: FetchedResults<ActivityRecord>
     @FetchRequest(sortDescriptors: []) private var goals: FetchedResults<GoalRecord>
@@ -55,6 +56,7 @@ struct DashboardView: View {
         case .money: money(now)
         case .learning: LearningCard(now: now) { selection = .mind }
         case .cinema: CinemaCard(now: now) { selection = .entertainment }
+        case .faith: if faithIsOn { FaithCard(now: now) }
         }
     }
 

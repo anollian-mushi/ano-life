@@ -285,6 +285,35 @@ final class AnoLifeUITests: XCTestCase {
         attachScreenshot(app, "movie-night")
     }
 
+    func testPrayerPracticeAndIntention() {
+        let app = launch()
+        let open = app.buttons["Open AnoFaith"]
+        for _ in 0..<6 where !open.isHittable { app.swipeUp() }
+        open.tap()
+        app.buttons["Add practice"].tap()
+        let title = app.textFields["practiceTitle"]
+        XCTAssertTrue(title.waitForExistence(timeout: 5))
+        type("Morning prayer", into: title)
+        app.buttons["Save"].tap()
+        let tick = app.buttons["Mark Morning prayer as done"]
+        XCTAssertTrue(tick.waitForExistence(timeout: 5))
+        tick.tap()
+        XCTAssertTrue(app.buttons["Mark Morning prayer as not done"].waitForExistence(timeout: 5))
+        attachScreenshot(app, "faith")
+
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Prayer intentions'")).firstMatch.tap()
+        app.buttons["New intention"].tap()
+        let intention = app.textFields["faithTitle"]
+        XCTAssertTrue(intention.waitForExistence(timeout: 5))
+        type("For my family", into: intention)
+        app.buttons["Save"].tap()
+        let answered = app.buttons["Mark For my family as done"]
+        XCTAssertTrue(answered.waitForExistence(timeout: 5))
+        answered.tap()
+        XCTAssertTrue(app.buttons["Mark For my family as not done"].waitForExistence(timeout: 5))
+        attachScreenshot(app, "intentions")
+    }
+
     func testLendingMoney() {
         let app = launch()
         app.tabBars.buttons["AnoFunds"].tap()

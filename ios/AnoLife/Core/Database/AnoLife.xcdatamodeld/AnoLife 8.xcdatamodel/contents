@@ -1,0 +1,278 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<model type="com.apple.IDECoreDataModeler.DataModel" documentVersion="1.0" lastSavedToolsVersion="23605" systemVersion="24G84" minimumToolsVersion="Automatic" sourceLanguage="Swift" usedWithCloudKit="YES" userDefinedModelVersionIdentifier="7">
+    <entity name="ActivityRecord" representedClassName="ActivityRecord" syncable="YES">
+        <attribute name="category" attributeType="String" defaultValueString=""/>
+        <attribute name="completedAt" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
+        <attribute name="createdAt" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
+        <attribute name="endAt" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
+        <attribute name="id" optional="YES" attributeType="UUID" usesScalarValueType="NO"/>
+        <attribute name="isCompleted" attributeType="Boolean" defaultValueString="NO" usesScalarValueType="YES"/>
+        <attribute name="notes" attributeType="String" defaultValueString=""/>
+        <attribute name="priorityRaw" attributeType="Integer 16" defaultValueString="1" usesScalarValueType="YES"/>
+        <attribute name="reminderMinutes" attributeType="Integer 16" defaultValueString="-1" usesScalarValueType="YES"/>
+        <attribute name="startAt" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
+        <attribute name="title" attributeType="String" defaultValueString=""/>
+        <attribute name="updatedAt" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
+    </entity>
+    <entity name="GoalRecord" representedClassName="GoalRecord" syncable="YES">
+        <attribute name="category" attributeType="String" defaultValueString=""/>
+        <attribute name="completedAt" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
+        <attribute name="createdAt" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
+        <attribute name="id" optional="YES" attributeType="UUID" usesScalarValueType="NO"/>
+        <attribute name="notes" attributeType="String" defaultValueString=""/>
+        <attribute name="remindsOnTargetDate" attributeType="Boolean" defaultValueString="NO" usesScalarValueType="YES"/>
+        <attribute name="targetDate" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
+        <attribute name="title" attributeType="String" defaultValueString=""/>
+        <attribute name="updatedAt" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
+        <relationship name="milestones" optional="YES" toMany="YES" deletionRule="Cascade" destinationEntity="MilestoneRecord" inverseName="goal" inverseEntity="MilestoneRecord"/>
+    </entity>
+    <entity name="MilestoneRecord" representedClassName="MilestoneRecord" syncable="YES">
+        <attribute name="completedAt" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
+        <attribute name="id" optional="YES" attributeType="UUID" usesScalarValueType="NO"/>
+        <attribute name="position" attributeType="Integer 16" defaultValueString="0" usesScalarValueType="YES"/>
+        <attribute name="title" attributeType="String" defaultValueString=""/>
+        <relationship name="goal" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="GoalRecord" inverseName="milestones" inverseEntity="GoalRecord"/>
+    </entity>
+    <entity name="TaskRecord" representedClassName="TaskRecord" syncable="YES">
+        <attribute name="category" attributeType="String" defaultValueString=""/>
+        <attribute name="completedAt" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
+        <attribute name="createdAt" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
+        <attribute name="dueDate" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
+        <attribute name="id" optional="YES" attributeType="UUID" usesScalarValueType="NO"/>
+        <attribute name="isCompleted" attributeType="Boolean" defaultValueString="NO" usesScalarValueType="YES"/>
+        <attribute name="nextOccurrenceID" optional="YES" attributeType="UUID" usesScalarValueType="NO"/>
+        <attribute name="notes" attributeType="String" defaultValueString=""/>
+        <attribute name="priorityRaw" attributeType="Integer 16" defaultValueString="1" usesScalarValueType="YES"/>
+        <attribute name="recurrence" attributeType="String" defaultValueString=""/>
+        <attribute name="reminderAt" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
+        <attribute name="title" attributeType="String" defaultValueString=""/>
+        <attribute name="updatedAt" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
+    </entity>
+    <entity name="BudgetRecord" representedClassName="BudgetRecord" syncable="YES">
+        <attribute name="amountText" attributeType="String" defaultValueString="0"/>
+        <attribute name="category" attributeType="String" defaultValueString=""/>
+        <attribute name="currency" attributeType="String" defaultValueString=""/>
+        <attribute name="id" optional="YES" attributeType="UUID" usesScalarValueType="NO"/>
+    </entity>
+    <entity name="ContributionRecord" representedClassName="ContributionRecord" syncable="YES">
+        <attribute name="amountText" attributeType="String" defaultValueString="0"/>
+        <attribute name="date" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
+        <attribute name="id" optional="YES" attributeType="UUID" usesScalarValueType="NO"/>
+        <relationship name="saving" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="SavingRecord" inverseName="contributions" inverseEntity="SavingRecord"/>
+    </entity>
+    <entity name="InvestmentRecord" representedClassName="InvestmentRecord" syncable="YES">
+        <attribute name="category" attributeType="String" defaultValueString=""/>
+        <attribute name="costText" attributeType="String" defaultValueString="0"/>
+        <attribute name="currency" attributeType="String" defaultValueString=""/>
+        <attribute name="id" optional="YES" attributeType="UUID" usesScalarValueType="NO"/>
+        <attribute name="name" attributeType="String" defaultValueString=""/>
+        <attribute name="notes" attributeType="String" defaultValueString=""/>
+        <attribute name="paidFromBalance" attributeType="Boolean" defaultValueString="NO" usesScalarValueType="YES"/>
+        <attribute name="purchasedAt" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
+        <attribute name="returnsText" attributeType="String" defaultValueString="0"/>
+        <attribute name="valuedAt" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
+        <attribute name="valueText" attributeType="String" defaultValueString="0"/>
+    </entity>
+    <entity name="RepeatingRecord" representedClassName="RepeatingRecord" syncable="YES">
+        <attribute name="amountText" attributeType="String" defaultValueString="0"/>
+        <attribute name="category" attributeType="String" defaultValueString=""/>
+        <attribute name="currency" attributeType="String" defaultValueString=""/>
+        <attribute name="id" optional="YES" attributeType="UUID" usesScalarValueType="NO"/>
+        <attribute name="kindRaw" attributeType="String" defaultValueString="expense"/>
+        <attribute name="nextDate" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
+        <attribute name="notes" attributeType="String" defaultValueString=""/>
+        <attribute name="reminds" attributeType="Boolean" defaultValueString="NO" usesScalarValueType="YES"/>
+        <attribute name="rule" attributeType="String" defaultValueString=""/>
+    </entity>
+    <entity name="SavingRecord" representedClassName="SavingRecord" syncable="YES">
+        <attribute name="createdAt" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
+        <attribute name="currency" attributeType="String" defaultValueString=""/>
+        <attribute name="id" optional="YES" attributeType="UUID" usesScalarValueType="NO"/>
+        <attribute name="targetDate" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
+        <attribute name="targetText" attributeType="String" defaultValueString="0"/>
+        <attribute name="title" attributeType="String" defaultValueString=""/>
+        <relationship name="contributions" optional="YES" toMany="YES" deletionRule="Cascade" destinationEntity="ContributionRecord" inverseName="saving" inverseEntity="ContributionRecord"/>
+    </entity>
+    <entity name="TransactionRecord" representedClassName="TransactionRecord" syncable="YES">
+        <attribute name="amountText" attributeType="String" defaultValueString="0"/>
+        <attribute name="category" attributeType="String" defaultValueString=""/>
+        <attribute name="createdAt" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
+        <attribute name="currency" attributeType="String" defaultValueString=""/>
+        <attribute name="date" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
+        <attribute name="id" optional="YES" attributeType="UUID" usesScalarValueType="NO"/>
+        <attribute name="kindRaw" attributeType="String" defaultValueString="expense"/>
+        <attribute name="notes" attributeType="String" defaultValueString=""/>
+    </entity>
+    <entity name="AttachmentRecord" representedClassName="AttachmentRecord" syncable="YES">
+        <attribute name="data" optional="YES" attributeType="Binary" allowsExternalBinaryDataStorage="YES"/>
+        <attribute name="id" optional="YES" attributeType="UUID" usesScalarValueType="NO"/>
+        <attribute name="name" attributeType="String" defaultValueString=""/>
+        <relationship name="note" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="NoteRecord" inverseName="attachments" inverseEntity="NoteRecord"/>
+    </entity>
+    <entity name="AttemptRecord" representedClassName="AttemptRecord" syncable="YES">
+        <attribute name="correct" attributeType="Integer 16" defaultValueString="0" usesScalarValueType="YES"/>
+        <attribute name="date" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
+        <attribute name="id" optional="YES" attributeType="UUID" usesScalarValueType="NO"/>
+        <attribute name="total" attributeType="Integer 16" defaultValueString="0" usesScalarValueType="YES"/>
+        <relationship name="quiz" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="QuizRecord" inverseName="attempts" inverseEntity="QuizRecord"/>
+    </entity>
+    <entity name="CardRecord" representedClassName="CardRecord" syncable="YES">
+        <attribute name="back" attributeType="String" defaultValueString=""/>
+        <attribute name="createdAt" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
+        <attribute name="dueAt" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
+        <attribute name="ease" attributeType="Integer 16" defaultValueString="2500" usesScalarValueType="YES"/>
+        <attribute name="front" attributeType="String" defaultValueString=""/>
+        <attribute name="id" optional="YES" attributeType="UUID" usesScalarValueType="NO"/>
+        <attribute name="interval" attributeType="Integer 16" defaultValueString="0" usesScalarValueType="YES"/>
+        <attribute name="streak" attributeType="Integer 16" defaultValueString="0" usesScalarValueType="YES"/>
+        <relationship name="reviews" optional="YES" toMany="YES" deletionRule="Cascade" destinationEntity="ReviewRecord" inverseName="card" inverseEntity="ReviewRecord"/>
+        <relationship name="subject" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="SubjectRecord" inverseName="cards" inverseEntity="SubjectRecord"/>
+    </entity>
+    <entity name="NoteRecord" representedClassName="NoteRecord" syncable="YES">
+        <attribute name="body" attributeType="String" defaultValueString=""/>
+        <attribute name="category" attributeType="String" defaultValueString=""/>
+        <attribute name="createdAt" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
+        <attribute name="id" optional="YES" attributeType="UUID" usesScalarValueType="NO"/>
+        <attribute name="isFavourite" attributeType="Boolean" defaultValueString="NO" usesScalarValueType="YES"/>
+        <attribute name="tags" attributeType="String" defaultValueString=""/>
+        <attribute name="title" attributeType="String" defaultValueString=""/>
+        <attribute name="updatedAt" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
+        <relationship name="attachments" optional="YES" toMany="YES" deletionRule="Cascade" destinationEntity="AttachmentRecord" inverseName="note" inverseEntity="AttachmentRecord"/>
+        <relationship name="relatedFrom" optional="YES" toMany="YES" deletionRule="Nullify" destinationEntity="NoteRecord" inverseName="relatedTo" inverseEntity="NoteRecord"/>
+        <relationship name="relatedTo" optional="YES" toMany="YES" deletionRule="Nullify" destinationEntity="NoteRecord" inverseName="relatedFrom" inverseEntity="NoteRecord"/>
+        <relationship name="subject" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="SubjectRecord" inverseName="notesList" inverseEntity="SubjectRecord"/>
+    </entity>
+    <entity name="ObjectiveRecord" representedClassName="ObjectiveRecord" syncable="YES">
+        <attribute name="completedAt" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
+        <attribute name="id" optional="YES" attributeType="UUID" usesScalarValueType="NO"/>
+        <attribute name="position" attributeType="Integer 16" defaultValueString="0" usesScalarValueType="YES"/>
+        <attribute name="title" attributeType="String" defaultValueString=""/>
+        <relationship name="subject" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="SubjectRecord" inverseName="objectives" inverseEntity="SubjectRecord"/>
+    </entity>
+    <entity name="QuestionRecord" representedClassName="QuestionRecord" syncable="YES">
+        <attribute name="answer" attributeType="String" defaultValueString=""/>
+        <attribute name="id" optional="YES" attributeType="UUID" usesScalarValueType="NO"/>
+        <attribute name="position" attributeType="Integer 16" defaultValueString="0" usesScalarValueType="YES"/>
+        <attribute name="prompt" attributeType="String" defaultValueString=""/>
+        <attribute name="wrongAnswers" attributeType="String" defaultValueString=""/>
+        <relationship name="quiz" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="QuizRecord" inverseName="questions" inverseEntity="QuizRecord"/>
+    </entity>
+    <entity name="QuizRecord" representedClassName="QuizRecord" syncable="YES">
+        <attribute name="createdAt" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
+        <attribute name="id" optional="YES" attributeType="UUID" usesScalarValueType="NO"/>
+        <attribute name="title" attributeType="String" defaultValueString=""/>
+        <relationship name="attempts" optional="YES" toMany="YES" deletionRule="Cascade" destinationEntity="AttemptRecord" inverseName="quiz" inverseEntity="AttemptRecord"/>
+        <relationship name="questions" optional="YES" toMany="YES" deletionRule="Cascade" destinationEntity="QuestionRecord" inverseName="quiz" inverseEntity="QuestionRecord"/>
+        <relationship name="subject" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="SubjectRecord" inverseName="quizzes" inverseEntity="SubjectRecord"/>
+    </entity>
+    <entity name="ReviewRecord" representedClassName="ReviewRecord" syncable="YES">
+        <attribute name="date" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
+        <attribute name="id" optional="YES" attributeType="UUID" usesScalarValueType="NO"/>
+        <attribute name="ratingRaw" attributeType="Integer 16" defaultValueString="0" usesScalarValueType="YES"/>
+        <relationship name="card" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="CardRecord" inverseName="reviews" inverseEntity="CardRecord"/>
+    </entity>
+    <entity name="SessionRecord" representedClassName="SessionRecord" syncable="YES">
+        <attribute name="id" optional="YES" attributeType="UUID" usesScalarValueType="NO"/>
+        <attribute name="minutes" attributeType="Integer 16" defaultValueString="0" usesScalarValueType="YES"/>
+        <attribute name="notes" attributeType="String" defaultValueString=""/>
+        <attribute name="startedAt" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
+        <relationship name="subject" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="SubjectRecord" inverseName="sessions" inverseEntity="SubjectRecord"/>
+    </entity>
+    <entity name="SubjectRecord" representedClassName="SubjectRecord" syncable="YES">
+        <attribute name="createdAt" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
+        <attribute name="id" optional="YES" attributeType="UUID" usesScalarValueType="NO"/>
+        <attribute name="notes" attributeType="String" defaultValueString=""/>
+        <attribute name="title" attributeType="String" defaultValueString=""/>
+        <relationship name="cards" optional="YES" toMany="YES" deletionRule="Nullify" destinationEntity="CardRecord" inverseName="subject" inverseEntity="CardRecord"/>
+        <relationship name="notesList" optional="YES" toMany="YES" deletionRule="Nullify" destinationEntity="NoteRecord" inverseName="subject" inverseEntity="NoteRecord"/>
+        <relationship name="objectives" optional="YES" toMany="YES" deletionRule="Cascade" destinationEntity="ObjectiveRecord" inverseName="subject" inverseEntity="ObjectiveRecord"/>
+        <relationship name="quizzes" optional="YES" toMany="YES" deletionRule="Nullify" destinationEntity="QuizRecord" inverseName="subject" inverseEntity="QuizRecord"/>
+        <relationship name="sessions" optional="YES" toMany="YES" deletionRule="Cascade" destinationEntity="SessionRecord" inverseName="subject" inverseEntity="SessionRecord"/>
+    </entity>
+    <entity name="LoanRecord" representedClassName="LoanRecord" syncable="YES">
+        <attribute name="affectsBalance" attributeType="Boolean" defaultValueString="YES" usesScalarValueType="YES"/>
+        <attribute name="amountText" attributeType="String" defaultValueString="0"/>
+        <attribute name="currency" attributeType="String" defaultValueString=""/>
+        <attribute name="directionRaw" attributeType="String" defaultValueString="lent"/>
+        <attribute name="dueAt" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
+        <attribute name="id" optional="YES" attributeType="UUID" usesScalarValueType="NO"/>
+        <attribute name="interestKind" attributeType="String" defaultValueString="none"/>
+        <attribute name="interestText" attributeType="String" defaultValueString="0"/>
+        <attribute name="notes" attributeType="String" defaultValueString=""/>
+        <attribute name="person" attributeType="String" defaultValueString=""/>
+        <attribute name="remindDaysBefore" attributeType="Integer 16" defaultValueString="-1" usesScalarValueType="YES"/>
+        <attribute name="settledAt" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
+        <attribute name="startedAt" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
+        <relationship name="repayments" optional="YES" toMany="YES" deletionRule="Cascade" destinationEntity="RepaymentRecord" inverseName="loan" inverseEntity="RepaymentRecord"/>
+    </entity>
+    <entity name="RepaymentRecord" representedClassName="RepaymentRecord" syncable="YES">
+        <attribute name="amountText" attributeType="String" defaultValueString="0"/>
+        <attribute name="date" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
+        <attribute name="id" optional="YES" attributeType="UUID" usesScalarValueType="NO"/>
+        <relationship name="loan" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="LoanRecord" inverseName="repayments" inverseEntity="LoanRecord"/>
+    </entity>
+    <entity name="CandidateRecord" representedClassName="CandidateRecord" syncable="YES">
+        <attribute name="id" optional="YES" attributeType="UUID" usesScalarValueType="NO"/>
+        <attribute name="votes" attributeType="Integer 16" defaultValueString="0" usesScalarValueType="YES"/>
+        <relationship name="movie" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="MovieRecord" inverseName="candidacies" inverseEntity="MovieRecord"/>
+        <relationship name="night" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="NightRecord" inverseName="candidates" inverseEntity="NightRecord"/>
+    </entity>
+    <entity name="CollectionRecord" representedClassName="CollectionRecord" syncable="YES">
+        <attribute name="createdAt" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
+        <attribute name="id" optional="YES" attributeType="UUID" usesScalarValueType="NO"/>
+        <attribute name="title" attributeType="String" defaultValueString=""/>
+        <relationship name="movies" optional="YES" toMany="YES" deletionRule="Nullify" destinationEntity="MovieRecord" inverseName="collections" inverseEntity="MovieRecord"/>
+    </entity>
+    <entity name="MovieRecord" representedClassName="MovieRecord" syncable="YES">
+        <attribute name="addedAt" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
+        <attribute name="detailsAt" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
+        <attribute name="detailsData" optional="YES" attributeType="Binary"/>
+        <attribute name="id" optional="YES" attributeType="UUID" usesScalarValueType="NO"/>
+        <attribute name="isFavourite" attributeType="Boolean" defaultValueString="NO" usesScalarValueType="YES"/>
+        <attribute name="isWatchlisted" attributeType="Boolean" defaultValueString="NO" usesScalarValueType="YES"/>
+        <attribute name="review" attributeType="String" defaultValueString=""/>
+        <attribute name="stars" attributeType="Integer 16" defaultValueString="0" usesScalarValueType="YES"/>
+        <attribute name="title" attributeType="String" defaultValueString=""/>
+        <attribute name="tmdbID" attributeType="Integer 64" defaultValueString="0" usesScalarValueType="YES"/>
+        <attribute name="year" attributeType="Integer 16" defaultValueString="0" usesScalarValueType="YES"/>
+        <relationship name="candidacies" optional="YES" toMany="YES" deletionRule="Cascade" destinationEntity="CandidateRecord" inverseName="movie" inverseEntity="CandidateRecord"/>
+        <relationship name="collections" optional="YES" toMany="YES" deletionRule="Nullify" destinationEntity="CollectionRecord" inverseName="movies" inverseEntity="CollectionRecord"/>
+        <relationship name="viewings" optional="YES" toMany="YES" deletionRule="Cascade" destinationEntity="ViewingRecord" inverseName="movie" inverseEntity="ViewingRecord"/>
+    </entity>
+    <entity name="NightRecord" representedClassName="NightRecord" syncable="YES">
+        <attribute name="createdAt" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
+        <attribute name="date" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
+        <attribute name="id" optional="YES" attributeType="UUID" usesScalarValueType="NO"/>
+        <attribute name="reminds" attributeType="Boolean" defaultValueString="NO" usesScalarValueType="YES"/>
+        <attribute name="title" attributeType="String" defaultValueString=""/>
+        <attribute name="winnerID" optional="YES" attributeType="UUID" usesScalarValueType="NO"/>
+        <relationship name="candidates" optional="YES" toMany="YES" deletionRule="Cascade" destinationEntity="CandidateRecord" inverseName="night" inverseEntity="CandidateRecord"/>
+    </entity>
+    <entity name="ViewingRecord" representedClassName="ViewingRecord" syncable="YES">
+        <attribute name="date" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
+        <attribute name="id" optional="YES" attributeType="UUID" usesScalarValueType="NO"/>
+        <relationship name="movie" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="MovieRecord" inverseName="viewings" inverseEntity="MovieRecord"/>
+    </entity>
+    <entity name="FaithEntryRecord" representedClassName="FaithEntryRecord" syncable="YES">
+        <attribute name="completedAt" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
+        <attribute name="date" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
+        <attribute name="id" optional="YES" attributeType="UUID" usesScalarValueType="NO"/>
+        <attribute name="kind" attributeType="String" defaultValueString="journal"/>
+        <attribute name="source" attributeType="String" defaultValueString=""/>
+        <attribute name="text" attributeType="String" defaultValueString=""/>
+        <attribute name="title" attributeType="String" defaultValueString=""/>
+    </entity>
+    <entity name="PracticeDayRecord" representedClassName="PracticeDayRecord" syncable="YES">
+        <attribute name="day" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
+        <attribute name="id" optional="YES" attributeType="UUID" usesScalarValueType="NO"/>
+        <relationship name="practice" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="PracticeRecord" inverseName="days" inverseEntity="PracticeRecord"/>
+    </entity>
+    <entity name="PracticeRecord" representedClassName="PracticeRecord" syncable="YES">
+        <attribute name="createdAt" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
+        <attribute name="id" optional="YES" attributeType="UUID" usesScalarValueType="NO"/>
+        <attribute name="reminderMinute" attributeType="Integer 16" defaultValueString="-1" usesScalarValueType="YES"/>
+        <attribute name="title" attributeType="String" defaultValueString=""/>
+        <attribute name="weekdays" attributeType="Integer 16" defaultValueString="127" usesScalarValueType="YES"/>
+        <relationship name="days" optional="YES" toMany="YES" deletionRule="Cascade" destinationEntity="PracticeDayRecord" inverseName="practice" inverseEntity="PracticeDayRecord"/>
+    </entity>
+</model>
