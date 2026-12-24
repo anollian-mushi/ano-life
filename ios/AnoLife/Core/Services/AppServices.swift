@@ -141,6 +141,20 @@ final class AppServices: NSObject, ObservableObject {
             })
     }
 
+    /// For the Lock Screen, where anyone can read them: amounts are never included, and the
+    /// settings that keep reminders off or without names count here too.
+    private func widgetReminders(_ now: Date) throws -> [WidgetSnapshot.Reminder] {
+        guard defaults.object(forKey: SettingsKey.remindersEnabled) as? Bool ?? true else { return [] }
+        let showsTitles = defaults.object(forKey: SettingsKey.remindersShowTitles) as? Bool ?? true
+        let late = try context.fetch(LoanRecord.fetchRequest()).filter(\.isOverdue).sorted { ($0.dueAt ?? now) < ($1.dueAt ?? now) }.prefix(2).map { loan in
+            WidgetSnapshot.Reminder(kind: PlannedReminder.Kind.loan.rawValue, title: showsTitles ? "\(loan.reminderTitle): overdue" : "Loan overdue",
+                                    date: loan.dueAt ?? now, isOverdue: true)
+        }
+        return late + ReminderPlan.upcoming(try plannedReminders(), now: now, limit: 12).map {
+            WidgetSnapshot.Reminder(kind: $0.kind.rawValue, title: showsTitles ? $0.title : "AnoLife reminder", date: $0.date)
+        }
+    }
+
     /// Nothing about money leaves the app unless the user turned it on.
     private func makeFinance(_ now: Date) throws -> WidgetSnapshot.Finance? {
         guard defaults.bool(forKey: SettingsKey.showsMoneyInWidgets) else { return nil }
@@ -170,7 +184,9 @@ final class AppServices: NSObject, ObservableObject {
             events: events,
             finance: try makeFinance(now),
             learning: try makeLearning(now),
-            cinema: try CinemaStore(context: context).widgetFigures(now: now))
+            cinema: try CinemaStore(context: context).widgetFigures(now: now),
+            reminders: try widgetReminders(now),
+            weather: WeatherStore.saved?.trimmed(from: now))
     }
 }
 

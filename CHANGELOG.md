@@ -4,6 +4,8 @@
 
 - AnoCinema: search and discover movies from TMDB with your own key; watchlist, viewing dates, stars,
   reviews, favourites and collections; suggestions with reasons; roulette; movie nights with voting.
+- Lock Screen widgets for tasks, reminders (including loans, never with amounts) and weather.
+- Weather for a town you choose, from Open-Meteo.
 - AnoCinema widget and Home section; reminders for movie nights; plots can be hidden until tapped.
 - Backup format 7; older formats can still be restored.
 

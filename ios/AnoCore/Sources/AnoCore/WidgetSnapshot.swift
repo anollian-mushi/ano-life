@@ -116,6 +116,20 @@ public struct WidgetSnapshot: Codable, Equatable, Sendable {
         }
     }
 
+    /// Something the user asked to be reminded of, or a loan past its due date.
+    public struct Reminder: Codable, Equatable, Sendable {
+        /// A `PlannedReminder.Kind`.
+        public var kind: String
+        public var title: String
+        public var date: Date
+        /// Stays visible although its date has passed.
+        public var isOverdue: Bool
+
+        public init(kind: String, title: String, date: Date, isOverdue: Bool = false) {
+            (self.kind, self.title, self.date, self.isOverdue) = (kind, title, date, isOverdue)
+        }
+    }
+
     public var openTasks: [Item]
     /// When recent tasks were completed. Used only to count today's.
     public var completions: [Date]
@@ -124,9 +138,13 @@ public struct WidgetSnapshot: Codable, Equatable, Sendable {
     public var finance: Finance?
     public var learning: Learning?
     public var cinema: Cinema?
+    public var reminders: [Reminder]?
+    public var weather: WeatherReport?
 
     public init(openTasks: [Item], completions: [Date], events: [Event]? = nil, finance: Finance? = nil, learning: Learning? = nil,
-                cinema: Cinema? = nil) {
+                cinema: Cinema? = nil, reminders: [Reminder]? = nil, weather: WeatherReport? = nil) {
+        self.reminders = reminders
+        self.weather = weather
         self.cinema = cinema
         self.learning = learning
         self.finance = finance
@@ -143,6 +161,9 @@ public struct WidgetSnapshot: Codable, Equatable, Sendable {
         copy.completions += openTasks.compactMap { done[$0.id] }
         return copy
     }
+
+    /// Overdue loans first, then what is still to come.
+    public func reminders(at date: Date) -> [Reminder] { (reminders ?? []).filter { $0.isOverdue || $0.date > date } }
 
     /// The activity under way or next to start on the same day.
     public func nextEvent(at date: Date, calendar: Calendar = .current) -> Event? {

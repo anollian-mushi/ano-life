@@ -11,6 +11,9 @@ struct AnoLifeWidgets: WidgetBundle {
         MoneyWidget()
         LearningWidget()
         CinemaWidget()
+        LockTasksWidget()
+        LockRemindersWidget()
+        LockWeatherWidget()
     }
 }
 
@@ -21,6 +24,9 @@ struct SnapshotEntry: TimelineEntry {
 }
 
 struct SnapshotProvider: TimelineProvider {
+    /// Weather moves on every hour.
+    var isHourly = false
+
     func placeholder(in context: Context) -> SnapshotEntry {
         SnapshotEntry(date: Date(), snapshot: WidgetSnapshot(openTasks: [], completions: []))
     }
@@ -37,9 +43,12 @@ struct SnapshotProvider: TimelineProvider {
         let midnights = (1...3).compactMap {
             calendar.date(byAdding: .day, value: $0, to: calendar.startOfDay(for: now))
         }
+        let thisHour = calendar.dateInterval(of: .hour, for: now)?.start ?? now
+        let hours = isHourly ? (1...24).map { thisHour.addingTimeInterval(Double($0) * 3600) } : []
         let snapshot = current()
         let ends = (snapshot?.events ?? []).map(\.end).filter { $0 > now }.prefix(20)
-        completion(Timeline(entries: ([now] + Set(midnights + ends).sorted()).map { SnapshotEntry(date: $0, snapshot: snapshot) }, policy: .atEnd))
+        let reminders = (snapshot?.reminders ?? []).map(\.date).filter { $0 > now }
+        completion(Timeline(entries: ([now] + Set(midnights + ends + reminders + hours).sorted()).map { SnapshotEntry(date: $0, snapshot: snapshot) }, policy: .atEnd))
     }
 
     private func current() -> WidgetSnapshot? {

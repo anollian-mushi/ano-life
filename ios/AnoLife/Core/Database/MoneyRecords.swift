@@ -156,10 +156,11 @@ final class LoanRecord: NSManagedObject, Identifiable {
     var isOpen: Bool { settledAt == nil && status().outstanding > 0 }
     var isOverdue: Bool { isOpen && (dueAt.map { $0 < Calendar.current.startOfDay(for: Date()) } ?? false) }
 
+    var reminderTitle: String { direction == .lent ? "\(person) owes you" : "You owe \(person)" }
+
     var reminders: [PlannedReminder] {
         guard isOpen, let id else { return [] }
-        let title = direction == .lent ? "\(person) owes you" : "You owe \(person)"
-        return LoanReminders.plan(id: id, title: title, dueAt: dueAt, daysBefore: remindDaysBefore < 0 ? nil : Int(remindDaysBefore))
+        return LoanReminders.plan(id: id, title: reminderTitle, dueAt: dueAt, daysBefore: remindDaysBefore < 0 ? nil : Int(remindDaysBefore))
     }
 }
 

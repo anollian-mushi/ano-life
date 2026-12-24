@@ -16,10 +16,14 @@ struct DashboardView: View {
         TimelineView(.everyMinute) { timeline in
             ScrollView {
                 VStack(alignment: .leading, spacing: Theme.Spacing.medium) {
-                    VStack(alignment: .leading, spacing: Theme.Spacing.small) {
-                        Text(Greeting.text(for: timeline.date, name: displayName)).font(.title2.bold())
-                        Text(timeline.date, format: .dateTime.weekday(.wide).day().month(.wide))
-                            .foregroundStyle(Color.secondary)
+                    HStack(alignment: .top) {
+                        VStack(alignment: .leading, spacing: Theme.Spacing.small) {
+                            Text(Greeting.text(for: timeline.date, name: displayName)).font(.title2.bold())
+                            Text(timeline.date, format: .dateTime.weekday(.wide).day().month(.wide))
+                                .foregroundStyle(Color.secondary)
+                        }
+                        Spacer(minLength: 0)
+                        WeatherButton(now: timeline.date)
                     }
                     ForEach(DashboardLayout(storedValue: layout).visibleSections) { section in
                         card(section, now: timeline.date)

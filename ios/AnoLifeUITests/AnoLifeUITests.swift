@@ -217,10 +217,34 @@ final class AnoLifeUITests: XCTestCase {
         return (try? JSONEncoder().encode(answers)).map { String(decoding: $0, as: UTF8.self) } ?? ""
     }()
 
+    func testChoosingATownForWeather() throws {
+        let start = Int(Date().timeIntervalSince1970) / 86_400 * 86_400
+        let hours = (0..<96).map { start + $0 * 3600 }, days = (0..<4).map { start + $0 * 86_400 }
+        func list(_ count: Int, _ value: String) -> String { "[" + Array(repeating: value, count: count).joined(separator: ",") + "]" }
+        let forecast = #"{"timezone":"Africa/Dar_es_Salaam","hourly":{"time":\#(hours),"temperature_2m":\#(list(96, "26.6")),"weather_code":\#(list(96, "2")),"precipitation_probability":\#(list(96, "40"))},"#
+            + #""daily":{"time":\#(days),"weather_code":\#(list(4, "80")),"temperature_2m_max":\#(list(4, "31")),"temperature_2m_min":\#(list(4, "19"))}}"#
+        let answers = ["/v1/search": #"{"results":[{"name":"Dodoma","latitude":-6.17,"longitude":35.74,"country":"Tanzania"}]}"#, "/v1/forecast": forecast]
+        let app = XCUIApplication()
+        app.launchArguments = ["-uiTestStore", storeName]
+        app.launchEnvironment = ["uiTestAnswers": String(decoding: try JSONEncoder().encode(answers), as: UTF8.self)]
+        app.launch()
+        app.buttons["Weather"].tap()
+        app.buttons["Choose your town"].tap()
+        let search = app.searchFields["Town or city"]
+        XCTAssertTrue(search.waitForExistence(timeout: 5))
+        type("Dodoma", into: search)
+        let town = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Tanzania'")).firstMatch
+        XCTAssertTrue(town.waitForExistence(timeout: 10))
+        town.tap()
+        XCTAssertTrue(app.navigationBars["Dodoma"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS '27°'")).firstMatch.waitForExistence(timeout: 10))
+        attachScreenshot(app, "weather")
+    }
+
     func testRatingAMovieAndVotingOnANight() {
         let app = XCUIApplication()
         app.launchArguments = ["-uiTestStore", storeName]
-        app.launchEnvironment = ["uiTestCinema": Self.movies]
+        app.launchEnvironment = ["uiTestAnswers": Self.movies]
         app.launch()
         app.tabBars.buttons["AnoCinema"].tap()
         let first = app.buttons.matching(NSPredicate(format: "label CONTAINS 'The Lighthouse Keeper'")).firstMatch

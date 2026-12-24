@@ -18,7 +18,7 @@ struct ReminderSettingsView: View {
                 Toggle("Reminders", isOn: $isEnabled)
                 Toggle("Show names", isOn: $showsTitles).disabled(!isEnabled)
             } footer: {
-                Text("Turn off names to keep tasks, activities, goals and payments out of notifications, for example on the Lock Screen.")
+                Text("Turn off names to keep tasks, activities, goals and payments out of notifications and out of the Lock Screen's Reminders widget.")
             }
             Section {
                 Toggle("Flashcard reviews", isOn: $remindsReviews).disabled(!isEnabled)
