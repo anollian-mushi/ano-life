@@ -72,7 +72,14 @@ private struct NightView: View {
                 }
             }
             Section {
-                ForEach(night.ordered) { candidate in CandidateRow(candidate: candidate) { change in perform { try $0.vote(candidate, change) } } }
+                ForEach(night.ordered) { candidate in
+                    CandidateRow(candidate: candidate) { change in
+                        // A vote changes the candidate, not the night, so this screen would not
+                        // notice it and "Choose the winner" would stay switched off.
+                        night.objectWillChange.send()
+                        perform { try $0.vote(candidate, change) }
+                    }
+                }
                     .onDelete { offsets in
                         let chosen = offsets.map { night.ordered[$0] }
                         perform { store in for candidate in chosen { try store.delete(candidate) } }

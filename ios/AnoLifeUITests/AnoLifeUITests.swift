@@ -22,10 +22,13 @@ final class AnoLifeUITests: XCTestCase {
     /// Types and checks the result, because a busy simulator can drop letters.
     private func type(_ text: String, into field: XCUIElement) {
         for _ in 0..<3 {
-            field.tap()
+            // The right edge, so that the cursor lands after any text that is already there.
+            field.coordinate(withNormalizedOffset: CGVector(dx: 0.98, dy: 0.5)).tap()
             field.typeText(text)
+            // The new value can take a moment to arrive.
+            let arrived = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == %@", text), object: field)
+            if XCTWaiter.wait(for: [arrived], timeout: 5) == .completed { return }
             let typed = field.value as? String ?? ""
-            if typed == text { return }
             let entered = typed == field.placeholderValue ? 0 : typed.count
             field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: entered))
         }
