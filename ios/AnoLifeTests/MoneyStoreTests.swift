@@ -74,4 +74,35 @@ final class MoneyStoreTests: XCTestCase {
         let lines = MoneyReportView.csv([transaction]).components(separatedBy: "\r\n")
         XCTAssertTrue(lines[1].hasSuffix("Expense,-7.5,USD,\"A,B\",'=1+1"), lines[1])
     }
+
+    func testLoanIsClosedWhenPaidAndCanBeReopened() throws {
+        let loan = try store.save(nil, direction: .lent, person: " Asha ", amount: 1000, currency: "TZS", startedAt: Date(),
+                                  dueAt: Planner.move(Date(), byDays: 5), interest: .flat(10), remindDaysBefore: 1, affectsBalance: true, notes: "")
+        XCTAssertEqual(loan.person, "Asha")
+        XCTAssertEqual(loan.reminders.count, 3)
+        try store.repay(loan, amount: 600, date: Date())
+        XCTAssertEqual(loan.status().outstanding, 500)
+        XCTAssertThrowsError(try store.repay(loan, amount: 501, date: Date()))
+        try store.repay(loan, amount: 500, date: Date())
+        XCTAssertNotNil(loan.settledAt)
+        XCTAssertFalse(loan.isOpen)
+        XCTAssertEqual(loan.reminders, [])
+        try store.delete(try XCTUnwrap(loan.history.first { $0.amount == 500 }), from: loan)
+        XCTAssertTrue(loan.isOpen)
+        XCTAssertEqual(loan.status().outstanding, 500)
+    }
+
+    func testOverdueLoansAndWidgetFigures() throws {
+        try store.save(nil, direction: .borrowed, person: "Bank", amount: 1000, currency: "TZS", startedAt: Planner.move(Date(), byDays: -30),
+                       dueAt: Planner.move(Date(), byDays: -2), interest: .none, remindDaysBefore: nil, affectsBalance: false, notes: "")
+        try store.saveBudget(category: "Food", amount: 100, currency: "TZS")
+        try store.save(nil, kind: .expense, amount: 150, currency: "TZS", category: "Food", notes: "", date: Date())
+        let loan = try XCTUnwrap(context.fetch(LoanRecord.fetchRequest()).first)
+        XCTAssertTrue(loan.isOverdue)
+        let finance = try MoneyWidgetFigures(context: context).make(currency: "TZS", now: Date())
+        XCTAssertEqual(finance.lines(.loans).map(\.isWarning), [true])
+        XCTAssertEqual(finance.lines(.budgets).first?.isWarning, true)
+        XCTAssertEqual(finance.lines(.savings), [])
+        XCTAssertFalse(finance.lines(.balance).isEmpty)
+    }
 }

@@ -120,3 +120,55 @@ final class InvestmentRecord: NSManagedObject, Identifiable {
         .init(cost: cost, value: value, returns: returns, paidFromBalance: paidFromBalance)
     }
 }
+
+@objc(LoanRecord)
+final class LoanRecord: NSManagedObject, Identifiable {
+    @NSManaged var id: UUID?
+    @NSManaged var directionRaw: String
+    @NSManaged var person: String
+    @NSManaged var amountText: String
+    @NSManaged var currency: String
+    @NSManaged var startedAt: Date?
+    @NSManaged var dueAt: Date?
+    /// Set when the loan is closed, fully paid or forgiven.
+    @NSManaged var settledAt: Date?
+    @NSManaged var interestKind: String
+    @NSManaged var interestText: String
+    /// Negative means no reminders.
+    @NSManaged var remindDaysBefore: Int16
+    @NSManaged var affectsBalance: Bool
+    @NSManaged var notes: String
+    @NSManaged var repayments: Set<RepaymentRecord>?
+
+    @nonobjc class func fetchRequest() -> NSFetchRequest<LoanRecord> { NSFetchRequest(entityName: "LoanRecord") }
+
+    var direction: LoanDirection { LoanDirection(rawValue: directionRaw) ?? .lent }
+    var amount: Decimal { Decimal(storedText: amountText) ?? 0 }
+    var interest: LoanInterest { LoanInterest(kind: interestKind, percent: Decimal(storedText: interestText) ?? 0) ?? .none }
+    var history: [RepaymentRecord] { (repayments ?? []).sorted { ($0.date ?? .distantPast) > ($1.date ?? .distantPast) } }
+
+    func status(on date: Date = Date()) -> LoanStatus {
+        LoanStatus(direction: direction, principal: amount, currency: Currency(code: currency) ?? Currency.common[0], interest: interest,
+                   startedAt: startedAt ?? date, settledAt: settledAt, repayments: (repayments ?? []).map(\.amount),
+                   affectsBalance: affectsBalance, on: date)
+    }
+
+    var isOpen: Bool { settledAt == nil && status().outstanding > 0 }
+    var isOverdue: Bool { isOpen && (dueAt.map { $0 < Calendar.current.startOfDay(for: Date()) } ?? false) }
+
+    var reminders: [PlannedReminder] {
+        guard isOpen, let id else { return [] }
+        let title = direction == .lent ? "\(person) owes you" : "You owe \(person)"
+        return LoanReminders.plan(id: id, title: title, dueAt: dueAt, daysBefore: remindDaysBefore < 0 ? nil : Int(remindDaysBefore))
+    }
+}
+
+@objc(RepaymentRecord)
+final class RepaymentRecord: NSManagedObject, Identifiable {
+    @NSManaged var id: UUID?
+    @NSManaged var amountText: String
+    @NSManaged var date: Date?
+    @NSManaged var loan: LoanRecord?
+
+    var amount: Decimal { Decimal(storedText: amountText) ?? 0 }
+}

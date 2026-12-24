@@ -21,6 +21,9 @@ final class BackupTests: XCTestCase {
         money.repeating = [.init(id: UUID(), kind: "expense", amount: "5", currency: "USD", category: "", notes: "", rule: "monthly/1/31", nextDate: Date(), reminds: true)]
         money.savings = [.init(id: UUID(), title: "s", target: "9", currency: "EUR", targetDate: nil, createdAt: nil,
                                contributions: [.init(id: UUID(), amount: "-1.5", date: Date())])]
+        money.loans = [.init(id: UUID(), direction: "lent", person: "A", amount: "100", currency: "TZS", startedAt: Date(), dueAt: nil, settledAt: nil,
+                             interestKind: "flat", interestPercent: "5", remindDaysBefore: 2, affectsBalance: true, notes: "",
+                             repayments: [.init(id: UUID(), amount: "10", date: Date())])]
         var mind = BackupDocument.Mind()
         let subject = UUID(), note = UUID()
         mind.subjects = [.init(id: subject, title: "s", notes: "", createdAt: nil, objectives: [.init(id: UUID(), title: "o", position: 0, completedAt: Date())],
@@ -100,9 +103,20 @@ final class BackupTests: XCTestCase {
         XCTAssertEqual(document.settings.appearance, "dark")
     }
 
+    func testReadsVersion5WithoutLoans() throws {
+        let data = try edited { json in
+            json["version"] = 5
+            var money = json["money"] as? [String: Any]
+            money?["loans"] = nil
+            json["money"] = money
+        }
+        XCTAssertNil(try BackupDocument.decode(data).money.loans)
+    }
+
     func testRejectsDamagedMoney() throws {
         for change in [{ $0.transactions[0].amount = "12abc" }, { $0.transactions[0].kind = "gift" },
-                       { $0.repeating[0].currency = "?" }, { $0.repeating[0].rule = "" }] as [(inout BackupDocument.Money) -> Void] {
+                       { $0.repeating[0].currency = "?" }, { $0.repeating[0].rule = "" },
+                       { $0.loans?[0].interestKind = "weekly" }, { $0.loans?[0].amount = "x" }] as [(inout BackupDocument.Money) -> Void] {
             var document = sample()
             change(&document.money)
             assertDecode(try document.encoded(), throws: .damaged)

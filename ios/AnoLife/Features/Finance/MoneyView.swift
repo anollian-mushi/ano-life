@@ -10,6 +10,7 @@ struct MoneyView: View {
     @FetchRequest(sortDescriptors: [SortDescriptor(\.nextDate)], animation: .snappy) private var repeating: FetchedResults<RepeatingRecord>
     @FetchRequest(sortDescriptors: []) private var savings: FetchedResults<SavingRecord>
     @FetchRequest(sortDescriptors: []) private var investments: FetchedResults<InvestmentRecord>
+    @FetchRequest(sortDescriptors: [SortDescriptor(\.dueAt)]) private var loans: FetchedResults<LoanRecord>
     @FetchRequest(sortDescriptors: []) private var budgets: FetchedResults<BudgetRecord>
     /// Nil follows the main currency from Settings.
     @State private var chosenCurrency: String?
@@ -26,7 +27,9 @@ struct MoneyView: View {
         let position = MoneyPosition(
             entries: entries, currency: currency,
             setAside: savings.filter { $0.currency == currency }.reduce(0) { $0 + $1.saved },
-            holdings: investments.filter { $0.currency == currency }.map(\.holding))
+            holdings: investments.filter { $0.currency == currency }.map(\.holding),
+            loans: loans.filter { $0.currency == currency }.map { $0.status() })
+        let overdue = loans.filter(\.isOverdue)
         let due = repeating.filter { ($0.nextDate ?? .distantFuture) <= endOfToday }
 
         List {
@@ -35,6 +38,12 @@ struct MoneyView: View {
                 LabeledContent("Income", value: report.income.money(currency))
                 LabeledContent("Expenses", value: report.expenses.money(currency))
                 LabeledContent("Difference") { Text(report.balance.money(currency)).bold() }
+            }
+
+            if !overdue.isEmpty {
+                Section("Overdue loans") {
+                    ForEach(overdue) { loan in NavigationLink { LoanDetailView(loan: loan) } label: { LoanSummary(loan: loan) } }
+                }
             }
 
             if !due.isEmpty {
@@ -64,6 +73,8 @@ struct MoneyView: View {
                 if position.investments != 0 {
                     LabeledContent("Investments (your valuations)", value: position.investments.money(currency))
                 }
+                if position.owedToMe != 0 { LabeledContent("Owed to you", value: position.owedToMe.money(currency)) }
+                if position.owedByMe != 0 { LabeledContent("You owe", value: position.owedByMe.money(currency)) }
                 LabeledContent("Net worth (estimate)", value: position.netWorth.money(currency))
             } header: {
                 Text("Overall in \(currency)")
@@ -76,6 +87,7 @@ struct MoneyView: View {
                 NavigationLink("Budgets") { BudgetListView(currency: currency) }
                 NavigationLink("Repeating") { RepeatingListView(currency: currency) }
                 NavigationLink("Savings goals") { SavingListView(currency: currency) }
+                NavigationLink("Loans") { LoanListView(currency: currency) }
                 NavigationLink("Investments") { InvestmentListView(currency: currency) }
                 NavigationLink("Reports") { MoneyReportView(currency: currency) }
                 NavigationLink("Investment simulator") { SimulatorView(currency: currency) }
@@ -109,7 +121,7 @@ struct MoneyView: View {
 
     private var currencies: [String] {
         Set([mainCurrency, currency] + transactions.map(\.currency) + savings.map(\.currency)
-            + investments.map(\.currency) + repeating.map(\.currency) + budgets.map(\.currency)).sorted()
+            + investments.map(\.currency) + loans.map(\.currency) + repeating.map(\.currency) + budgets.map(\.currency)).sorted()
     }
 
     private var endOfToday: Date {

@@ -151,7 +151,7 @@ final class AppServicesTests: XCTestCase {
         XCTAssertNil(exchange.snapshot()?.finance)
         defaults.set(true, forKey: SettingsKey.showsMoneyInWidgets)
         await settle()
-        XCTAssertEqual(exchange.snapshot()?.finance?.income, Decimal(1500).money("TZS"))
+        XCTAssertEqual(exchange.snapshot()?.finance?.lines(.month).first?.value, Decimal(1500).money("TZS"))
         defaults.set(false, forKey: SettingsKey.showsMoneyInWidgets)
         await settle()
         XCTAssertNil(exchange.snapshot()?.finance)
@@ -199,13 +199,20 @@ final class AppServicesTests: XCTestCase {
         try attach("widget-today", CGSize(width: 158, height: 158), TodayWidgetView(snapshot: snapshot, date: now))
         try attach("widget-today-empty", CGSize(width: 158, height: 158), TodayWidgetView(snapshot: empty, date: now))
         try attach("widget-tasks", CGSize(width: 338, height: 158), TasksWidgetView(snapshot: snapshot, date: now, limit: 3))
-        let finance = WidgetSnapshot(openTasks: [], completions: [], finance: .init(month: now, income: "TZS 1,250,000", expenses: "TZS 830,500", balance: "TZS 419,500"))
-        try attach("widget-money", CGSize(width: 158, height: 158), MoneyWidgetView(snapshot: finance, date: now))
+        let finance = WidgetSnapshot(openTasks: [], completions: [], finance: .init(month: now, topics: [
+            .month: [.init("Income", "TZS 1,250,000"), .init("Expenses", "TZS 830,500"), .init("Difference", "TZS 419,500")],
+            .budgets: [.init("Food", "TZS 40,000 left", progress: 0.8), .init("Transport", "TZS 5,000 over", progress: 1, isWarning: true)],
+            .loans: [.init("Asha owes you", "TZS 60,000"), .init("You owe the bank", "TZS 200,000", isWarning: true)],
+        ]))
+        let small = CGSize(width: 158, height: 158), medium = CGSize(width: 338, height: 158), large = CGSize(width: 338, height: 354)
+        try attach("widget-money", small, MoneyWidgetView(snapshot: finance, date: now, topic: .month, limit: 3))
+        try attach("widget-money-budgets", medium, MoneyWidgetView(snapshot: finance, date: now, topic: .budgets, limit: 3, isWide: true))
+        try attach("widget-money-loans", large, MoneyWidgetView(snapshot: finance, date: now, topic: .loans, limit: 8, isWide: true))
+        try attach("widget-money-off", small, MoneyWidgetView(snapshot: empty, date: now, topic: .month, limit: 3))
         let learning = WidgetSnapshot(openTasks: [], completions: [], learning: .init(
             dueDates: [now, now], days: [now, now.addingTimeInterval(-86_400)],
             challenges: [.init(day: now, prompt: "Explain “How photosynthesis works” in your own words, then compare with your note.")]))
         try attach("widget-learning", CGSize(width: 158, height: 158), LearningWidgetView(snapshot: learning, date: now))
-        try attach("widget-money-off", CGSize(width: 158, height: 158), MoneyWidgetView(snapshot: empty, date: now))
         try attach("widget-setup", CGSize(width: 158, height: 158), WidgetUnavailableView())
     }
 

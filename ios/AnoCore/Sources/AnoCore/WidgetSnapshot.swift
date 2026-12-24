@@ -34,19 +34,37 @@ public struct WidgetSnapshot: Codable, Equatable, Sendable {
         }
     }
 
-    /// This month's totals, already formatted. Present only if the user allowed it.
+    /// Money figures, already formatted. Present only if the user allowed it.
     public struct Finance: Codable, Equatable, Sendable {
-        public var month: Date
-        public var income: String
-        public var expenses: String
-        public var balance: String
-
-        public init(month: Date, income: String, expenses: String, balance: String) {
-            self.month = month
-            self.income = income
-            self.expenses = expenses
-            self.balance = balance
+        public enum Topic: String, Codable, CaseIterable, Sendable {
+            case month, balance, budgets, savings, loans
         }
+
+        public struct Line: Codable, Equatable, Sendable {
+            public var label: String
+            public var value: String
+            /// Shown as a bar, from 0 to 1.
+            public var progress: Double?
+            public var isWarning: Bool
+
+            public init(_ label: String, _ value: String, progress: Double? = nil, isWarning: Bool = false) {
+                self.label = label
+                self.value = value
+                self.progress = progress
+                self.isWarning = isWarning
+            }
+        }
+
+        /// The month that monthly figures belong to.
+        public var month: Date
+        public var topics: [String: [Line]]
+
+        public init(month: Date, topics: [Topic: [Line]]) {
+            self.month = month
+            self.topics = Dictionary(uniqueKeysWithValues: topics.map { ($0.key.rawValue, $0.value) })
+        }
+
+        public func lines(_ topic: Topic) -> [Line] { topics[topic.rawValue] ?? [] }
     }
 
     public struct Learning: Codable, Equatable, Sendable {

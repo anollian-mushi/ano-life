@@ -3,6 +3,7 @@ import SwiftUI
 import UIKit
 
 enum WidgetStyle {
+    static let highlight = Color(red: 0xE5 / 255, green: 0x94 / 255, blue: 0x1F / 255)
     static let accent = Color(UIColor { traits in
         traits.userInterfaceStyle == .dark
             ? UIColor(red: 0xE5 / 255, green: 0x94 / 255, blue: 0x1F / 255, alpha: 1)
@@ -57,36 +58,81 @@ struct LearningWidgetView: View {
     }
 }
 
-/// This month's totals. Shows figures only if the user turned them on in the app.
+/// Money figures on the topic chosen in Edit Widget. Empty until allowed in the app.
 struct MoneyWidgetView: View {
     let snapshot: WidgetSnapshot
     let date: Date
+    let topic: WidgetSnapshot.Finance.Topic
+    /// How many lines fit the chosen size.
+    let limit: Int
+    var isWide = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(date, format: .dateTime.month(.wide)).font(.caption.weight(.semibold)).foregroundStyle(WidgetStyle.accent)
-            if let finance = snapshot.finance, Calendar.current.isDate(finance.month, equalTo: date, toGranularity: .month) {
-                line("Income", finance.income)
-                line("Expenses", finance.expenses)
-                Spacer(minLength: 0)
-                line("Difference", finance.balance)
+        VStack(alignment: .leading, spacing: isWide ? 6 : 3) {
+            HStack {
+                Text(topic.title).font(.caption.weight(.semibold)).foregroundStyle(WidgetStyle.accent)
+                Spacer()
+                if isWide { Text(date, format: .dateTime.month(.wide)).font(.caption).foregroundStyle(.secondary) }
+            }
+            if let finance = snapshot.finance {
+                let lines = finance.lines(topic)
+                if topic.isMonthly && !Calendar.current.isDate(finance.month, equalTo: date, toGranularity: .month) {
+                    message("Open AnoLife to update.")
+                } else if lines.isEmpty {
+                    message("Nothing here yet.")
+                } else {
+                    ForEach(Array(lines.prefix(limit).enumerated()), id: \.offset) { row($0.element) }
+                    Spacer(minLength: 0)
+                }
             } else {
-                Spacer(minLength: 0)
-                Text(snapshot.finance == nil ? "Turn this on in AnoLife: Settings → Widgets." : "Open AnoLife to update.")
-                    .font(.footnote).foregroundStyle(.secondary)
-                Spacer(minLength: 0)
+                message("Turn this on in AnoLife: Settings → Widgets.")
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     }
 
-    private func line(_ label: String, _ value: String) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Text(label).font(.caption2).foregroundStyle(.secondary)
-            Text(value).font(.footnote.weight(.semibold)).monospacedDigit().lineLimit(1).minimumScaleFactor(0.6).privacySensitive()
+    private func message(_ text: String) -> some View {
+        Text(text).font(.footnote).foregroundStyle(.secondary).frame(maxHeight: .infinity)
+    }
+
+    private func row(_ line: WidgetSnapshot.Finance.Line) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            if isWide {
+                HStack {
+                    Text(line.label).font(.subheadline).lineLimit(1)
+                    Spacer()
+                    value(line, .subheadline)
+                }
+            } else {
+                Text(line.label).font(.caption2).foregroundStyle(.secondary).lineLimit(1)
+                value(line, .footnote)
+            }
+            if let progress = line.progress {
+                ProgressView(value: min(1, max(0, progress))).tint(line.isWarning ? .red : WidgetStyle.highlight)
+            }
         }
         .accessibilityElement(children: .combine)
     }
+
+    private func value(_ line: WidgetSnapshot.Finance.Line, _ font: Font) -> some View {
+        Text(line.value).font(font.weight(.semibold)).monospacedDigit().lineLimit(1).minimumScaleFactor(0.6)
+            .foregroundStyle(line.isWarning ? Color.red : Color.primary)
+            .privacySensitive()
+    }
+}
+
+extension WidgetSnapshot.Finance.Topic {
+    var title: String {
+        switch self {
+        case .month: "This month"
+        case .balance: "Balance"
+        case .budgets: "Budgets left"
+        case .savings: "Savings goals"
+        case .loans: "Loans"
+        }
+    }
+
+    var isMonthly: Bool { self == .month || self == .budgets }
 }
 
 struct TodayWidgetView: View {

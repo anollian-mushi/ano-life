@@ -9,8 +9,8 @@ public struct BackupDocument: Codable, Equatable, Sendable {
     /// Raise this when the format changes, and keep reading every older version.
     /// 1: tasks and settings. 2: adds `reminderAt` to tasks.
     /// 3: adds categories, repetition, activities, goals and the Home layout.
-    /// 4: adds AnoFunds. 5: adds AnoMind.
-    public static let currentVersion = 5
+    /// 4: adds AnoFunds. 5: adds AnoMind. 6: adds loans.
+    public static let currentVersion = 6
     public static let maximumFileSize = 100 * 1024 * 1024
 
     public struct Settings: Codable, Equatable, Sendable {
