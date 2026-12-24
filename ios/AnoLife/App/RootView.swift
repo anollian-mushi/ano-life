@@ -79,7 +79,7 @@ struct RootView: View {
 
     private func tab(_ tag: AppTab, @ViewBuilder content: () -> some View) -> some View {
         NavigationStack {
-            content().assistantButton(tag.section).background(TabBarRoom(height: keyboard.isShown ? 0 : 58))
+            content().assistantButton(tag.section).background(TabBarRoom(height: keyboard.isShown ? 0 : 58, isAlwaysDark: tag == .entertainment))
         }
         .tint(palette.accent(tag.section))
         .toolbar(.hidden, for: .tabBar)
