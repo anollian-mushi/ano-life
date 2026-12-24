@@ -38,7 +38,7 @@ struct LearningWidgetView: View {
         let challenge = learning?.challenges.first { Calendar.current.isDate($0.day, inSameDayAs: date) }
         VStack(alignment: .leading, spacing: 4) {
             HStack {
-                Text("AnoMind").font(.caption.weight(.semibold)).foregroundStyle(WidgetStyle.accent)
+                Text("AnoMind").font(.brand(11, relativeTo: .caption)).foregroundStyle(WidgetStyle.accent)
                 Spacer()
                 Label("\(streak)", systemImage: "flame").font(.caption.weight(.semibold)).accessibilityLabel("Streak: \(streak) days")
             }
@@ -67,7 +67,7 @@ struct CinemaWidgetView: View {
         let night = cinema?.nights.first { $0.date.addingTimeInterval(4 * 3600) > date }
         VStack(alignment: .leading, spacing: 4) {
             HStack {
-                Text("AnoCinema").font(.caption.weight(.semibold)).foregroundStyle(WidgetStyle.accent)
+                Text("AnoCinema").font(.brand(11, relativeTo: .caption)).foregroundStyle(WidgetStyle.accent)
                 Spacer()
                 Label("\(cinema?.watchlistCount ?? 0)", systemImage: "bookmark").font(.caption.weight(.semibold))
                     .accessibilityLabel("\(cinema?.watchlistCount ?? 0) on your watchlist")
@@ -102,7 +102,7 @@ struct MoneyWidgetView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: isWide ? 6 : 3) {
             HStack {
-                Text(topic.title).font(.caption.weight(.semibold)).foregroundStyle(WidgetStyle.accent)
+                Text(topic.title).font(.brand(11, relativeTo: .caption)).foregroundStyle(WidgetStyle.accent)
                 Spacer()
                 if isWide && topic.isMonthly { Text(date, format: .dateTime.month(.wide)).font(.caption).foregroundStyle(.secondary) }
             }

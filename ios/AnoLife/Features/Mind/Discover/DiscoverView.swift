@@ -21,7 +21,7 @@ struct DiscoverView: View {
 
     var body: some View {
         let added = Set(subjects.compactMap(\.id))
-        List {
+        BrandList {
             Section("Every day") {
                 NavigationLink { TriviaView() } label: { row("Trivia", "10 questions on a topic you choose", "questionmark.bubble") }
                 NavigationLink { WikipediaView() } label: { row("Article of the day", "From Wikipedia, with this day in history", "newspaper") }
@@ -108,7 +108,7 @@ private struct DeckPreview: View {
 
     var body: some View {
         NavigationStack {
-            Form {
+            BrandForm {
                 Section {
                     TextField("Subject", text: $name)
                     LabeledContent("Cards found", value: "\(cards.count)")
@@ -156,7 +156,7 @@ private struct PackView: View {
 
     var body: some View {
         let subject = subjects.first { $0.id == pack.identifier("subject") }
-        List {
+        BrandList {
             Section {
                 Text(pack.summary)
                 if let subject {

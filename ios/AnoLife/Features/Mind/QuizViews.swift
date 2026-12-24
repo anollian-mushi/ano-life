@@ -8,7 +8,7 @@ struct QuizListView: View {
     @State private var errorMessage: String?
 
     var body: some View {
-        List {
+        BrandList {
             ForEach(quizzes) { quiz in
                 NavigationLink { QuizDetailView(quiz: quiz) } label: {
                     LabeledContent(quiz.title, value: quiz.history.first.map { "\($0.correct) of \($0.total)" } ?? "New")
@@ -42,7 +42,7 @@ struct QuizDetailView: View {
         if quiz.isDeleted || quiz.managedObjectContext == nil {
             ContentUnavailableView("This quiz was deleted", systemImage: "questionmark.circle")
         } else {
-            List {
+            BrandList {
                 Section {
                     LabeledContent("Questions", value: "\(quiz.questions?.count ?? 0)")
                     Button("Start", systemImage: "play.fill") { isPlaying = true }.disabled(quiz.questions?.isEmpty ?? true)
@@ -82,7 +82,7 @@ private struct QuizPlayView: View {
 
     var body: some View {
         NavigationStack {
-            List {
+            BrandList {
                 if questions.indices.contains(index) {
                     let question = questions[index]
                     Section("Question \(index + 1) of \(questions.count)") { Text(question.prompt).font(.title3.bold()) }
@@ -172,7 +172,7 @@ private struct QuizEditorView: View {
 
     var body: some View {
         NavigationStack {
-            Form {
+            BrandForm {
                 Section {
                     TextField("Quiz title", text: $title)
                     SubjectPicker(subject: $subject)

@@ -147,7 +147,7 @@ struct AssistantView: View {
         } description: {
             Text(detail)
         } actions: {
-            NavigationLink("AnoAI settings") { AssistantSettingsView() }.buttonStyle(.borderedProminent)
+            NavigationLink("AnoAI settings") { AssistantSettingsView() }.buttonStyle(.brand)
         }
     }
 
@@ -167,7 +167,7 @@ struct AssistantView: View {
 
     private var conversation: some View {
         ScrollViewReader { scroll in
-            List {
+            BrandList {
                 if chat.entries.isEmpty {
                     Section("What can I help with?") {
                         ForEach(AITask.allCases) { item in
@@ -373,7 +373,7 @@ private struct AttachmentPreview: View {
 
     var body: some View {
         NavigationStack {
-            List(attachment.sorted { $0.key < $1.key }, id: \.key) { key, value in
+            BrandList(attachment.sorted { $0.key < $1.key }, id: \.key) { key, value in
                 Section(key.capitalized) { Text(value.prefix(AIGateway.maximumAttachment)).font(.footnote).textSelection(.enabled) }
             }
             .overlay { if attachment.isEmpty { ContentUnavailableView("Nothing to attach", systemImage: "tray") } }

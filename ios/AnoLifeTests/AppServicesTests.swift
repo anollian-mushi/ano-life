@@ -294,13 +294,13 @@ final class AppServicesTests: XCTestCase {
         // The longest one of each kind.
         for (name, topic) in [("quote", Quote.Topic.everyday), ("quote-bible", .scripture)] {
             let quote = try XCTUnwrap(Quote.all(topic).filter { $0.text.count <= Quote.smallWidgetLength }.max { $0.text.count < $1.text.count })
-            try attach("widget-\(name)", small, QuoteWidgetView(quote: quote))
-            try attach("widget-\(name)-medium", medium, QuoteWidgetView(quote: quote))
+            try attach("widget-\(name)", small, QuoteWidgetView(quote: quote), on: QuoteWidgetBackground(palette: .named(nil)))
+            try attach("widget-\(name)-medium", medium, QuoteWidgetView(quote: quote), on: QuoteWidgetBackground(palette: .named(nil)))
             let short = try XCTUnwrap(Quote.all(topic).filter { $0.text.count <= Quote.lockScreenLength }.max { $0.text.count < $1.text.count })
             try attach("lock-\(name)", CGSize(width: 192, height: 96), QuoteWidgetView(quote: short, isOnLockScreen: true))
         }
-        try attach("widget-diary", small, DiaryWidgetView(writtenDays: [now.addingTimeInterval(-86_400), now.addingTimeInterval(-3 * 86_400)], date: now))
-        try attach("widget-diary-done", small, DiaryWidgetView(writtenDays: [now], date: now))
+        try attach("widget-diary", small, DiaryWidgetView(writtenDays: [now.addingTimeInterval(-86_400), now.addingTimeInterval(-3 * 86_400)], date: now), on: DiaryWidgetBackground(palette: .named(nil)))
+        try attach("widget-diary-done", small, DiaryWidgetView(writtenDays: [now], date: now), on: DiaryWidgetBackground(palette: .named(nil)))
         try attach("lock-diary", CGSize(width: 192, height: 96), DiaryWidgetView(writtenDays: [], date: now, isOnLockScreen: true))
         let hour = Calendar.current.dateInterval(of: .hour, for: now)?.start ?? now
         let report = WeatherReport(place: "Dodoma", timeZone: TimeZone.current.identifier, fetchedAt: now,
@@ -322,8 +322,8 @@ final class AppServicesTests: XCTestCase {
         try attach("widget-setup", CGSize(width: 158, height: 158), WidgetUnavailableView())
     }
 
-    private func attach(_ name: String, _ size: CGSize, _ view: some View) throws {
-        let renderer = ImageRenderer(content: view.padding(16).frame(width: size.width, height: size.height).background(.white))
+    private func attach(_ name: String, _ size: CGSize, _ view: some View, on background: some View = Color.white) throws {
+        let renderer = ImageRenderer(content: view.padding(16).frame(width: size.width, height: size.height).background { background })
         renderer.scale = 3
         let attachment = XCTAttachment(image: try XCTUnwrap(renderer.uiImage))
         attachment.name = name

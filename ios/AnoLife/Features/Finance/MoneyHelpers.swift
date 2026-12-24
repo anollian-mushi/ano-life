@@ -8,6 +8,12 @@ extension Decimal {
         return formatted(.currency(code: code).precision(.fractionLength(decimals)))
     }
 
+    /// The same without the currency, for places that name it once.
+    func figure(_ code: String) -> String {
+        let decimals = self == rounded(0) ? 0 : (Currency(code: code)?.decimals ?? 2)
+        return formatted(.number.precision(.fractionLength(decimals)))
+    }
+
     /// Text to put into a field for editing.
     var fieldText: String {
         self == 0 ? "" : formatted(.number.grouping(.never).precision(.fractionLength(0...12)))

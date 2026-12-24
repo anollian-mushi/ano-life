@@ -70,10 +70,10 @@ struct WeatherButton: View {
             if let report = store.report, report.isCurrent(at: now), let hour = report.hour(at: now) {
                 VStack(alignment: .trailing, spacing: 2) {
                     HStack(spacing: 6) {
-                        Image(systemName: WeatherCode.symbol(hour.code, isNight: WeatherFormat.isNight(hour.date, report.timeZone))).foregroundStyle(Theme.highlight)
-                        Text(WeatherFormat.degrees(hour.temperature)).font(.title2.bold())
+                        Image(systemName: WeatherCode.symbol(hour.code, isNight: WeatherFormat.isNight(hour.date, report.timeZone)))
+                        Text(WeatherFormat.degrees(hour.temperature)).font(.brand(18, relativeTo: .title3))
                     }
-                    Text(report.place).font(.footnote).foregroundStyle(Color.secondary).lineLimit(1)
+                    Text(report.place).font(.caption2).opacity(0.8).lineLimit(1)
                 }
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel("Weather in \(report.place): \(WeatherFormat.degrees(hour.temperature)), \(WeatherCode.text(hour.code))")
@@ -81,6 +81,8 @@ struct WeatherButton: View {
                 Label("Weather", systemImage: "cloud.sun").font(.subheadline)
             }
         }
+        .padding(.horizontal, 13).padding(.vertical, 8)
+        .background(Color(rgb: Palette.night).opacity(0.6), in: RoundedRectangle(cornerRadius: 18))
         .buttonStyle(.plain)
         .task(id: scenePhase) {
             guard scenePhase == .active else { return }
@@ -96,7 +98,7 @@ struct WeatherView: View {
     @State private var isChoosing = false
 
     var body: some View {
-        List {
+        BrandList {
             if let report = store.report {
                 let now = Date(), zone = TimeZone(identifier: report.timeZone) ?? .current
                 if report.isCurrent(at: now), let hour = report.hour(at: now) {
@@ -104,7 +106,7 @@ struct WeatherView: View {
                         VStack(spacing: 6) {
                             Image(systemName: WeatherCode.symbol(hour.code, isNight: WeatherFormat.isNight(hour.date, report.timeZone)))
                                 .font(.system(size: 52)).foregroundStyle(Theme.highlight)
-                            Text(WeatherFormat.degrees(hour.temperature)).font(.system(size: 60, weight: .bold))
+                            Text(WeatherFormat.degrees(hour.temperature)).font(.brand(56, relativeTo: .largeTitle))
                             Text(WeatherCode.text(hour.code)).font(.title3)
                             if let rain = hour.rainChance { Text("Chance of rain this hour: \(rain)%").foregroundStyle(Color.secondary) }
                         }
@@ -193,7 +195,7 @@ private struct PlacePicker: View {
 
     var body: some View {
         NavigationStack {
-            List(places) { place in
+            BrandList(places) { place in
                 Button {
                     choose(place)
                     dismiss()

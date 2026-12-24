@@ -32,22 +32,30 @@ struct MoneyView: View {
         let overdue = loans.filter(\.isOverdue)
         let due = repeating.filter { ($0.nextDate ?? .distantFuture) <= endOfToday }
 
-        List {
-            Section {
-                MonthPicker(month: $month)
-                LabeledContent("Income", value: report.income.money(currency))
-                LabeledContent("Expenses", value: report.expenses.money(currency))
-                LabeledContent("Difference") { Text(report.balance.money(currency)).bold() }
+        SectionPage(section: .funds) {
+            header(position, report)
+        } content: {
+            let spending = report.expensesByCategory.prefix(5)
+            if !spending.isEmpty {
+                VStack(alignment: .leading, spacing: 14) {
+                    SectionTitle("Where it went")
+                    ForEach(spending, id: \.category) { item in
+                        SpendingBar(category: item.category, amount: item.amount, month: report.expenses, currency: currency,
+                                    limit: budgets.first { $0.currency == currency && $0.category == item.category }?.amount)
+                    }
+                }
             }
 
             if !overdue.isEmpty {
-                Section("Overdue loans") {
-                    ForEach(overdue) { loan in NavigationLink { LoanDetailView(loan: loan) } label: { LoanSummary(loan: loan) } }
+                Panel("Overdue loans") {
+                    ForEach(overdue) { loan in
+                        NavigationLink { LoanDetailView(loan: loan) } label: { LoanSummary(loan: loan) }.buttonStyle(.plain)
+                    }
                 }
             }
 
             if !due.isEmpty {
-                Section("Due") {
+                Panel("Due") {
                     ForEach(due) { item in
                         VStack(alignment: .leading, spacing: Theme.Spacing.small) {
                             LabeledContent(item.name, value: item.amount.money(item.currency))
@@ -58,13 +66,23 @@ struct MoneyView: View {
                                 Button("Skip") { perform { try $0.settle(item, recording: false) } }
                                 Button("Record") { perform { try $0.settle(item, recording: true) } }.bold()
                             }
-                            .buttonStyle(.borderless)
                         }
                     }
                 }
             }
 
-            Section {
+            TileGrid {
+                LinkTile(title: "All transactions", symbol: "list.bullet") { TransactionListView(currency: currency) }
+                LinkTile(title: "Budgets", symbol: "chart.bar") { BudgetListView(currency: currency) }
+                LinkTile(title: "Loans", symbol: "person.2") { LoanListView(currency: currency) }
+                LinkTile(title: "Savings goals", symbol: "target") { SavingListView(currency: currency) }
+                LinkTile(title: "Repeating", symbol: "repeat") { RepeatingListView(currency: currency) }
+                LinkTile(title: "Investments", symbol: "chart.line.uptrend.xyaxis") { InvestmentListView(currency: currency) }
+                LinkTile(title: "Reports", symbol: "chart.pie") { MoneyReportView(currency: currency) }
+                LinkTile(title: "Investment simulator", symbol: "slider.horizontal.3") { SimulatorView(currency: currency) }
+            }
+
+            Panel("Overall in \(currency)", footer: "From what you recorded here, not from your bank. The estimate is only as good as your records and valuations.") {
                 LabeledContent("Recorded balance", value: position.balance.money(currency))
                 if position.setAside != 0 {
                     LabeledContent("Set aside in savings", value: position.setAside.money(currency))
@@ -75,29 +93,14 @@ struct MoneyView: View {
                 }
                 if position.owedToMe != 0 { LabeledContent("Owed to you", value: position.owedToMe.money(currency)) }
                 if position.owedByMe != 0 { LabeledContent("You owe", value: position.owedByMe.money(currency)) }
-                LabeledContent("Net worth (estimate)", value: position.netWorth.money(currency))
-            } header: {
-                Text("Overall in \(currency)")
-            } footer: {
-                Text("From what you recorded here, not from your bank. The estimate is only as good as your records and valuations.")
-            }
-
-            Section {
-                NavigationLink("All transactions") { TransactionListView(currency: currency) }
-                NavigationLink("Budgets") { BudgetListView(currency: currency) }
-                NavigationLink("Repeating") { RepeatingListView(currency: currency) }
-                NavigationLink("Savings goals") { SavingListView(currency: currency) }
-                NavigationLink("Loans") { LoanListView(currency: currency) }
-                NavigationLink("Investments") { InvestmentListView(currency: currency) }
-                NavigationLink("Reports") { MoneyReportView(currency: currency) }
-                NavigationLink("Investment simulator") { SimulatorView(currency: currency) }
+                LabeledContent("Net worth (estimate)") { Text(position.netWorth.money(currency)).font(.brand(15)).foregroundStyle(Color.primary) }
             }
 
             let recent = transactions.filter { $0.currency == currency }.prefix(5)
             if !recent.isEmpty {
-                Section("Recent") {
+                Panel("Recent") {
                     ForEach(recent) { item in
-                        Button { editor = .existing(item) } label: { TransactionRow(item: item) }
+                        Button { editor = .existing(item) } label: { TransactionRow(item: item) }.buttonStyle(.plain)
                     }
                 }
             }
@@ -119,6 +122,41 @@ struct MoneyView: View {
         .errorAlert($errorMessage)
     }
 
+    private func header(_ position: MoneyPosition, _ report: MoneyReport) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text("You have").font(.subheadline.weight(.semibold)).padding(.top, 12)
+            // As wide as the screen allows, whatever the amount.
+            Text(position.balance.figure(currency)).font(.brand(58, relativeTo: .largeTitle)).tracking(-2.5).lineLimit(1).minimumScaleFactor(0.3)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .accessibilityLabel(position.balance.money(currency))
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                Text(currency).font(.brand(16))
+                if position.setAside != 0 { Text("\(position.setAside.figure(currency)) of it saved for goals").font(.subheadline).lineLimit(1).minimumScaleFactor(0.7) }
+            }
+            MonthPicker(month: $month).padding(.top, 14)
+            let share = report.income > 0 ? min(1, NSDecimalNumber(decimal: report.expenses / report.income).doubleValue) : report.expenses > 0 ? 1 : 0
+            Capsule().fill(.tint.opacity(0.18)).frame(height: 16)
+                .overlay(alignment: .leading) { GeometryReader { Capsule().fill(.tint).frame(width: $0.size.width * share) } }
+                .clipShape(Capsule())
+                .accessibilityHidden(true)
+            HStack(alignment: .top) {
+                monthFigure(report.expenses, "spent", .leading)
+                Spacer()
+                monthFigure(report.income, "came in", .trailing)
+            }
+            .padding(.top, 10)
+        }
+        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+    }
+
+    private func monthFigure(_ amount: Decimal, _ label: String, _ alignment: HorizontalAlignment) -> some View {
+        VStack(alignment: alignment, spacing: 2) {
+            Text(amount.figure(currency)).font(.brand(19, relativeTo: .title3)).lineLimit(1).minimumScaleFactor(0.5)
+            Text(label).font(.footnote.weight(.semibold)).opacity(0.8)
+        }
+        .accessibilityElement(children: .combine)
+    }
+
     private var currencies: [String] {
         Set([mainCurrency, currency] + transactions.map(\.currency) + savings.map(\.currency)
             + investments.map(\.currency) + loans.map(\.currency) + repeating.map(\.currency) + budgets.map(\.currency)).sorted()
@@ -130,6 +168,38 @@ struct MoneyView: View {
 
     private func perform(_ action: (MoneyStore) throws -> Void) {
         do { try action(MoneyStore(context: context)) } catch { errorMessage = error.moneyMessage }
+    }
+}
+
+/// A category's part of the month, or of its budget when it has one.
+private struct SpendingBar: View {
+    let category: String
+    let amount: Decimal
+    let month: Decimal
+    let currency: String
+    let limit: Decimal?
+
+    var body: some View {
+        let isOver = limit.map { amount > $0 } ?? false, whole = limit ?? month
+        let share = whole > 0 ? min(1, NSDecimalNumber(decimal: amount / whole).doubleValue) : 0
+        VStack(spacing: 7) {
+            HStack(alignment: .firstTextBaseline, spacing: 10) {
+                Text(category.isEmpty ? "Other" : category).fontWeight(.semibold).lineLimit(1)
+                if let limit {
+                    Text(isOver ? "\((amount - limit).figure(currency)) over" : "\((limit - amount).figure(currency)) left")
+                        .font(.footnote).foregroundStyle(isOver ? Color.red : Color.secondary).lineLimit(1)
+                }
+                Spacer(minLength: 4)
+                Text(amount.figure(currency)).font(.brand(15)).lineLimit(1)
+            }
+            Capsule().fill(Color.secondary.opacity(0.18)).frame(height: 9)
+                .overlay(alignment: .leading) {
+                    GeometryReader { Capsule().fill(isOver ? AnyShapeStyle(Color.red) : AnyShapeStyle(.tint)).frame(width: $0.size.width * share) }
+                }
+                .clipShape(Capsule())
+        }
+        .padding(.horizontal, 4)
+        .accessibilityElement(children: .combine)
     }
 }
 
@@ -171,7 +241,8 @@ struct TransactionRow: View {
             Spacer()
             // The sign carries the meaning; the colour only repeats it.
             Text((item.kind == .expense ? "−" : "+") + item.amount.money(item.currency))
-                .monospacedDigit()
+                .font(.brand(14))
+                .lineLimit(1).minimumScaleFactor(0.6)
                 .foregroundStyle(item.kind == .expense ? Color.primary : Color.green)
         }
         .contentShape(Rectangle())

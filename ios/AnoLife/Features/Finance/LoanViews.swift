@@ -11,7 +11,7 @@ struct LoanListView: View {
 
     var body: some View {
         let open = loans.filter(\.isOpen)
-        List {
+        BrandList {
             section("Owed to you", open.filter { $0.direction == .lent })
             section("You owe", open.filter { $0.direction == .borrowed })
             section("Closed", loans.filter { !$0.isOpen })
@@ -87,7 +87,7 @@ struct LoanDetailView: View {
 
     private var content: some View {
         let status = loan.status()
-        return List {
+        return BrandList {
             Section {
                 LabeledContent(loan.direction.title, value: status.principal.money(loan.currency))
                 if status.interest != 0 { LabeledContent("Interest", value: status.interest.money(loan.currency)) }
@@ -191,7 +191,7 @@ struct LoanEditorView: View {
 
     var body: some View {
         NavigationStack {
-            Form {
+            BrandForm {
                 Section {
                     Picker("Direction", selection: $direction) {
                         ForEach(LoanDirection.allCases) { Text($0.title).tag($0) }

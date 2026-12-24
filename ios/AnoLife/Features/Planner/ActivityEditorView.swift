@@ -26,7 +26,7 @@ struct ActivityEditorView: View {
 
     var body: some View {
         NavigationStack {
-            Form {
+            BrandForm {
                 Section {
                     TextField("Title", text: $draft.title).accessibilityIdentifier("activityTitle")
                     TextField("Description", text: $draft.notes, axis: .vertical).lineLimit(2...8)

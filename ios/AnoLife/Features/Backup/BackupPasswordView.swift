@@ -8,7 +8,7 @@ struct BackupPasswordView: View {
     @State private var errorMessage: String?
 
     var body: some View {
-        Form {
+        BrandForm {
             Section {
                 SecureField("New password", text: $password).textContentType(.newPassword)
                 SecureField("Repeat it", text: $again).textContentType(.newPassword)

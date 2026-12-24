@@ -7,6 +7,10 @@ struct CinemaView: View {
     @Environment(\.managedObjectContext) private var context
     @StateObject private var feed = CinemaFeed()
     @State private var query = ""
+    @Environment(\.palette) private var palette
+    @FetchRequest(sortDescriptors: [SortDescriptor(\.date)]) private var nights: FetchedResults<NightRecord>
+    @FetchRequest(sortDescriptors: [SortDescriptor(\.title)], predicate: NSPredicate(format: "isWatchlisted == YES"))
+    private var waiting: FetchedResults<MovieRecord>
 
     var body: some View {
         ScrollView {
@@ -16,9 +20,12 @@ struct CinemaView: View {
                 MovieSearchResults(query: query)
             }
         }
-        .background(Color(.systemGroupedBackground))
+        .background(Color(rgb: palette.cinema[2]))
+        // A cinema is dark, in every set and in light mode too.
+        .environment(\.colorScheme, .dark)
         .searchable(text: $query, prompt: "Search movies")
         .navigationTitle("AnoCinema")
+        .sectionBar(.cinema)
         .toolbar {
             ToolbarItem(placement: .topBarLeading) {
                 NavigationLink { CinemaSettingsView() } label: { Label("AnoCinema settings", systemImage: "slider.horizontal.3") }
@@ -36,11 +43,15 @@ struct CinemaView: View {
 
     private var home: some View {
         VStack(alignment: .leading, spacing: 24) {
+            hero
             if !feed.hasKey { setup }
             if let message = feed.message {
                 Label(message, systemImage: "wifi.exclamationmark").font(.footnote).foregroundStyle(Color.secondary).padding(.horizontal)
             }
-            if let top = feed.suggestions.first { hero(top) }
+            if let night = nights.first(where: { ($0.date ?? .distantPast) > Date() }) {
+                NavigationLink { NightListView() } label: { NightTicket(night: night) }.buttonStyle(.plain).padding(.horizontal)
+            }
+            if !waiting.isEmpty { row("Your watchlist") { ForEach(waiting) { MovieTile(movie: $0.movie) } } }
             CinemaShortcuts()
             if feed.suggestions.count > 1 {
                 row("For you") { ForEach(feed.suggestions.dropFirst()) { MovieTile(movie: $0.movie, note: $0.reason) } }
@@ -54,44 +65,39 @@ struct CinemaView: View {
             if !feed.genres.isEmpty { genres }
             TMDBNotice().padding()
         }
-        .padding(.vertical)
+        .padding(.bottom)
     }
 
     private var setup: some View {
-        Card(title: "Connect to TMDB", systemImage: "key") {
+        Card(title: "Connect to TMDB", systemImage: "key", section: .cinema) {
             Text("Movie information comes from The Movie Database. Add your own free key once to search and discover movies.")
-            NavigationLink("Add key") { CinemaSettingsView() }.buttonStyle(.borderedProminent)
+            NavigationLink("Add key") { CinemaSettingsView() }.buttonStyle(.brand)
         }
         .padding(.horizontal)
     }
 
-    private func hero(_ suggestion: MovieTaste.Suggestion) -> some View {
-        NavigationLink {
-            MovieDetailView(movie: suggestion.movie)
-        } label: {
-            HStack(alignment: .top, spacing: 16) {
-                PosterView(movie: suggestion.movie, width: 120)
-                VStack(alignment: .leading, spacing: 6) {
-                    Text("TOP PICK FOR YOU").font(.caption2.weight(.heavy)).foregroundStyle(Theme.highlight)
-                    Text(suggestion.movie.title).font(.title3.bold()).lineLimit(3)
-                    if let year = suggestion.movie.year { Text(verbatim: "\(year)").foregroundStyle(.white.opacity(0.7)) }
-                    Text(suggestion.reason).font(.footnote).foregroundStyle(.white.opacity(0.85))
-                }
-                .foregroundStyle(.white)
-                .multilineTextAlignment(.leading)
-                Spacer(minLength: 0)
+    @ViewBuilder
+    private var hero: some View {
+        if let top = feed.suggestions.first {
+            CinemaHero(movie: top.movie, reason: top.reason) { await load() }
+        } else if let first = feed.trending.first {
+            CinemaHero(movie: first, reason: "Trending this week") { await load() }
+        } else {
+            VStack(spacing: 8) {
+                Text("What shall we watch?").font(.brand(24, relativeTo: .title))
+                Text("Search above, or let the roulette choose.").font(.subheadline).opacity(0.9)
             }
-            .padding()
-            .background(Theme.navy, in: RoundedRectangle(cornerRadius: Theme.cornerRadius))
-            .accessibilityElement(children: .combine)
+            .multilineTextAlignment(.center)
+            .frame(maxWidth: .infinity)
+            .padding(.top, 220)
+            .sectionHeader(.cinema)
+            .overlay(alignment: .top) { Projector().frame(height: 250).allowsHitTesting(false) }
         }
-        .buttonStyle(.plain)
-        .padding(.horizontal)
     }
 
     private func row(_ title: String, @ViewBuilder content: () -> some View) -> some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text(title).font(.title3.bold()).padding(.horizontal).accessibilityAddTraits(.isHeader)
+            SectionTitle(title).padding(.horizontal, 12)
             ScrollView(.horizontal, showsIndicators: false) {
                 LazyHStack(alignment: .top, spacing: 12) { content() }.padding(.horizontal)
             }
@@ -149,13 +155,13 @@ private struct CinemaShortcuts: View {
     private func tile(_ title: String, _ symbol: String, _ count: Int?, @ViewBuilder destination: () -> some View) -> some View {
         NavigationLink(destination: destination()) {
             VStack(spacing: 6) {
-                Image(systemName: symbol).font(.title2).foregroundStyle(Theme.highlight).frame(height: 26)
+                Image(systemName: symbol).font(.title2).foregroundStyle(.tint).frame(height: 26)
                 Text(title).font(.footnote.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.7)
                 Text(count.map { "\($0)" } ?? "Surprise me").font(.caption2).foregroundStyle(Color.secondary)
             }
             .frame(maxWidth: .infinity)
             .padding(.vertical, 14)
-            .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: Theme.cornerRadius))
+            .background(Theme.card, in: RoundedRectangle(cornerRadius: Theme.cornerRadius))
             .accessibilityElement(children: .combine)
         }
         .buttonStyle(.plain)
@@ -217,7 +223,7 @@ struct MovieBrowseView: View {
                 ProgressView().padding().id(page).task { await loadMore() }
             }
         }
-        .background(Color(.systemGroupedBackground))
+        .background(Theme.page)
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
     }

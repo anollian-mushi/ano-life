@@ -15,25 +15,13 @@ struct DashboardView: View {
     var body: some View {
         // Re-evaluated every minute so the greeting and "today" stay correct.
         TimelineView(.everyMinute) { timeline in
-            ScrollView {
-                VStack(alignment: .leading, spacing: Theme.Spacing.medium) {
-                    HStack(alignment: .top) {
-                        VStack(alignment: .leading, spacing: Theme.Spacing.small) {
-                            Text(Greeting.text(for: timeline.date, name: displayName)).font(.title2.bold())
-                            Text(timeline.date, format: .dateTime.weekday(.wide).day().month(.wide))
-                                .foregroundStyle(Color.secondary)
-                        }
-                        Spacer(minLength: 0)
-                        WeatherButton(now: timeline.date)
-                    }
-                    QuickWrite()
-                    ForEach(DashboardLayout(storedValue: layout).visibleSections) { section in
-                        card(section, now: timeline.date)
-                    }
-                }
-                .padding(Theme.Spacing.medium)
+            let sections = DashboardLayout(storedValue: layout).visibleSections
+            SectionPage(section: .home) {
+                HomeHeader(now: timeline.date, name: displayName, showsPrayer: faithIsOn && sections.contains(.faith))
+            } content: {
+                QuickWrite()
+                ForEach(sections) { section in card(section, now: timeline.date) }
             }
-            .background(Color(.systemGroupedBackground))
         }
         .navigationTitle("AnoLife")
         .toolbar {
@@ -57,7 +45,8 @@ struct DashboardView: View {
         case .money: money(now)
         case .learning: LearningCard(now: now) { selection = .mind }
         case .cinema: CinemaCard(now: now) { selection = .entertainment }
-        case .faith: if faithIsOn { FaithHero(now: now) }
+        // At the top, in the header.
+        case .faith: EmptyView()
         case .diary: DiaryCard(now: now)
         }
     }
@@ -78,7 +67,7 @@ struct DashboardView: View {
 
     private func plan(_ now: Date) -> some View {
         let upcoming = activities.filter { !$0.isCompleted && $0.occurs(on: now) && ($0.endAt ?? now) >= now }
-        return Card(title: DashboardSection.plan.title, systemImage: "calendar") {
+        return Card(title: DashboardSection.plan.title, systemImage: "calendar", section: .day) {
             if upcoming.isEmpty {
                 Text("Nothing more planned today.").foregroundStyle(Color.secondary)
             }
@@ -97,7 +86,7 @@ struct DashboardView: View {
 
     private var pendingTasks: some View {
         let pending = TaskOrdering.sorted(tasks.filter { !$0.isCompleted })
-        return Card(title: DashboardSection.tasks.title, systemImage: "checklist") {
+        return Card(title: DashboardSection.tasks.title, systemImage: "checklist", section: .day) {
             if pending.isEmpty {
                 Text("Nothing pending.").foregroundStyle(Color.secondary)
             }
@@ -111,7 +100,7 @@ struct DashboardView: View {
     private var openGoals: some View {
         let open = goals.filter { !$0.isCompleted }
             .sorted { ($0.targetDate ?? .distantFuture) < ($1.targetDate ?? .distantFuture) }
-        return Card(title: DashboardSection.goals.title, systemImage: "flag") {
+        return Card(title: DashboardSection.goals.title, systemImage: "flag", section: .day) {
             if open.isEmpty {
                 Text("No goals in progress.").foregroundStyle(Color.secondary)
             }
@@ -122,9 +111,9 @@ struct DashboardView: View {
     private func money(_ now: Date) -> some View {
         let report = MoneyReport(entries: transactions.map(\.entry), currency: currency,
                                  period: Calendar.current.dateInterval(of: .month, for: now))
-        return Card(title: DashboardSection.money.title, systemImage: "banknote") {
-            LabeledContent("Income", value: report.income.money(currency))
-            LabeledContent("Expenses", value: report.expenses.money(currency))
+        return Card(title: DashboardSection.money.title, systemImage: "banknote", section: .funds) {
+            LabeledContent("Income") { Text(report.income.money(currency)).font(.brand(15)).foregroundStyle(Color.primary) }
+            LabeledContent("Expenses") { Text(report.expenses.money(currency)).font(.brand(15)).foregroundStyle(Color.primary) }
             Button("Open AnoFunds") { selection = .money }
         }
     }
@@ -138,7 +127,7 @@ struct DashboardView: View {
 
     private func figure(_ value: Int, _ label: String) -> some View {
         VStack(alignment: .leading) {
-            Text(value, format: .number).font(.title.bold()).monospacedDigit()
+            Text(value, format: .number).font(.brand(30, relativeTo: .title))
             Text(label).font(.footnote).foregroundStyle(Color.secondary)
         }
         .accessibilityElement(children: .combine)
@@ -159,7 +148,7 @@ private struct LearningCard: View {
     var body: some View {
         let overview = LearningOverview(cards: Array(cards), sessions: Array(sessions), reviews: Array(reviews),
                                         attempts: Array(attempts), notes: Array(notes), quizzes: Array(quizzes), now: now)
-        Card(title: DashboardSection.learning.title, systemImage: "brain") {
+        Card(title: DashboardSection.learning.title, systemImage: "brain", section: .mind) {
             LabeledContent("Flashcards due", value: "\(overview.dueCount)")
             LabeledContent("Streak", value: "\(overview.streak) \(overview.streak == 1 ? "day" : "days")")
             if let challenge = overview.challenge { Text(challenge.prompt).foregroundStyle(Color.secondary) }
@@ -180,7 +169,7 @@ private struct CinemaCard: View {
     var body: some View {
         let waiting = movies.filter(\.isWatchlisted).count
         let featured = try? CinemaStore(context: context).featured(on: now)
-        Card(title: DashboardSection.cinema.title, systemImage: "film") {
+        Card(title: DashboardSection.cinema.title, systemImage: "film", section: .cinema) {
             if let night = nights.first(where: { ($0.date ?? .distantPast) > now }), let date = night.date {
                 LabeledContent(night.title) { Text(date, format: .dateTime.weekday().day().month().hour().minute()) }
             }
@@ -210,7 +199,17 @@ private struct QuickWrite: View {
             case .money: "banknote"
             }
         }
+        var section: AnoSection {
+            switch self {
+            case .diary: .diary
+            case .note: .mind
+            case .task: .day
+            case .money: .funds
+            }
+        }
     }
+
+    @Environment(\.palette) private var palette
 
     @AppStorage(SettingsKey.currency) private var currency = SettingsKey.defaultCurrency
     @State private var kind: Kind?
@@ -220,12 +219,13 @@ private struct QuickWrite: View {
             ForEach(Kind.allCases) { item in
                 Button { kind = item } label: {
                     VStack(spacing: 6) {
-                        Image(systemName: item.symbol).font(.title3).foregroundStyle(Theme.highlight).frame(height: 24)
+                        Image(systemName: item.symbol).font(.title3.weight(.semibold)).foregroundStyle(palette.accent(item.section)).frame(height: 26)
+                            .accessibilityHidden(true)
                         Text(item.rawValue).font(.caption.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.7)
                     }
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 12)
-                    .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: Theme.cornerRadius))
+                    .background(Theme.card, in: RoundedRectangle(cornerRadius: Theme.cornerRadius))
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("Write: \(item.rawValue)")
@@ -248,14 +248,14 @@ struct DashboardSettingsView: View {
 
     var body: some View {
         let layout = Binding(get: { DashboardLayout(storedValue: stored) }, set: { stored = $0.storedValue })
-        List {
+        BrandList {
             Section {
                 ForEach(layout.entries) { $entry in
                     Toggle(entry.section.title, isOn: $entry.isVisible)
                 }
                 .onMove { from, to in layout.wrappedValue.entries.move(fromOffsets: from, toOffset: to) }
             } footer: {
-                Text("Turn sections off, or tap Edit and drag to change their order.")
+                Text("Turn sections off, or tap Edit and drag to change their order. Prayer is always at the top.")
             }
         }
         .navigationTitle("Home screen")

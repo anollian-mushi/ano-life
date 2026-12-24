@@ -5,7 +5,7 @@ struct DiaryWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "DiaryWidget", provider: SnapshotProvider()) { entry in
             DiaryWidgetContent(entry: entry)
-                .containerBackground(.background, for: .widget)
+                .containerBackground(for: .widget) { DiaryWidgetBackground(palette: .named(entry.snapshot?.palette)) }
                 .widgetURL(URL(string: "anolife://diary"))
         }
         .configurationDisplayName("AnoDiary")

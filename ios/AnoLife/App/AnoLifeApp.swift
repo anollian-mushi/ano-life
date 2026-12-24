@@ -7,6 +7,7 @@ struct AnoLifeApp: App {
     private let persistence: Result<(PersistenceController, AppServices), Error>
 
     init() {
+        Theme.styleNavigationBars()
         // Prayer moved to the top of Home in 0.9. Whoever changes the order afterwards keeps their own.
         let defaults = UserDefaults.standard
         if !defaults.bool(forKey: SettingsKey.faithMovedToTop) {

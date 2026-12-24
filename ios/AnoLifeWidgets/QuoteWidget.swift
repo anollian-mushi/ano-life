@@ -44,7 +44,9 @@ struct QuoteProvider: AppIntentTimelineProvider {
 struct QuoteWidget: Widget {
     var body: some WidgetConfiguration {
         AppIntentConfiguration(kind: "QuoteWidget", intent: QuoteWidgetSettings.self, provider: QuoteProvider()) { entry in
-            QuoteWidgetContent(entry: entry).containerBackground(.background, for: .widget)
+            QuoteWidgetContent(entry: entry).containerBackground(for: .widget) {
+                QuoteWidgetBackground(palette: .named(SharedContainer.exchange?.snapshot()?.palette))
+            }
         }
         .configurationDisplayName("Quote of the day")
         .description("A new quote every day, without internet. Hold the widget and tap Edit Widget to choose where they come from.")
@@ -59,6 +61,6 @@ private struct QuoteWidgetContent: View {
     var body: some View {
         let isOnLockScreen = family == .accessoryRectangular
         QuoteWidgetView(quote: .ofTheDay(entry.topic, on: entry.date, maximumLength: isOnLockScreen ? Quote.lockScreenLength : family == .systemSmall ? Quote.smallWidgetLength : .max),
-                        isOnLockScreen: isOnLockScreen)
+                        isOnLockScreen: isOnLockScreen, isLarge: family == .systemMedium)
     }
 }

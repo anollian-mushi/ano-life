@@ -6,17 +6,14 @@ struct PlanView: View {
     @Environment(\.managedObjectContext) private var context
     @FetchRequest(sortDescriptors: [SortDescriptor(\.startAt)], animation: .snappy) private var activities: FetchedResults<ActivityRecord>
     @FetchRequest(sortDescriptors: [SortDescriptor(\.createdAt)], animation: .snappy) private var tasks: FetchedResults<TaskRecord>
-    @State private var day = Calendar.current.startOfDay(for: Date())
+    @Binding var day: Date
     @State private var showsWeek = false
     @State private var activityEditor: ActivityEditorTarget?
     @State private var taskEditor: TaskEditorTarget?
     @State private var errorMessage: String?
 
     var body: some View {
-        List {
-            Section {
-                WeekStrip(day: $day)
-            }
+        BrandList {
             if showsWeek {
                 ForEach(Planner.week(containing: day), id: \.self) { date in
                     Section(date.formatted(.dateTime.weekday(.wide).day().month())) {
@@ -26,14 +23,13 @@ struct PlanView: View {
             } else {
                 Section {
                     rows(on: day, emptyText: "Nothing planned. Tap + to add an activity.")
-                } header: {
-                    Text(day, format: .dateTime.weekday(.wide).day().month(.wide))
                 } footer: {
                     let planned = Planner.plannedTime(activities.compactMap(\.interval), on: day)
                     if planned > 0 { Text("\(Self.duration(planned)) planned") }
                 }
             }
         }
+        .listRowSpacing(8)
         .toolbar {
             ToolbarItem(placement: .topBarLeading) {
                 Button("Add activity", systemImage: "plus") { activityEditor = .new(day: day) }
@@ -101,17 +97,19 @@ private struct ActivityRow: View {
                 onAction { try $0.toggleCompletion(activity) }
             }
             Button(action: onEdit) {
-                VStack(alignment: .leading) {
-                    Text(activity.title)
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(activity.title).fontWeight(.semibold)
                         .strikethrough(activity.isCompleted)
                         .foregroundStyle(activity.isCompleted ? Color.secondary : Color.primary)
-                    Text(detail).font(.footnote).foregroundStyle(Color.secondary)
+                    if let time { Text(time).font(.brand(13, relativeTo: .footnote)) }
+                    if !detail.isEmpty { Text(detail).font(.footnote).foregroundStyle(Color.secondary) }
                 }
                 .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.borderless)
         }
+        .overlay(alignment: .leading) { DayEdge(isImportant: activity.priority == .high) }
         .listRowInsets(EdgeInsets(top: 4, leading: 4, bottom: 4, trailing: 16))
         .swipeActions(edge: .leading) {
             Button("Tomorrow", systemImage: "arrow.right") { onAction { try $0.move(activity, byDays: 1) } }.tint(.blue)
@@ -125,18 +123,32 @@ private struct ActivityRow: View {
         }
     }
 
-    private var detail: String {
-        let time = activity.interval.map { interval in
+    private var time: String? {
+        activity.interval.map { interval in
             let day = Calendar.current.isDate(interval.start, inSameDayAs: interval.end)
             return "\(interval.start.formatted(date: .omitted, time: .shortened)) – \(interval.end.formatted(date: day ? .omitted : .abbreviated, time: .shortened))"
         }
-        return [time, activity.priority == .normal ? nil : "\(activity.priority.title) priority",
+    }
+
+    private var detail: String {
+        [activity.priority == .normal ? nil : "\(activity.priority.title) priority",
                 activity.category.isEmpty ? nil : activity.category].compactMap { $0 }.joined(separator: " · ")
     }
 }
 
-/// Seven days to pick from, with arrows for other weeks.
-private struct WeekStrip: View {
+/// The coloured edge of something on the plan. Red only for what is important.
+struct DayEdge: View {
+    let isImportant: Bool
+
+    var body: some View {
+        UnevenRoundedRectangle(topLeadingRadius: 0, bottomLeadingRadius: 0, bottomTrailingRadius: 4, topTrailingRadius: 4)
+            .fill(isImportant ? AnyShapeStyle(Color.red) : AnyShapeStyle(.tint)).frame(width: 5).padding(.vertical, 6).padding(.leading, -4)
+            .accessibilityHidden(true)
+    }
+}
+
+/// Seven days to pick from, with arrows for other weeks. On the coloured sky.
+struct WeekStrip: View {
     @Binding var day: Date
 
     var body: some View {
@@ -158,14 +170,13 @@ private struct WeekStrip: View {
                     let isSelected = Calendar.current.isDate(date, inSameDayAs: day)
                     Button { day = date } label: {
                         VStack(spacing: 2) {
-                            Text(date, format: .dateTime.weekday(.narrow)).font(.caption2)
-                            Text(date, format: .dateTime.day())
-                                .font(.body.weight(Calendar.current.isDateInToday(date) ? .bold : .regular))
-                                .monospacedDigit()
+                            Text(date, format: .dateTime.weekday(.narrow)).font(.caption2.weight(.semibold))
+                            Text(date, format: .dateTime.day()).font(.brand(15))
+                            Circle().frame(width: 4, height: 4).opacity(Calendar.current.isDateInToday(date) ? 1 : 0)
                         }
                         .frame(maxWidth: .infinity, minHeight: 44)
-                        .foregroundStyle(isSelected ? Color(.systemBackground) : Color.primary)
-                        .background(isSelected ? Theme.accent : .clear, in: RoundedRectangle(cornerRadius: 10))
+                        .foregroundStyle(isSelected ? Color(rgb: Palette.navy) : .white)
+                        .background(isSelected ? .white : .clear, in: RoundedRectangle(cornerRadius: 14))
                         .contentShape(Rectangle())
                     }
                     .accessibilityLabel(date.formatted(date: .complete, time: .omitted))

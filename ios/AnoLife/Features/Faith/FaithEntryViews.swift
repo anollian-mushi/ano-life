@@ -22,7 +22,7 @@ struct FaithListView: View {
             query.isEmpty || [entry.title, entry.text, entry.source].contains { $0.localizedStandardContains(query) }
         }
         let finished = shown.filter { $0.completedAt != nil }
-        List {
+        BrandList {
             Section { rows(shown.filter { $0.completedAt == nil }) }
             if !finished.isEmpty {
                 Section(kind == .intention ? "Answered" : "Finished") { rows(finished) }
@@ -96,7 +96,7 @@ struct FaithEntryEditor: View {
 
     var body: some View {
         NavigationStack {
-            Form {
+            BrandForm {
                 Section {
                     TextField(titlePrompt, text: $title).accessibilityIdentifier("faithTitle")
                     if kind == .reading { TextField("Author or passage", text: $source) }

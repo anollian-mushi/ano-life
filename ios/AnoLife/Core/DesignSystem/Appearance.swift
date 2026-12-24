@@ -4,6 +4,7 @@ import UIKit
 
 enum SettingsKey {
     static let appearance = "appearance"
+    static let palette = "palette"
     static let displayName = "displayName"
     static let dashboard = "dashboard"
     static let currency = "currency"
@@ -44,19 +45,22 @@ enum SettingsKey {
 /// which does not reliably return to the system setting, or reach sheets.
 private struct AppearanceModifier: ViewModifier {
     @AppStorage(SettingsKey.appearance) private var stored: String = AppearancePreference.system.rawValue
+    @AppStorage(SettingsKey.palette) private var palette = ""
 
     func body(content: Content) -> some View {
         content
+            .environment(\.palette, .named(palette))
             .onAppear(perform: apply)
             .onChange(of: stored) { apply() }
+            .onChange(of: palette) { apply() }
     }
 
     private func apply() {
-        let style: UIUserInterfaceStyle = switch AppearancePreference(storedValue: stored) {
+        let style: UIUserInterfaceStyle = if Palette.named(palette).isAlwaysDark { .dark } else { switch AppearancePreference(storedValue: stored) {
         case .system: .unspecified
         case .light: .light
         case .dark: .dark
-        }
+        } }
         for case let scene as UIWindowScene in UIApplication.shared.connectedScenes {
             for window in scene.windows { window.overrideUserInterfaceStyle = style }
         }

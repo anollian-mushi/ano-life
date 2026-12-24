@@ -7,7 +7,7 @@ struct WidgetStatusView: View {
     @State private var details = ""
 
     var body: some View {
-        Form {
+        BrandForm {
             Section {
                 Text(summary)
                 LabeledContent("Last read by a widget") {

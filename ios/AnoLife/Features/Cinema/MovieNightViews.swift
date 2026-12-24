@@ -8,7 +8,7 @@ struct NightListView: View {
     @State private var errorMessage: String?
 
     var body: some View {
-        List(nights) { night in
+        BrandList(nights) { night in
             NavigationLink { NightView(night: night) } label: {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(night.title)
@@ -54,7 +54,7 @@ private struct NightView: View {
     }
 
     private var content: some View {
-        List {
+        BrandList {
             Section {
                 LabeledContent("When") { Text(night.date ?? .now, format: .dateTime.weekday().day().month().hour().minute()) }
                 if let winner = night.winner?.movie {
@@ -170,7 +170,7 @@ private struct CandidatePicker: View {
         let isSearching = !query.trimmingCharacters(in: .whitespaces).isEmpty
         let added = Set((night.candidates ?? []).compactMap { $0.movie?.tmdbID })
         NavigationStack {
-            List {
+            BrandList {
                 Section(isSearching ? "Results" : "From your watchlist") {
                     ForEach(isSearching ? found : watchlist.map(\.movie)) { movie in
                         Button {
@@ -234,7 +234,7 @@ private struct NightEditorView: View {
 
     var body: some View {
         NavigationStack {
-            Form {
+            BrandForm {
                 TextField("Name", text: $title)
                 DatePicker("When", selection: $date)
                 Toggle("Remind me one hour before", isOn: $reminds)

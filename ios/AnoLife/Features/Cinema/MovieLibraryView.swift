@@ -46,7 +46,7 @@ struct MovieLibraryView: View {
     var body: some View {
         let all = movies.filter(shelf.contains)
         let shown = sorted(all.filter { TextSearch.matches(search, in: [$0.title, $0.review]) })
-        List(shown) { record in
+        BrandList(shown) { record in
             NavigationLink { MovieDetailView(movie: record.movie) } label: { MovieRow(record: record) }
                 .swipeActions(edge: .leading) {
                     if shelf == .watchlist {
@@ -103,7 +103,7 @@ struct CollectionListView: View {
     @State private var errorMessage: String?
 
     var body: some View {
-        List(collections) { collection in
+        BrandList(collections) { collection in
             NavigationLink { CollectionView(collection: collection) } label: {
                 LabeledContent(collection.title, value: "\(collection.movies?.count ?? 0)")
             }
@@ -143,7 +143,7 @@ private struct CollectionView: View {
 
     var body: some View {
         let movies = (collection.movies ?? []).sorted { $0.title < $1.title }
-        List(movies) { record in
+        BrandList(movies) { record in
             NavigationLink { MovieDetailView(movie: record.movie) } label: { MovieRow(record: record) }
                 .swipeActions {
                     Button("Remove", systemImage: "minus.circle", role: .destructive) {
@@ -178,7 +178,7 @@ struct RouletteView: View {
 
     var body: some View {
         let names = CinemaCache.genres.load() ?? [:]
-        Form {
+        BrandForm {
             if let pick {
                 Section("Tonight's movie") {
                     NavigationLink { MovieDetailView(movie: pick) } label: {
@@ -273,7 +273,7 @@ private struct GenrePicker: View {
     @Binding var chosen: Set<Int>
 
     var body: some View {
-        List(names.sorted { $0.value < $1.value }, id: \.key) { id, name in
+        BrandList(names.sorted { $0.value < $1.value }, id: \.key) { id, name in
             Button {
                 if chosen.remove(id) == nil { chosen.insert(id) }
             } label: {

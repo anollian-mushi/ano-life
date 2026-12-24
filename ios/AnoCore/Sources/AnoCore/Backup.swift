@@ -18,11 +18,13 @@ public struct BackupDocument: Codable, Equatable, Sendable {
         public var displayName: String
         public var appearance: String
         public var dashboard: String?
+        public var palette: String?
         public var currency: String?
         /// Whether AnoFaith is switched on.
         public var faith: Bool?
 
-        public init(displayName: String, appearance: String, dashboard: String? = nil, currency: String? = nil, faith: Bool? = nil) {
+        public init(displayName: String, appearance: String, dashboard: String? = nil, currency: String? = nil, faith: Bool? = nil, palette: String? = nil) {
+            self.palette = palette
             self.faith = faith
             self.currency = currency
             self.dashboard = dashboard

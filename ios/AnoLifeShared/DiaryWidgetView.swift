@@ -14,15 +14,16 @@ struct DiaryWidgetView: View {
         let isDone = isWritten(date)
         VStack(alignment: .leading, spacing: isOnLockScreen ? 1 : 8) {
             Label(isOnLockScreen ? "Diary" : "AnoDiary", systemImage: isDone ? "checkmark" : "square.and.pencil")
-                .font(isOnLockScreen ? .caption2 : .caption.weight(.semibold))
-                .foregroundStyle(isOnLockScreen ? AnyShapeStyle(.secondary) : AnyShapeStyle(WidgetStyle.accent))
+                .font(isOnLockScreen ? .caption2 : .brand(11, relativeTo: .caption))
+                .foregroundStyle(isOnLockScreen ? AnyShapeStyle(.secondary) : AnyShapeStyle(.white.opacity(0.85)))
             Text(isDone ? "Today is kept. Add another moment?" : DiaryPrompt.ofTheDay(date))
-                .font(isOnLockScreen ? .caption : .subheadline.weight(.medium)).fontDesign(.serif).minimumScaleFactor(0.75)
+                .font(isOnLockScreen ? .system(.caption, design: .serif) : .motto(21, relativeTo: .headline)).minimumScaleFactor(0.6)
+                .foregroundStyle(isOnLockScreen ? AnyShapeStyle(.primary) : AnyShapeStyle(.white))
             if !isOnLockScreen {
                 Spacer(minLength: 0)
                 HStack(spacing: 6) {
                     ForEach(week, id: \.self) { day in
-                        Circle().fill(isWritten(day) ? WidgetStyle.highlight : Color.gray.opacity(0.3)).frame(width: 9, height: 9)
+                        Circle().fill(isWritten(day) ? Color(rgb: 0xFFD98A) : .white.opacity(0.3)).frame(width: 9, height: 9)
                     }
                 }
                 .accessibilityElement()
@@ -30,5 +31,13 @@ struct DiaryWidgetView: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+    }
+}
+
+struct DiaryWidgetBackground: View {
+    let palette: Palette
+
+    var body: some View {
+        LinearGradient(colors: palette.diary.map { Color(rgb: $0) }, startPoint: .topLeading, endPoint: .bottomTrailing)
     }
 }

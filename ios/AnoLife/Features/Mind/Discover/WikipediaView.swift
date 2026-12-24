@@ -16,7 +16,7 @@ struct WikipediaView: View {
     @State private var errorMessage: String?
 
     var body: some View {
-        List {
+        BrandList {
             if let saved {
                 if !Calendar.current.isDateInToday(saved.date) {
                     Label("From \(saved.date.formatted(date: .abbreviated, time: .omitted)). Today's page needs internet.", systemImage: "wifi.slash")
