@@ -231,7 +231,6 @@ struct PracticeEditorView: View {
 /// The top of Home: the greeting, a word for the day, and today's practices to tick off.
 struct HomeHeader: View {
     let now: Date
-    let name: String
     let showsPrayer: Bool
     @Environment(\.managedObjectContext) private var context
     @Environment(\.palette) private var palette
@@ -243,20 +242,15 @@ struct HomeHeader: View {
     var body: some View {
         let quote = Quote.ofTheDay(showsPrayer ? .all : .everyday, on: now)
         VStack(alignment: .leading, spacing: 0) {
-            HStack(alignment: .top) {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(Greeting.text(for: now, name: name)).font(.brand(21, relativeTo: .title2)).fixedSize(horizontal: false, vertical: true)
-                    Text(now, format: .dateTime.weekday(.wide).day().month(.wide)).font(.subheadline.weight(.semibold))
-                }
-                .shadow(color: Color(rgb: Palette.night), radius: 6)
-                Spacer(minLength: 8)
+            HStack {
+                Spacer()
                 WeatherButton(now: now)
             }
             VStack(alignment: .leading, spacing: 8) {
                 Text(quote.text).font(.motto(quote.text.count > 150 ? 25 : 33)).fixedSize(horizontal: false, vertical: true)
                 Text(quote.source).font(.footnote.weight(.semibold)).foregroundStyle(Color(rgb: 0xFFD98A))
             }
-            .padding(.top, 104)
+            .padding(.top, 96)
             .accessibilityElement(children: .combine)
             if showsPrayer { prayers.padding(.top, 16) }
         }

@@ -24,14 +24,14 @@ struct HingeShape: Shape {
 struct SectionArt: View {
     let section: AnoSection
     @Environment(\.palette) private var palette
+    @AppStorage(SettingsKey.displayName) private var name = ""
 
     var body: some View {
         ZStack {
             switch section {
             case .home, .faith: window
             case .funds: funds
-            case .day: LinearGradient(stops: [.init(color: Color(rgb: palette.day[0]), location: 0), .init(color: Color(rgb: palette.day[1]), location: 0.82),
-                                              .init(color: Color(rgb: palette.day[2]), location: 1)], startPoint: .top, endPoint: .bottom)
+            case .day: DaySky()
             case .cinema: LinearGradient(colors: palette.cinema.map { Color(rgb: $0) }, startPoint: .top, endPoint: .bottom)
             case .diary: diary
             case .mind: mind
@@ -55,7 +55,7 @@ struct SectionArt: View {
     private var window: some View {
         let isFaith = section == .faith, night = Color(rgb: Palette.night)
         return ZStack {
-            RoseWindow(glass: palette.glass, center: UnitPoint(x: 0.5, y: isFaith ? 0.36 : 0.24))
+            RoseWindow(glass: palette.glass, center: UnitPoint(x: 0.5, y: isFaith ? 0.36 : 0.24), name: name).modifier(Dawn())
             RadialGradient(colors: [Color(rgb: 0xFFF2C8).opacity(0.5), .clear], center: UnitPoint(x: 0.5, y: isFaith ? 0.36 : 0.24), startRadius: 0, endRadius: 170)
             LinearGradient(stops: [.init(color: night, location: 0), .init(color: night.opacity(0.1), location: 0.16),
                                    .init(color: night.opacity(0.1), location: isFaith ? 0.5 : 0.24),
@@ -68,11 +68,12 @@ struct SectionArt: View {
         Color(rgb: palette.funds[0]).overlay {
             GeometryReader { area in
                 let (w, h) = (area.size.width, area.size.height)
-                Path { $0.addLines([CGPoint(x: w, y: h * 0.02), CGPoint(x: w, y: h * 0.26), CGPoint(x: w * 0.1, y: h), CGPoint(x: -w * 0.1, y: h * 0.86)]) }
+                Path { $0.addLines([CGPoint(x: w * 0.6, y: 0), CGPoint(x: w * 0.81, y: 0), CGPoint(x: w * 0.08, y: h * 0.96), CGPoint(x: -w * 0.05, y: h * 0.8)]) }
                     .fill(Color(rgb: palette.funds[1]).opacity(0.6))
-                Path { $0.addLines([CGPoint(x: w, y: h * 0.42), CGPoint(x: w, y: h * 0.68), CGPoint(x: w * 0.66, y: h), CGPoint(x: w * 0.44, y: h)]) }
+                Path { $0.addLines([CGPoint(x: w, y: h * 0.3), CGPoint(x: w, y: h * 0.55), CGPoint(x: w * 0.72, y: h), CGPoint(x: w * 0.52, y: h)]) }
                     .fill(Color(rgb: palette.funds[2]).opacity(0.55))
             }
+            .mask { LinearGradient(stops: [.init(color: .clear, location: 0), .init(color: .black, location: 0.12)], startPoint: .top, endPoint: .bottom) }
         }
     }
 
@@ -93,6 +94,32 @@ struct SectionArt: View {
             }
         }
     }
+}
+
+/// The first light through the window, once each time the page is made.
+private struct Dawn: ViewModifier {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var isLit = false
+
+    func body(content: Content) -> some View {
+        content
+            .scaleEffect(isLit || reduceMotion ? 1 : 1.12)
+            .overlay { Color(rgb: Palette.night).opacity(isLit || reduceMotion ? 0 : 0.85) }
+            .onAppear { withAnimation(.easeOut(duration: 1.4)) { isLit = true } }
+    }
+}
+
+/// Things that can be tapped give way a little under the finger.
+struct PressStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .scaleEffect(configuration.isPressed ? 0.96 : 1)
+            .animation(.spring(duration: 0.25, bounce: 0.4), value: configuration.isPressed)
+    }
+}
+
+extension ButtonStyle where Self == PressStyle {
+    static var press: PressStyle { PressStyle() }
 }
 
 /// The coloured top of a section, ending in the logo's edge. Goes on above itself, so pulling down shows no gap.
@@ -118,18 +145,30 @@ private struct SectionHeader: ViewModifier {
 private struct SectionBar: ViewModifier {
     let section: AnoSection
     let title: String
+    let detail: String?
     @Environment(\.palette) private var palette
+
+    private var heading: some View {
+        VStack(alignment: .leading, spacing: 1) {
+            Text(title).font(.brand(detail == nil ? 20 : 18, relativeTo: .headline)).lineLimit(1).minimumScaleFactor(0.6)
+            if let detail { Text(detail).font(.footnote.weight(.semibold)).lineLimit(1) }
+        }
+        .foregroundStyle(section == .funds ? Color(rgb: palette.ink) : .white)
+        .frame(width: detail == nil ? nil : 220, alignment: .leading)
+        .padding(.leading, 4)
+        .dynamicTypeSize(...DynamicTypeSize.xLarge)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isHeader)
+    }
 
     func body(content: Content) -> some View {
         content
-            .navigationTitle(title)
+            .navigationTitle(section == .home ? "AnoLife" : title)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .principal) {
-                    Text(title).font(.brand(17, relativeTo: .headline)).lineLimit(1)
-                        .foregroundStyle(section == .funds ? Color(rgb: palette.ink) : .white)
-                        .accessibilityAddTraits(.isHeader)
-                }
+                // The name stands on the left; the system's place for it in the middle stays empty.
+                ToolbarItem(placement: .principal) { Color.clear.frame(width: 1, height: 1).accessibilityHidden(true) }
+                BarItem(placement: .topBarLeading) { heading }
             }
             .toolbarBackground(SectionArt.top(section, palette), for: .navigationBar)
             .toolbarBackground(.visible, for: .navigationBar)
@@ -141,16 +180,19 @@ private struct SectionBar: ViewModifier {
 private struct OptionalSectionBar: ViewModifier {
     let section: AnoSection
     let title: String?
+    let detail: String?
 
     func body(content: Content) -> some View {
-        if let title { content.sectionBar(section, title) } else { content }
+        if let title { content.sectionBar(section, title, detail: detail) } else { content }
     }
 }
 
 extension View {
     func sectionHeader(_ section: AnoSection) -> some View { modifier(SectionHeader(section: section)) }
     /// The navigation bar in the section's colour, and its tint.
-    func sectionBar(_ section: AnoSection, _ title: String) -> some View { modifier(SectionBar(section: section, title: title)) }
+    func sectionBar(_ section: AnoSection, _ title: String, detail: String? = nil) -> some View {
+        modifier(SectionBar(section: section, title: title, detail: detail))
+    }
 }
 
 /// A section's first screen: the coloured top scrolls away with the content.
@@ -158,8 +200,10 @@ struct SectionPage<Header: View, Content: View>: View {
     let section: AnoSection
     /// Nil when the screen around it sets the bar.
     let title: String?
+    var detail: String?
     @ViewBuilder var header: Header
     @ViewBuilder var content: Content
+    @Environment(\.palette) private var palette
 
     var body: some View {
         ScrollView {
@@ -172,8 +216,8 @@ struct SectionPage<Header: View, Content: View>: View {
                     .padding(.bottom, Theme.Spacing.large)
             }
         }
-        .background(Theme.page)
-        .modifier(OptionalSectionBar(section: section, title: title))
+        .background(palette.page(section))
+        .modifier(OptionalSectionBar(section: section, title: title, detail: detail))
     }
 }
 
@@ -233,7 +277,7 @@ struct LinkTile<Destination: View>: View {
             .background(Theme.card, in: RoundedRectangle(cornerRadius: 16))
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.press)
     }
 }
 
@@ -337,5 +381,36 @@ extension BrandList {
     init<Data: RandomAccessCollection, ID: Hashable, Row: View>(_ data: Data, id: KeyPath<Data.Element, ID>, @ViewBuilder row: @escaping (Data.Element) -> Row)
     where Content == ForEach<Data, ID, Row> {
         self.init { ForEach(data, id: id, content: row) }
+    }
+}
+
+/// The sky of AnoDay: the sun on its path by day and the moon by night.
+private struct DaySky: View {
+    @Environment(\.palette) private var palette
+
+    var body: some View {
+        TimelineView(.everyMinute) { timeline in
+            let parts = Calendar.current.dateComponents([.hour, .minute], from: timeline.date)
+            let hour = Double(parts.hour ?? 12) + Double(parts.minute ?? 0) / 60, isNight = hour < 6 || hour >= 18
+            let progress = isNight ? (hour >= 18 ? hour - 18 : hour + 6) / 12 : (hour - 6) / 12
+            LinearGradient(stops: [.init(color: Color(rgb: palette.day[0]), location: 0), .init(color: Color(rgb: palette.day[1]), location: 0.78),
+                                   .init(color: Color(rgb: palette.day[2]), location: 1)], startPoint: UnitPoint(x: 0.4, y: 0), endPoint: UnitPoint(x: 0.62, y: 1))
+                .overlay {
+                    GeometryReader { area in
+                        let (w, h) = (area.size.width, area.size.height)
+                        let (start, bend, end) = (CGPoint(x: -10, y: h * 0.6), CGPoint(x: w * 0.6, y: -h * 0.62), CGPoint(x: w + 10, y: h * 0.5))
+                        Path { $0.move(to: start); $0.addQuadCurve(to: end, control: bend) }
+                            .stroke(.white.opacity(0.45), style: StrokeStyle(lineWidth: 2, lineCap: .round, dash: [2, 8]))
+                        // Only over the last part of the path, where it never covers the weekday.
+                        let t = 0.79 + 0.08 * progress
+                        let x = (1 - t) * (1 - t) * start.x + 2 * t * (1 - t) * bend.x + t * t * end.x
+                        let y = (1 - t) * (1 - t) * start.y + 2 * t * (1 - t) * bend.y + t * t * end.y
+                        Circle().fill(Color(rgb: 0xFFE9A8).opacity(0.28)).frame(width: 78, height: 78)
+                            .overlay { Circle().fill(Color(rgb: 0xFFF3C4)).frame(width: isNight ? 40 : 50) }
+                            .overlay { if isNight { Circle().fill(Color(rgb: 0xE3D9AE)).frame(width: 10).offset(x: 7, y: -6) } }
+                            .position(x: x, y: max(y, 42))
+                    }
+                }
+        }
     }
 }

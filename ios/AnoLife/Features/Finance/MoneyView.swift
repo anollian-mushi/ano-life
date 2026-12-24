@@ -30,29 +30,27 @@ struct MoneyView: View {
             setAside: savings.filter { $0.currency == currency }.reduce(0) { $0 + $1.saved },
             holdings: investments.filter { $0.currency == currency }.map(\.holding),
             loans: loans.filter { $0.currency == currency }.map { $0.status() })
-        let overdue = loans.filter(\.isOverdue)
         let due = repeating.filter { ($0.nextDate ?? .distantFuture) <= endOfToday }
 
         SectionPage(section: .funds, title: "AnoFunds") {
             header(position, report)
         } content: {
             let spending = report.expensesByCategory.prefix(5)
-            if !spending.isEmpty {
-                VStack(alignment: .leading, spacing: 14) {
-                    SectionTitle("Where it went")
+            VStack(alignment: .leading, spacing: 14) {
+                    HStack {
+                        SectionTitle("Where it went")
+                        Spacer(minLength: 0)
+                        MonthPicker(month: $month, isCompact: true).fixedSize()
+                    }
+                    if spending.isEmpty { Text("No expenses this month.").foregroundStyle(Color.secondary).padding(.horizontal, 4) }
                     ForEach(spending, id: \.category) { item in
                         SpendingBar(category: item.category, amount: item.amount, month: report.expenses, currency: currency,
                                     limit: budgets.first { $0.currency == currency && $0.category == item.category }?.amount)
                     }
-                }
             }
 
-            if !overdue.isEmpty {
-                Panel("Overdue loans") {
-                    ForEach(overdue) { loan in
-                        NavigationLink { LoanDetailView(loan: loan) } label: { LoanSummary(loan: loan) }.buttonStyle(.plain)
-                    }
-                }
+            ForEach(loans.filter { $0.isOpen && $0.currency == currency }.prefix(3)) { loan in
+                NavigationLink { LoanDetailView(loan: loan) } label: { LoanCard(loan: loan) }.buttonStyle(.press)
             }
 
             if !due.isEmpty {
@@ -106,12 +104,22 @@ struct MoneyView: View {
                 }
             }
         }
-        .toolbar {
-            BarItem {
-                Button { editor = .new(currency: currency) } label: { BarIcon("Add transaction", "plus", .funds) }
+        .overlay(alignment: .bottomTrailing) {
+            Button { editor = .new(currency: currency) } label: {
+                Image(systemName: "plus").font(.system(size: 25, weight: .semibold))
+                    .foregroundStyle(palette.hasDarkFunds ? Color(rgb: Palette.navy) : Color(rgb: palette.funds[0]))
+                    .frame(width: 60, height: 60)
+                    .background(palette.hasDarkFunds ? Color(rgb: palette.gold) : Color(rgb: palette.ink), in: RoundedRectangle(cornerRadius: 22))
+                    .shadow(color: Color(rgb: Palette.navy).opacity(0.35), radius: 10, y: 6)
             }
+            .buttonStyle(.press)
+            .accessibilityLabel("Add transaction")
+            .padding(.trailing, 20)
+            .padding(.bottom, 14)
+        }
+        .toolbar {
             if currencies.count > 1 {
-                BarItem {
+                BarItem(placement: .topBarTrailing) {
                     Menu {
                         ForEach(currencies, id: \.self) { code in Button(code) { chosenCurrency = code } }
                     } label: {
@@ -129,21 +137,20 @@ struct MoneyView: View {
         VStack(alignment: .leading, spacing: 0) {
             Text("You have").font(.subheadline.weight(.semibold)).padding(.top, 12)
             // As wide as the screen allows, whatever the amount.
-            Text(position.balance.figure(currency)).font(.brand(58, relativeTo: .largeTitle)).tracking(-2.5).lineLimit(1).minimumScaleFactor(0.3)
+            Text(position.balance.figure(currency)).font(.brand(58, relativeTo: .largeTitle)).tracking(-2.5).contentTransition(.numericText()).lineLimit(1).minimumScaleFactor(0.3)
                 .frame(maxWidth: .infinity, alignment: .leading)
+                .animation(.snappy(duration: 0.6), value: position.balance)
                 .accessibilityLabel(position.balance.money(currency))
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Text(currency).font(.brand(16))
                 if position.setAside != 0 { Text("\(position.setAside.figure(currency)) of it saved for goals").font(.subheadline).lineLimit(1).minimumScaleFactor(0.7) }
             }
-            MonthPicker(month: $month).padding(.top, 14)
             let share = report.income > 0 ? min(1, NSDecimalNumber(decimal: report.expenses / report.income).doubleValue) : report.expenses > 0 ? 1 : 0
-            Capsule().fill(.tint.opacity(0.18)).frame(height: 16)
-                .overlay(alignment: .leading) { GeometryReader { Capsule().fill(.tint).frame(width: $0.size.width * share) } }
-                .clipShape(Capsule())
+            Capsule().fill(.tint.opacity(0.18)).frame(height: 16).padding(.top, 26)
+                .overlay(alignment: .bottomLeading) { GeometryReader { Capsule().fill(.tint).frame(width: $0.size.width * share) }.frame(height: 16) }
                 .accessibilityHidden(true)
             HStack(alignment: .top) {
-                monthFigure(report.expenses, "spent", .leading)
+                monthFigure(report.expenses, "spent in \(month.formatted(.dateTime.month(.wide)))", .leading)
                 Spacer()
                 monthFigure(report.income, "came in", .trailing)
             }
@@ -174,6 +181,31 @@ struct MoneyView: View {
     }
 }
 
+private struct LoanCard: View {
+    @ObservedObject var loan: LoanRecord
+    @Environment(\.palette) private var palette
+
+    var body: some View {
+        HStack(spacing: 12) {
+            Text(loan.person.prefix(1).uppercased()).font(.brand(15)).foregroundStyle(Color(rgb: 0xFFC55C))
+                .frame(width: 40, height: 40).background(Color(rgb: Palette.mix(Palette.navy, 0xFFFFFF, 0.06)), in: Circle())
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(loan.direction == .lent ? "\(loan.person) owes you" : "You owe \(loan.person)").fontWeight(.semibold).lineLimit(1)
+                if let due = loan.dueAt {
+                    Text("\(loan.isOverdue ? "was due" : "due") \(due.formatted(.dateTime.weekday(.wide).day().month()))")
+                        .font(.footnote).foregroundStyle(loan.isOverdue ? Color.red : Color.secondary).lineLimit(1)
+                }
+            }
+            Spacer(minLength: 6)
+            Text(loan.status().outstanding.figure(loan.currency)).font(.brand(15)).lineLimit(1)
+        }
+        .padding(14)
+        .background(Theme.card, in: RoundedRectangle(cornerRadius: 18))
+        .accessibilityElement(children: .combine)
+    }
+}
+
 /// A category's part of the month, or of its budget when it has one.
 private struct SpendingBar: View {
     let category: String
@@ -189,7 +221,7 @@ private struct SpendingBar: View {
             HStack(alignment: .firstTextBaseline, spacing: 10) {
                 Text(category.isEmpty ? "Other" : category).fontWeight(.semibold).lineLimit(1)
                 if let limit {
-                    Text(isOver ? "\((amount - limit).figure(currency)) over" : "\((limit - amount).figure(currency)) left")
+                    Text(amount == limit ? "of \(limit.figure(currency))" : isOver ? "\((amount - limit).figure(currency)) over" : "\((limit - amount).figure(currency)) left")
                         .font(.footnote).foregroundStyle(isOver ? Color.red : Color.secondary).lineLimit(1)
                 }
                 Spacer(minLength: 4)
@@ -208,13 +240,15 @@ private struct SpendingBar: View {
 
 struct MonthPicker: View {
     @Binding var month: Date
+    var isCompact = false
 
     var body: some View {
-        HStack {
+        HStack(spacing: isCompact ? 0 : 8) {
             arrow("Previous month", "chevron.left", by: -1)
-            Spacer()
-            Text(month, format: .dateTime.month(.wide).year()).font(.headline)
-            Spacer()
+            if !isCompact { Spacer() }
+            Text(month, format: isCompact ? .dateTime.month(.abbreviated).year() : .dateTime.month(.wide).year())
+                .font(isCompact ? .subheadline.weight(.semibold) : .headline)
+            if !isCompact { Spacer() }
             arrow("Next month", "chevron.right", by: 1)
         }
         .buttonStyle(.borderless)

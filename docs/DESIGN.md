@@ -9,6 +9,10 @@ Everything comes from the AnoDomino logo.
 - **One strong colour per screen.** The top carries it; below it are plain cards. Red means over budget or important.
 - **Each section is its own world:** a rose window for prayer, a sky for AnoDay, the balance on AnoFunds, a stack of cards for
   AnoMind, a poster for AnoCinema, a sunset for AnoDiary.
+- **A window of one's own.** The letters of the user's name decide the panes and jewels of the rose window.
+
+The approved pictures are the measure: a screen must look like them, not like a simpler version. The bar at the bottom
+(`BrandTabBar`) is drawn by the app, because the system's cannot fill the chosen tab with a colour.
 
 ## Palettes
 

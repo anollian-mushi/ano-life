@@ -33,7 +33,7 @@ struct TaskListView: View {
         }
         .searchable(text: $filter.text, prompt: "Search tasks")
         .toolbar {
-            BarItem {
+            BarItem(placement: .topBarTrailing) {
                 Button { editor = .new(due: nil) } label: { BarIcon("Add task", "plus", .day) }
             }
             BarItem { filterMenu }

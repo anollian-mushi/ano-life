@@ -55,6 +55,14 @@ final class PaletteTests: XCTestCase {
         }
     }
 
+    func testEveryNameHasAWindowOfItsOwn() {
+        XCTAssertEqual(RoseWindow.seed(""), 7)
+        XCTAssertEqual(RoseWindow.seed("Neema"), RoseWindow.seed(" NEEMA "))
+        XCTAssertNotEqual(RoseWindow.seed("Neema"), RoseWindow.seed("Juma"))
+        XCTAssertNotEqual(RoseWindow.seed("Amos"), RoseWindow.seed("Soma"), "The order counts")
+        XCTAssertGreaterThan(RoseWindow.seed(String(repeating: "Ż", count: 500)), 0)
+    }
+
     func testUnknownPaletteFallsBack() {
         XCTAssertEqual(Palette.named(nil).id, "domino")
         XCTAssertEqual(Palette.named("from the future").id, "domino")

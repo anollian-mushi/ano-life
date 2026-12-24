@@ -15,7 +15,7 @@ final class AnoLifeUITests: XCTestCase {
     }
 
     private func openTasks(_ app: XCUIApplication) {
-        app.tabBars.buttons["AnoDay"].tap()
+        app.buttons["tab-AnoDay"].tap()
         app.segmentedControls.buttons["Tasks"].tap()
     }
 
@@ -46,7 +46,7 @@ final class AnoLifeUITests: XCTestCase {
         let app = launch()
         for (tab, title) in [("AnoDay", "AnoDay"), ("AnoFunds", "AnoFunds"), ("AnoMind", "AnoMind"),
                              ("AnoCinema", "AnoCinema"), ("Home", "AnoLife")] {
-            app.tabBars.buttons[tab].tap()
+            app.buttons["tab-\(tab)"].tap()
             XCTAssertTrue(app.navigationBars[title].waitForExistence(timeout: 5), "\(tab) did not open")
         }
     }
@@ -125,7 +125,7 @@ final class AnoLifeUITests: XCTestCase {
 
     func testPlanningAnActivityAndAGoal() {
         let app = launch()
-        app.tabBars.buttons["AnoDay"].tap()
+        app.buttons["tab-AnoDay"].tap()
         app.buttons["Add activity"].tap()
         let title = app.textFields["activityTitle"]
         XCTAssertTrue(title.waitForExistence(timeout: 5))
@@ -153,14 +153,14 @@ final class AnoLifeUITests: XCTestCase {
         XCTAssertTrue(app.buttons["Mark First book as done"].waitForExistence(timeout: 5))
         attachScreenshot(app, "goal")
 
-        app.tabBars.buttons["Home"].tap()
+        app.buttons["tab-Home"].tap()
         XCTAssertTrue(app.staticTexts["Goals"].waitForExistence(timeout: 5))
         attachScreenshot(app, "home-full")
     }
 
     func testRecordingAnExpense() {
         let app = launch()
-        app.tabBars.buttons["AnoFunds"].tap()
+        app.buttons["tab-AnoFunds"].tap()
         app.buttons["Add transaction"].tap()
         let amount = app.textFields["Amount"]
         XCTAssertTrue(amount.waitForExistence(timeout: 5))
@@ -189,7 +189,7 @@ final class AnoLifeUITests: XCTestCase {
 
     func testAddingALearningPack() {
         let app = launch()
-        app.tabBars.buttons["AnoMind"].tap()
+        app.buttons["tab-AnoMind"].tap()
         app.buttons["Discover"].tap()
         let pack = app.buttons.matching(NSPredicate(format: "label CONTAINS 'lessons' AND label CONTAINS[c] 'history'")).firstMatch
         XCTAssertTrue(pack.waitForExistence(timeout: 5))
@@ -249,7 +249,7 @@ final class AnoLifeUITests: XCTestCase {
         app.launchArguments = ["-uiTestStore", storeName]
         app.launchEnvironment = ["uiTestAnswers": Self.movies]
         app.launch()
-        app.tabBars.buttons["AnoCinema"].tap()
+        app.buttons["tab-AnoCinema"].tap()
         let first = app.buttons.matching(NSPredicate(format: "label CONTAINS 'The Lighthouse Keeper'")).firstMatch
         XCTAssertTrue(first.waitForExistence(timeout: 15))
         attachScreenshot(app, "cinema")
@@ -334,7 +334,7 @@ final class AnoLifeUITests: XCTestCase {
         app.buttons["Great"].tap()
         attachScreenshot(app, "diary-editor")
         app.buttons["Save"].tap()
-        app.tabBars.buttons["AnoMind"].tap()
+        app.buttons["tab-AnoMind"].tap()
         app.buttons["Diary"].tap()
         XCTAssertTrue(app.buttons["diaryComposer"].waitForExistence(timeout: 10))
         let yes = app.buttons["Yes, at 9 in the evening"]
@@ -375,7 +375,7 @@ final class AnoLifeUITests: XCTestCase {
 
     func testLendingMoney() {
         let app = launch()
-        app.tabBars.buttons["AnoFunds"].tap()
+        app.buttons["tab-AnoFunds"].tap()
         app.swipeUp()
         app.buttons["Loans"].tap()
         app.buttons["Add loan"].tap()
@@ -397,7 +397,7 @@ final class AnoLifeUITests: XCTestCase {
 
     func testWritingANoteAndReviewingACard() {
         let app = launch()
-        app.tabBars.buttons["AnoMind"].tap()
+        app.buttons["tab-AnoMind"].tap()
         app.buttons["Notes"].tap()
         app.buttons["Add note"].tap()
         let title = app.textFields["noteTitle"]
@@ -435,12 +435,12 @@ final class AnoLifeUITests: XCTestCase {
     func testOpeningAnoDayAgainAndAgain() {
         let app = launch()
         for round in 1...12 {
-            app.tabBars.buttons["AnoDay"].tap()
+            app.buttons["tab-AnoDay"].tap()
             for page in ["Tasks", "Goals", "Plan"] {
                 app.segmentedControls.buttons[page].tap()
                 XCTAssertTrue(app.segmentedControls.buttons[page].isSelected, "Round \(round): \(page)")
             }
-            app.tabBars.buttons["Home"].tap()
+            app.buttons["tab-Home"].tap()
             XCTAssertTrue(app.navigationBars["AnoLife"].waitForExistence(timeout: 10), "Round \(round)")
         }
     }
@@ -462,7 +462,7 @@ final class AnoLifeUITests: XCTestCase {
         app.launchEnvironment = ["uiTestAnswers": Self.movies]
         app.launch()
         for tab in ["Home", "AnoDay", "AnoFunds", "AnoMind", "AnoCinema"] {
-            app.tabBars.buttons[tab].tap()
+            app.buttons["tab-\(tab)"].tap()
             XCTAssertTrue(app.navigationBars[tab == "Home" ? "AnoLife" : tab].waitForExistence(timeout: 10))
             attachScreenshot(app, "look-\(palette)-\(theme)-\(tab)")
         }
