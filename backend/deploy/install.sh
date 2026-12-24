@@ -26,6 +26,33 @@ reload_web() {
     nginx -t -q && systemctl reload nginx
 }
 
+# Asks until a key works or is skipped. Leaves it in KEY. The key is never shown, nor visible in the process list.
+ask_key() { # name, address that needs the key, header
+    local odd status
+    while true; do
+        KEY=
+        read -rsp "$1 API key, or just Enter to skip: " KEY </dev/tty; echo
+        # Terminals can wrap pasted text in invisible codes, and copying can add spaces or quotes.
+        KEY=${KEY//$'\e[200~'/}; KEY=${KEY//$'\e[201~'/}
+        KEY=$(printf %s "$KEY" | tr -d "[:space:][:cntrl:]\"'\`")
+        KEY=${KEY#GEMINI_API_KEY=}; KEY=${KEY#OPENROUTER_API_KEY=}
+        if [ -z "$KEY" ]; then echo "  Skipped."; return; fi
+        odd=$(printf %s "$KEY" | tr -d 'A-Za-z0-9._:/+=~-')
+        if [ -n "$odd" ]; then
+            echo "  That is not only a key: it has ${#KEY} characters, among them: $odd"
+            echo "  Copy only the key itself and paste it again."
+            continue
+        fi
+        echo "  Received ${#KEY} characters. Checking it with $1..."
+        status=$(printf 'header = "%s%s"\n' "$3" "$KEY" | curl -s -m 20 -o /dev/null -w '%{http_code}' -K - "$2" || true)
+        case $status in
+            200) echo "  It works."; return ;;
+            400 | 401 | 403) echo "  $1 does not accept this key. Copy it again, all of it, or press Enter to skip." ;;
+            *) echo "  $1 could not be reached to check it (answer $status). Continuing with it."; return ;;
+        esac
+    done
+}
+
 remove() {
     set +e
     trap - ERR
@@ -78,11 +105,9 @@ fi
 say "2/7  Your AI keys (what you type stays invisible and stays on this server)"
 GEMINI=; ROUTER=
 if [ -z "$UPDATE" ]; then
-    read -rsp "Gemini API key, or just Enter to skip: " GEMINI </dev/tty; echo
-    read -rsp "OpenRouter API key, or just Enter to skip: " ROUTER </dev/tty; echo
-    for key in "$GEMINI" "$ROUTER"; do
-        [[ $key =~ ^[A-Za-z0-9._:-]*$ ]] || { echo "A key has unexpected characters. Copy only the key itself."; false; }
-    done
+    ask_key "Gemini" "https://generativelanguage.googleapis.com/v1beta/models?pageSize=1" "x-goog-api-key: "; GEMINI=$KEY
+    ask_key "OpenRouter" "https://openrouter.ai/api/v1/key" "Authorization: Bearer "; ROUTER=$KEY
+    unset KEY
     [ -n "$GEMINI$ROUTER" ] || { echo "At least one key is needed."; false; }
 else
     echo "Kept from before. Change them in $APP/.env, then run this installer again."
