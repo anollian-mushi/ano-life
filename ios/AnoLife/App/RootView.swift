@@ -57,7 +57,7 @@ struct RootView: View {
     private func tab(_ tag: AppTab, _ title: String, _ icon: String,
                      @ViewBuilder content: () -> some View) -> some View {
         NavigationStack {
-            content().assistantButton()
+            content().assistantButton(tag.section)
         }
         .tint(palette.accent(tag.section))
         .tabItem { Label(title, systemImage: icon) }

@@ -6,8 +6,8 @@ struct DiaryView: View {
         DiaryGate { DiaryTimeline() }
             .sectionBar(.diary, "AnoDiary")
             .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    NavigationLink { DiarySettingsView() } label: { Label("Diary settings", systemImage: "slider.horizontal.3") }
+                BarItem(placement: .topBarTrailing) {
+                    NavigationLink { DiarySettingsView() } label: { BarIcon("Diary settings", "slider.horizontal.3", .diary) }
                 }
             }
     }
