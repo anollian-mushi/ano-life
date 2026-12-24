@@ -43,13 +43,14 @@ final class FaithTests: XCTestCase {
         for topic in Quote.Topic.allCases {
             let all = Quote.all(topic)
             XCTAssertEqual(Set(all.map(\.text)).count, all.count, "No doubles")
-            XCTAssertTrue(all.allSatisfy { !$0.source.isEmpty && $0.text.count <= 160 })
+            XCTAssertTrue(all.allSatisfy { !$0.source.isEmpty && $0.text.count <= 220 })
+            XCTAssertGreaterThan(all.count, 300)
             let days = (0..<all.count).map { calendar.date(byAdding: .day, value: $0, to: date(24, 23))! }
             XCTAssertEqual(Set(days.map { Quote.ofTheDay(topic, on: $0, calendar: calendar).text }).count, all.count, "Each comes once before any returns")
             XCTAssertEqual(Quote.ofTheDay(topic, on: date(24), calendar: calendar), Quote.ofTheDay(topic, on: date(24, 23, 59), calendar: calendar))
             let short = days.map { Quote.ofTheDay(topic, on: $0, maximumLength: Quote.lockScreenLength, calendar: calendar).text }
             XCTAssertTrue(short.allSatisfy { $0.count <= Quote.lockScreenLength })
-            XCTAssertGreaterThan(Set(short).count, 14, "Enough variety")
+            XCTAssertGreaterThan(Set(short).count, 200, "Enough variety")
             XCTAssertFalse(Quote.ofTheDay(topic, on: .distantPast, calendar: calendar).text.isEmpty)
         }
     }

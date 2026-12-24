@@ -1,7 +1,7 @@
 import Foundation
 
 public enum DashboardSection: String, CaseIterable, Identifiable, Sendable {
-    case overview, plan, tasks, goals, money, learning, cinema, faith
+    case faith, overview, plan, tasks, goals, diary, money, learning, cinema
 
     public var id: String { rawValue }
 
@@ -15,6 +15,7 @@ public enum DashboardSection: String, CaseIterable, Identifiable, Sendable {
         case .learning: "Learning"
         case .cinema: "Movies"
         case .faith: "Prayer"
+        case .diary: "Diary"
         }
     }
 }
@@ -43,6 +44,12 @@ public struct DashboardLayout: Equatable, Sendable {
             entries.append(Entry(section: section, isVisible: true))
         }
         self.entries = entries
+    }
+
+    /// Prayer first and everything else as it was. Used once for layouts saved before it moved to the top.
+    public mutating func moveFaithToTop() {
+        guard let index = entries.firstIndex(where: { $0.section == .faith }) else { return }
+        entries.insert(entries.remove(at: index), at: 0)
     }
 
     public var storedValue: String {

@@ -94,6 +94,7 @@ struct LockRemindersView: View {
         case .review: "brain"
         case .night: "popcorn"
         case .practice: "book"
+        case .diary: "square.and.pencil"
         case nil: "bell"
         }
     }

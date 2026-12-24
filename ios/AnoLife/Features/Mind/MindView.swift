@@ -59,6 +59,7 @@ struct MindView: View {
             }
             Section {
                 NavigationLink { DiscoverView() } label: { Label("Discover", systemImage: "sparkle.magnifyingglass") }
+                NavigationLink { DiaryView() } label: { Label("Diary", systemImage: "book.closed") }
                 NavigationLink { NoteListView() } label: { Label("Notes", systemImage: "note.text") }
                 NavigationLink { CardListView() } label: { Label("Flashcards", systemImage: "rectangle.on.rectangle") }
                 NavigationLink { SubjectListView() } label: { Label("Subjects", systemImage: "books.vertical") }

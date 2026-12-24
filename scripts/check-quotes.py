@@ -1,55 +1,60 @@
 #!/usr/bin/env python3
-"""Finds every quotation of Quotes.swift in the Project Gutenberg text it comes from.
+"""Finds every quotation of QuoteTexts.swift in the text it comes from (see quote-sources.json).
 
-Usage: check-quotes.py [folder for the downloaded books]
+Usage: check-quotes.py [folder for the downloaded texts]
 """
-import pathlib, re, sys, tempfile, urllib.request
+import concurrent.futures, hashlib, html, json, pathlib, re, sys, tempfile, urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-BOOKS = {"Thoreau": 205, "Emerson": 2944, "Epictetus": 45109, "Washington": 2376, "Shakespeare": 100, "Franklin": 148,
-         "Marcus Aurelius": 2680, "Socrates": 1656, "Whitman": 1322, "Kempis": 1653}
+SOURCES = json.loads((ROOT / "scripts/quote-sources.json").read_text("utf-8"))
 BIBLE = 1581
+OLD_NAMES = {"Psalm": "psalms", "Isaiah": "isaias", "Jeremiah": "jeremias", "Micah": "micheas", "Joshua": "josue",
+             "Sirach": "ecclesiasticus", "Revelation": "apocalypse"}
 folder = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else tempfile.mkdtemp())
 
 
 def plain(text):
-    """Only words and verse numbers count: editions differ in line breaks, capitals and quotation marks."""
-    text = text.replace("’", "'").replace("‘", "'")
-    return " ".join(re.findall(r"[a-z0-9']+(?::[0-9]+)?", text.lower().replace("_", "")))
+    """Only words and verse numbers count: editions differ in line breaks, capitals and punctuation."""
+    text = re.sub(r"\{\d+\}|\[\[|\]\]|'''|_", "", text.replace("\u2019", "'").replace("\u2018", "'"))
+    return " ".join(word.strip("'") for word in re.findall(r"[^\W_][\w']*(?::[0-9]+)?", text.lower()))
 
 
-def book(number, cache={}):
-    if number not in cache:
-        path = folder / f"{number}.txt"
-        if not path.exists():
-            request = urllib.request.Request(f"https://www.gutenberg.org/cache/epub/{number}/pg{number}.txt", headers={"User-Agent": "Mozilla/5.0"})
-            path.write_bytes(urllib.request.urlopen(request, timeout=60).read())
-        cache[number] = plain(path.read_text("utf-8-sig"))
-    return cache[number]
+def fetch(source):
+    number = isinstance(source, int)
+    path = folder / (f"{source}.txt" if number else hashlib.sha1(source.encode()).hexdigest() + ".html")
+    if not path.exists():
+        url = f"https://www.gutenberg.org/cache/epub/{source}/pg{source}.txt" if number else source
+        request = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+        path.write_bytes(urllib.request.urlopen(request, timeout=60).read())
+    text = path.read_text("utf-8-sig", errors="replace")
+    if not number:
+        text = html.unescape(re.sub(r"<[^>]+>", " ", re.sub(r"<(script|style).*?</\1>", " ", text, flags=re.S)))
+    return source, plain(text)
 
 
 def in_verse(words, origin):
     """The words must stand in that verse of that book, not just anywhere in the Bible."""
     title, verse = re.match(r"(.+) (\d+:\d+)", origin).groups()
-    chapter = f"{plain(title).replace('psalm', 'psalms').replace('isaiah', 'isaias')} chapter {verse.split(':')[0]} "
-    bible = book(BIBLE)
+    chapter = f"{OLD_NAMES.get(title, plain(title))} chapter {verse.split(':')[0]} "
+    bible = books[BIBLE]
     for match in re.finditer(re.escape(words), bible):
-        before = bible[:match.start()]
-        numbers = re.findall(r"\d+:\d+", before[-3000:])
-        if numbers and numbers[-1] == verse and re.findall(r"(?:\d )?[a-z]+ chapter \d+ ", before[-60000:])[-1:] == [chapter]:
+        numbers = re.findall(r"\d+:\d+", bible[max(0, match.start() - 3000):match.start()])
+        heading = re.findall(r"(?:\b\d )?[a-z]+ chapter \d+ ", bible[max(0, match.start() - 60000):match.start()])
+        if numbers and numbers[-1] == verse and heading and heading[-1].endswith(chapter):
             return True
     return False
 
 
-source = (ROOT / "ios/AnoCore/Sources/AnoCore/Quotes.swift").read_text("utf-8")
-quotes = re.findall(r'^        \("(.+?)", "(.+?)"\),$', source, re.M)
+swift = (ROOT / "ios/AnoCore/Sources/AnoCore/QuoteTexts.swift").read_text("utf-8")
+quotes = re.findall(r"^    ([^/|\n]+)\|([^|\n]+)$", swift, re.M)
+with concurrent.futures.ThreadPoolExecutor(6) as pool:
+    books = dict(pool.map(fetch, {source for sources in SOURCES.values() for source in sources} | {BIBLE}))
 failed = 0
 for text, origin in quotes:
-    name = next((n for n in BOOKS if n in origin), None)
     words = plain(text)
-    found = words in book(BOOKS[name]) if name else in_verse(words, origin)
+    found = any(words in books[source] for source in SOURCES[origin]) if origin in SOURCES else in_verse(words, origin)
     if not found:
         failed += 1
-        print("NOT FOUND:", text, "—", origin)
+        print("NOT FOUND:", text, "\u2014", origin)
 print(f"{len(quotes)} quotations, {failed} not found")
 sys.exit(1 if failed or not quotes else 0)

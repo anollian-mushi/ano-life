@@ -8,6 +8,7 @@ import WidgetKit
 final class AppServices: NSObject, ObservableObject {
     /// Set when a notification or widget asks for AnoDay.
     @Published var wantsMyDay = false
+    @Published var wantsDiary = false
 
     private let context: NSManagedObjectContext
     private let exchange: WidgetExchange?
@@ -116,6 +117,11 @@ final class AppServices: NSObject, ObservableObject {
         }
         let faithIsOn = defaults.object(forKey: SettingsKey.faithEnabled) as? Bool ?? true
         let practices = faithIsOn ? ReminderPlan.practices(try context.fetch(PracticeRecord.fetchRequest()).compactMap(\.practice), now: Date()) : []
+        var diary: [PlannedReminder] = []
+        if defaults.bool(forKey: SettingsKey.diaryReminder) {
+            let time = defaults.object(forKey: SettingsKey.diaryReminderTime) as? Int ?? SettingsKey.defaultDiaryReminderTime
+            diary = ReminderPlan.diary(writtenDays: try diaryDays(), minute: time, now: Date())
+        }
         let loans = try context.fetch(LoanRecord.fetchRequest())
         let payments = try context.fetch(RepeatingRecord.fetchRequest())
         return tasks.compactMap { reminder(.task, $0.id, $0.title, $0.reminderAt) }
@@ -124,7 +130,13 @@ final class AppServices: NSObject, ObservableObject {
             + payments.compactMap { reminder(.payment, $0.id, $0.name, $0.reminderAt) }
             + loans.flatMap(\.reminders)
             + (try context.fetch(NightRecord.fetchRequest())).compactMap { reminder(.night, $0.id, $0.title, $0.reminderAt) }
-            + reviews + practices
+            + reviews + practices + diary
+    }
+
+    private func diaryDays() throws -> [Date] {
+        let request = DiaryEntryRecord.fetchRequest()
+        request.predicate = NSPredicate(format: "date > %@", Date(timeIntervalSinceNow: -10 * 86_400) as NSDate)
+        return try context.fetch(request).compactMap(\.date).sorted()
     }
 
     private func makeLearning(_ now: Date) throws -> WidgetSnapshot.Learning {
@@ -161,7 +173,7 @@ final class AppServices: NSObject, ObservableObject {
             WidgetSnapshot.Reminder(kind: PlannedReminder.Kind.loan.rawValue, title: showsTitles ? "\(loan.reminderTitle): overdue" : "Loan overdue",
                                     date: loan.dueAt ?? now, isOverdue: true)
         }
-        let coming = ReminderPlan.upcoming(try plannedReminders().filter { $0.kind != .activity }, now: now, limit: 12).map {
+        let coming = ReminderPlan.upcoming(try plannedReminders().filter { $0.kind != .activity && $0.kind != .diary }, now: now, limit: 12).map {
             WidgetSnapshot.Reminder(kind: $0.kind.rawValue, title: showsTitles ? $0.title : "AnoLife reminder", date: $0.date)
         }
         return late + (coming + activities).sorted { $0.date < $1.date }.prefix(12)
@@ -198,7 +210,8 @@ final class AppServices: NSObject, ObservableObject {
             learning: try makeLearning(now),
             cinema: try CinemaStore(context: context).widgetFigures(now: now),
             reminders: try widgetReminders(now),
-            weather: WeatherStore.saved?.trimmed(from: now))
+            weather: WeatherStore.saved?.trimmed(from: now),
+            diaryDays: try diaryDays())
     }
 }
 
@@ -216,7 +229,10 @@ extension AppServices: UNUserNotificationCenterDelegate {
     ) {
         // Prayer reminders belong to Home, not to AnoDay.
         let isPractice = response.notification.request.identifier.hasPrefix("\(PlannedReminder.Kind.practice.rawValue)-")
-        if !isPractice { Task { @MainActor in self.wantsMyDay = true } }
+        let isDiary = response.notification.request.identifier.hasPrefix("\(PlannedReminder.Kind.diary.rawValue)-")
+        Task { @MainActor in
+            if isDiary { self.wantsDiary = true } else if !isPractice { self.wantsMyDay = true }
+        }
         completionHandler()
     }
 }

@@ -40,9 +40,12 @@ final class BackupTests: XCTestCase {
         var faith = BackupDocument.Faith()
         faith.entries = [.init(id: UUID(), kind: "intention", title: "t", text: "x", source: "", date: Date(), completedAt: Date())]
         faith.practices = [.init(id: UUID(), title: "p", weekdays: 3, reminderMinute: 1439, createdAt: nil, doneDays: [Date()])]
+        var diary = BackupDocument.Diary()
+        diary.entries = [.init(id: UUID(), date: Date(), text: "t", prompt: "p", mood: 5, isFavourite: true, place: .init(name: "Dodoma", latitude: -6.2, longitude: 35.7),
+                               media: [.init(id: UUID(), kind: "photo", fileExtension: "jpg", position: 0, duration: nil)])]
         return BackupDocument(createdAt: Date(), appVersion: "0.1.0",
                               settings: .init(displayName: "Sam", appearance: "dark", dashboard: "tasks,-goals"), tasks: tasks ?? [task],
-                              activities: [activity], goals: [goal], money: money, mind: mind, cinema: cinema, faith: faith)
+                              activities: [activity], goals: [goal], money: money, mind: mind, cinema: cinema, faith: faith, diary: diary)
     }
 
     private func edited(_ change: (inout [String: Any]) -> Void) throws -> Data {
@@ -102,6 +105,15 @@ final class BackupTests: XCTestCase {
         document = sample()
         document.faith.entries[0].kind = "other"
         assertDecode(try document.encoded(), throws: .damaged)
+        for wrong in ["../x", "", "jp/g", "a.b", "toolongname"] {
+            document = sample()
+            document.diary.entries[0].media[0].fileExtension = wrong
+            assertDecode(try document.encoded(), throws: .damaged)
+        }
+        document = sample()
+        document.diary.entries[0].mood = 6
+        assertDecode(try document.encoded(), throws: .damaged)
+        XCTAssertEqual(try BackupDocument.decode(edited { $0["version"] = 8; $0["diary"] = nil }).diary, .init(), "A 0.8 backup")
         XCTAssertEqual(try BackupDocument.decode(edited { $0["version"] = 7; $0["faith"] = nil }).faith, .init(), "A 0.7 backup")
         task.priority = 7
         assertDecode(try sample(tasks: [task]).encoded(), throws: .damaged)

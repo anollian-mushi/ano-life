@@ -238,23 +238,83 @@ struct PracticeEditorView: View {
     }
 }
 
-/// On Home.
-struct FaithCard: View {
+/// The first thing on Home: a word for the day, and today's practices to tick off.
+struct FaithHero: View {
     let now: Date
+    @Environment(\.managedObjectContext) private var context
     @FetchRequest(sortDescriptors: [SortDescriptor(\.createdAt)]) private var practices: FetchedResults<PracticeRecord>
     /// Refreshes the card when a practice is ticked.
     @FetchRequest(sortDescriptors: []) private var days: FetchedResults<PracticeDayRecord>
+    @State private var isAddingIntention = false
+    @State private var errorMessage: String?
 
     var body: some View {
-        let done = Set(days.filter { $0.day.map { Calendar.current.isDate($0, inSameDayAs: now) } ?? false }.compactMap { $0.practice?.id })
-        let left = practices.compactMap(\.practice).filter { $0.isPlanned(on: now) && !done.contains($0.id) }
-        Card(title: DashboardSection.faith.title, systemImage: "book") {
-            if left.isEmpty {
-                Text(practices.isEmpty ? "A quiet place for prayer and reflection." : "Nothing left for today.").foregroundStyle(Color.secondary)
+        let quote = Quote.ofTheDay(.all, on: now)
+        let today = practices.filter { $0.practice?.isPlanned(on: now) ?? false }
+        VStack(alignment: .leading, spacing: 16) {
+            VStack(alignment: .leading, spacing: 10) {
+                HStack(spacing: 8) {
+                    Rectangle().fill(Theme.highlight).frame(width: 22, height: 2)
+                    Text("WORD OF THE DAY").font(.caption2.weight(.heavy)).tracking(1.5).foregroundStyle(Theme.highlight)
+                }
+                .accessibilityHidden(true)
+                Text(quote.text).font(quote.text.count > 130 ? .body : .title3).fontDesign(.serif).fontWeight(.medium)
+                    .foregroundStyle(.white).fixedSize(horizontal: false, vertical: true)
+                Text(quote.source).font(.footnote).foregroundStyle(.white.opacity(0.7))
             }
-            ForEach(left.prefix(3), id: \.id) { Text($0.title).lineLimit(2) }
-            NavigationLink("Open AnoFaith") { FaithView() }
+            .accessibilityElement(children: .combine)
+            if !today.isEmpty {
+                Rectangle().fill(.white.opacity(0.15)).frame(height: 1)
+                VStack(alignment: .leading, spacing: 2) {
+                    ForEach(today) { practice in
+                        let isDone = days.contains { $0.practice == practice && ($0.day.map { Calendar.current.isDate($0, inSameDayAs: now) } ?? false) }
+                        Button { toggle(practice) } label: {
+                            HStack(spacing: 10) {
+                                Image(systemName: isDone ? "checkmark.circle.fill" : "circle").font(.title3)
+                                    .foregroundStyle(isDone ? Theme.highlight : .white.opacity(0.7))
+                                Text(practice.title).foregroundStyle(.white.opacity(isDone ? 0.6 : 1)).strikethrough(isDone)
+                                Spacer(minLength: 0)
+                            }
+                            .frame(minHeight: 40)
+                            .contentShape(Rectangle())
+                        }
+                        .accessibilityLabel(isDone ? "Mark \(practice.title) as not done" : "Mark \(practice.title) as done")
+                    }
+                }
+            }
+            HStack(spacing: 12) {
+                NavigationLink { FaithView() } label: {
+                    Text(practices.isEmpty ? "Start praying" : "Pray").fontWeight(.bold).foregroundStyle(Theme.navy)
+                        .padding(.horizontal, 22).padding(.vertical, 10).background(Theme.highlight, in: Capsule())
+                }
+                .accessibilityLabel("Open AnoFaith")
+                Button { isAddingIntention = true } label: {
+                    Label("Intention", systemImage: "heart").foregroundStyle(.white)
+                        .padding(.horizontal, 16).padding(.vertical, 10).background(.white.opacity(0.14), in: Capsule())
+                }
+                .accessibilityLabel("Add a prayer intention")
+            }
+            .font(.subheadline)
         }
+        .buttonStyle(.plain)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(20)
+        .background {
+            ZStack(alignment: .topTrailing) {
+                LinearGradient(colors: [Theme.navy, Color(red: 0.18, green: 0.145, blue: 0.565)], startPoint: .bottomLeading, endPoint: .topTrailing)
+                Text("”").font(.system(size: 190, weight: .black, design: .serif)).foregroundStyle(Theme.highlight.opacity(0.16)).offset(x: 6, y: -34)
+            }
+            .accessibilityHidden(true)
+        }
+        .clipShape(RoundedRectangle(cornerRadius: 24))
+        .shadow(color: Theme.navy.opacity(0.25), radius: 12, y: 6)
+        .sensoryFeedback(.impact(weight: .light), trigger: days.count)
+        .sheet(isPresented: $isAddingIntention) { FaithEntryEditor(kind: .intention, entry: nil) }
+        .errorAlert($errorMessage)
+    }
+
+    private func toggle(_ practice: PracticeRecord) {
+        do { try FaithStore(context: context).toggle(practice, on: now) } catch { errorMessage = error.userMessage }
     }
 }
 

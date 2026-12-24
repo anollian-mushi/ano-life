@@ -27,7 +27,13 @@ struct RootView: View {
             if url.host() == "money" { selection = .money }
             if url.host() == "mind" { selection = .mind }
             if url.host() == "weather" { selection = .home }
+            if url.host() == "diary" { services.wantsDiary = true }
             if url.host() == "cinema" { selection = .entertainment }
+        }
+        .sheet(isPresented: $services.wantsDiary) {
+            NavigationStack {
+                DiaryView().toolbar { ToolbarItem(placement: .cancellationAction) { Button("Done") { services.wantsDiary = false } } }
+            }
         }
         .onChange(of: services.wantsMyDay, initial: true) {
             guard services.wantsMyDay else { return }

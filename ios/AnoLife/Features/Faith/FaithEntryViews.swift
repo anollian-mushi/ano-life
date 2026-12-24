@@ -73,7 +73,7 @@ struct FaithListView: View {
     }
 }
 
-private struct FaithEntryEditor: View {
+struct FaithEntryEditor: View {
     let kind: FaithEntryKind
     let entry: FaithEntryRecord?
 

@@ -20,6 +20,7 @@ Version 0.8.0, in use by its owner before 1.0. The web companion (Milestone 9) i
 | Learning widget | Built |
 | Lock Screen widgets: tasks, reminders, weather | Built; not yet tried on an iPhone |
 | Weather | Built; not yet tried on an iPhone |
+| AnoDiary with separate media backup, diary widget | Written; being tested |
 | Quote widget | Built; not yet tried on an iPhone |
 | AnoFunds: transactions, budgets, savings, investments, reports, simulator | Built (Milestone 5) |
 | Password-locked backups | Built |
@@ -55,6 +56,7 @@ To run on a device, copy your team ID into `ios/Config/Local.xcconfig`:
 - [Building and CI](docs/BUILDING.md)
 - [How flashcards are scheduled](docs/LEARNING.md)
 - [Discover: sources and licences](docs/DISCOVER.md)
+- [AnoDiary: privacy and its two backups](docs/DIARY.md)
 - [Weather: source and accuracy check](docs/WEATHER.md)
 - [AnoCinema: TMDB rules and suggestions](docs/CINEMA.md)
 - [Security and privacy](docs/SECURITY.md)

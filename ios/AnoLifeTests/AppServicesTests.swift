@@ -205,6 +205,23 @@ final class AppServicesTests: XCTestCase {
         XCTAssertFalse(exchange.snapshot()?.reminders?.contains { $0.title == "Rosary" } ?? true)
     }
 
+    func testDiaryQuestionInTheEvening() async throws {
+        let store = DiaryStore(context: controller.container.viewContext)
+        await settle()
+        XCTAssertEqual(notifications.requests.count, 0, "Off until asked for")
+        defaults.set(true, forKey: SettingsKey.diaryReminder)
+        defaults.set(1439, forKey: SettingsKey.diaryReminderTime)
+        await settle()
+        let before = notifications.requests.count
+        XCTAssertGreaterThanOrEqual(before, 6)
+        try store.save(nil, .init(date: Date(timeIntervalSinceNow: 86_400), text: "Private words"))
+        await settle()
+        XCTAssertEqual(notifications.requests.count, before - 1, "Quiet on a day with an entry")
+        let data = try JSONEncoder().encode(XCTUnwrap(exchange.snapshot()))
+        XCTAssertFalse(String(decoding: data, as: UTF8.self).contains("Private words"), "Widgets never get the text")
+        XCTAssertEqual(exchange.snapshot()?.diaryDays?.count, 1)
+    }
+
     func testLockScreenRemindersNeverShowAmounts() async throws {
         let money = MoneyStore(context: controller.container.viewContext)
         try store.create(TaskDraft(title: "Call the bank", reminderAt: Date(timeIntervalSinceNow: 3600)))
@@ -276,12 +293,15 @@ final class AppServicesTests: XCTestCase {
         }
         // The longest one of each kind.
         for (name, topic) in [("quote", Quote.Topic.everyday), ("quote-bible", .scripture)] {
-            let quote = try XCTUnwrap(Quote.all(topic).max { $0.text.count < $1.text.count })
+            let quote = try XCTUnwrap(Quote.all(topic).filter { $0.text.count <= Quote.smallWidgetLength }.max { $0.text.count < $1.text.count })
             try attach("widget-\(name)", small, QuoteWidgetView(quote: quote))
             try attach("widget-\(name)-medium", medium, QuoteWidgetView(quote: quote))
             let short = try XCTUnwrap(Quote.all(topic).filter { $0.text.count <= Quote.lockScreenLength }.max { $0.text.count < $1.text.count })
             try attach("lock-\(name)", CGSize(width: 192, height: 96), QuoteWidgetView(quote: short, isOnLockScreen: true))
         }
+        try attach("widget-diary", small, DiaryWidgetView(writtenDays: [now.addingTimeInterval(-86_400), now.addingTimeInterval(-3 * 86_400)], date: now))
+        try attach("widget-diary-done", small, DiaryWidgetView(writtenDays: [now], date: now))
+        try attach("lock-diary", CGSize(width: 192, height: 96), DiaryWidgetView(writtenDays: [], date: now, isOnLockScreen: true))
         let hour = Calendar.current.dateInterval(of: .hour, for: now)?.start ?? now
         let report = WeatherReport(place: "Dodoma", timeZone: TimeZone.current.identifier, fetchedAt: now,
                                    hours: [.init(date: hour, temperature: 27.4, code: 80, rainChance: 60)],

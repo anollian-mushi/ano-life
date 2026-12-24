@@ -30,6 +30,8 @@ copy of TMDB's information, see [CINEMA.md](CINEMA.md).
 **AnoFaith**: FaithEntryRecord (`kind`: intention, journal, reflection or reading), PracticeRecord
 (`weekdays` has one bit per day, Sunday lowest) with one PracticeDayRecord for each day it was done.
 
+**AnoDiary**: DiaryEntryRecord with DiaryMediaRecord; the media files are outside the database, see [DIARY.md](DIARY.md).
+
 `dueDate` represents a calendar day, stored as noon in the time zone where it was set, so ordinary
 time-zone changes do not move it to another day. Dates saved before 0.3.0 keep their original time.
 Reminders are exact moments.
@@ -52,6 +54,7 @@ Reminders are exact moments.
 | `AnoLife 6` | 0.6.0 | Adds loans and repayments (lightweight) |
 | `AnoLife 7` | 0.7.0 | Adds the AnoCinema entities (lightweight) |
 | `AnoLife 8` | 0.8.0 | Adds the AnoFaith entities (lightweight) |
+| `AnoLife 9` | 0.9.0 | Adds the AnoDiary entities (lightweight) |
 
 Never edit a shipped model version. Add a new `.xcdatamodel` version and prefer
 lightweight migration (enabled). A migration test with a store from the previous version

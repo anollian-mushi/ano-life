@@ -30,7 +30,7 @@ enum BackupLock {
         return try BackupDocument.decode(data)
     }
 
-    private static func key(password: String, salt: Data, rounds: Int) throws -> SymmetricKey {
+    static func key(password: String, salt: Data, rounds: Int) throws -> SymmetricKey {
         // The same letters can be typed as different characters; this makes them equal.
         let password = Array(password.precomposedStringWithCompatibilityMapping.utf8).map(Int8.init(bitPattern:))
         var derived = [UInt8](repeating: 0, count: 32)

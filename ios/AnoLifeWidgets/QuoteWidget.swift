@@ -4,19 +4,21 @@ import SwiftUI
 import WidgetKit
 
 enum QuoteTopic: String, AppEnum {
-    case everyday, scripture
+    case all, everyday, scripture
 
     static let typeDisplayRepresentation: TypeDisplayRepresentation = "Quotes"
-    static let caseDisplayRepresentations: [QuoteTopic: DisplayRepresentation] = [.everyday: "Writers and thinkers", .scripture: "The Bible"]
+    static let caseDisplayRepresentations: [QuoteTopic: DisplayRepresentation] = [
+        .all: "Everything", .everyday: "Philosophers, saints and leaders", .scripture: "The Bible",
+    ]
 
-    var topic: Quote.Topic { self == .scripture ? .scripture : .everyday }
+    var topic: Quote.Topic { .init(rawValue: rawValue) ?? .all }
 }
 
 struct QuoteWidgetSettings: WidgetConfigurationIntent {
     static let title: LocalizedStringResource = "Quote of the day"
     static let description = IntentDescription("Choose where the quotes come from.")
 
-    @Parameter(title: "From", default: .everyday) var from: QuoteTopic
+    @Parameter(title: "From", default: .all) var from: QuoteTopic
 }
 
 struct QuoteEntry: TimelineEntry {
@@ -25,7 +27,7 @@ struct QuoteEntry: TimelineEntry {
 }
 
 struct QuoteProvider: AppIntentTimelineProvider {
-    func placeholder(in context: Context) -> QuoteEntry { entry(.everyday, Date()) }
+    func placeholder(in context: Context) -> QuoteEntry { entry(.all, Date()) }
 
     func snapshot(for configuration: QuoteWidgetSettings, in context: Context) async -> QuoteEntry { entry(configuration.from, Date()) }
 
@@ -56,7 +58,7 @@ private struct QuoteWidgetContent: View {
 
     var body: some View {
         let isOnLockScreen = family == .accessoryRectangular
-        QuoteWidgetView(quote: .ofTheDay(entry.topic, on: entry.date, maximumLength: isOnLockScreen ? Quote.lockScreenLength : .max),
+        QuoteWidgetView(quote: .ofTheDay(entry.topic, on: entry.date, maximumLength: isOnLockScreen ? Quote.lockScreenLength : family == .systemSmall ? Quote.smallWidgetLength : .max),
                         isOnLockScreen: isOnLockScreen)
     }
 }

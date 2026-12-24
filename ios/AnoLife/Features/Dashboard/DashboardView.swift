@@ -26,6 +26,7 @@ struct DashboardView: View {
                         Spacer(minLength: 0)
                         WeatherButton(now: timeline.date)
                     }
+                    QuickWrite()
                     ForEach(DashboardLayout(storedValue: layout).visibleSections) { section in
                         card(section, now: timeline.date)
                     }
@@ -56,7 +57,8 @@ struct DashboardView: View {
         case .money: money(now)
         case .learning: LearningCard(now: now) { selection = .mind }
         case .cinema: CinemaCard(now: now) { selection = .entertainment }
-        case .faith: if faithIsOn { FaithCard(now: now) }
+        case .faith: if faithIsOn { FaithHero(now: now) }
+        case .diary: DiaryCard(now: now)
         }
     }
 
@@ -191,6 +193,51 @@ private struct CinemaCard: View {
             }
             LabeledContent("On your watchlist", value: "\(waiting)")
             Button("Open AnoCinema", action: open)
+        }
+    }
+}
+
+/// The things people write down most, one tap away.
+private struct QuickWrite: View {
+    private enum Kind: String, CaseIterable, Identifiable {
+        case diary = "Diary", note = "Note", task = "Task", money = "Expense"
+        var id: String { rawValue }
+        var symbol: String {
+            switch self {
+            case .diary: "book.closed"
+            case .note: "note.text"
+            case .task: "checklist"
+            case .money: "banknote"
+            }
+        }
+    }
+
+    @AppStorage(SettingsKey.currency) private var currency = SettingsKey.defaultCurrency
+    @State private var kind: Kind?
+
+    var body: some View {
+        HStack(spacing: 10) {
+            ForEach(Kind.allCases) { item in
+                Button { kind = item } label: {
+                    VStack(spacing: 6) {
+                        Image(systemName: item.symbol).font(.title3).foregroundStyle(Theme.highlight).frame(height: 24)
+                        Text(item.rawValue).font(.caption.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.7)
+                    }
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 12)
+                    .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: Theme.cornerRadius))
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Write: \(item.rawValue)")
+            }
+        }
+        .sheet(item: $kind) { item in
+            switch item {
+            case .diary: DiaryEditorView(entry: nil)
+            case .note: NoteEditorView(note: nil)
+            case .task: TaskEditorView(task: nil)
+            case .money: TransactionEditorView(item: nil, currency: currency)
+            }
         }
     }
 }

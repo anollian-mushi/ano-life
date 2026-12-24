@@ -287,8 +287,10 @@ final class AnoLifeUITests: XCTestCase {
 
     func testPrayerPracticeAndIntention() {
         let app = launch()
+        // Prayer is the first thing on Home, without scrolling.
         let open = app.buttons["Open AnoFaith"]
-        for _ in 0..<6 where !open.isHittable { app.swipeUp() }
+        XCTAssertTrue(open.waitForExistence(timeout: 10))
+        XCTAssertTrue(open.isHittable)
         open.tap()
         app.buttons["Add practice"].tap()
         let title = app.textFields["practiceTitle"]
@@ -312,6 +314,37 @@ final class AnoLifeUITests: XCTestCase {
         answered.tap()
         XCTAssertTrue(app.buttons["Mark For my family as not done"].waitForExistence(timeout: 5))
         attachScreenshot(app, "intentions")
+        app.navigationBars.buttons.firstMatch.tap()
+        app.navigationBars.buttons.firstMatch.tap()
+        XCTAssertTrue(app.buttons["Mark Morning prayer as not done"].waitForExistence(timeout: 5), "Ticked on Home too")
+        attachScreenshot(app, "home-prayer")
+    }
+
+    func testWritingInTheDiary() {
+        let app = launch()
+        let write = app.buttons["Write: Diary"]
+        XCTAssertTrue(write.waitForExistence(timeout: 10))
+        write.tap()
+        let text = app.descendants(matching: .any)["diaryText"].firstMatch
+        XCTAssertTrue(text.waitForExistence(timeout: 5))
+        type("We laughed a lot at dinner", into: text)
+        app.buttons["Great"].tap()
+        attachScreenshot(app, "diary-editor")
+        app.buttons["Save"].tap()
+        app.tabBars.buttons["AnoMind"].tap()
+        app.buttons["Diary"].tap()
+        // A simulator has no passcode, so the lock opens by itself.
+        XCTAssertTrue(app.buttons["diaryComposer"].waitForExistence(timeout: 10))
+        let yes = app.buttons["Yes, at 9 in the evening"]
+        XCTAssertTrue(yes.waitForExistence(timeout: 5), "Offers the evening question after the first entry")
+        attachScreenshot(app, "diary")
+        app.buttons["No"].tap()
+        app.swipeUp()
+        let row = app.buttons.matching(NSPredicate(format: "label CONTAINS 'We laughed a lot'")).firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 5))
+        row.tap()
+        XCTAssertTrue(app.staticTexts["We laughed a lot at dinner"].waitForExistence(timeout: 5))
+        attachScreenshot(app, "diary-entry")
     }
 
     func testAskingAnoAI() throws {

@@ -20,6 +20,13 @@ enum SettingsKey {
     static let defaultReviewReminderTime = 19 * 60
     /// AnoFaith is optional. On unless switched off.
     static let faithEnabled = "faithEnabled"
+    static let faithMovedToTop = "faithMovedToTop"
+    static let diaryLocked = "diaryLocked"
+    static let diaryReminder = "diaryReminder"
+    static let diaryReminderTime = "diaryReminderTime"
+    static let defaultDiaryReminderTime = 21 * 60
+    static let diaryReminderOffered = "diaryReminderOffered"
+    static let lastMediaBackup = "lastMediaBackup"
     static let assistantEnabled = "assistantEnabled"
     static let assistantProvider = "assistantProvider"
     static let assistantModel = "assistantModel"
