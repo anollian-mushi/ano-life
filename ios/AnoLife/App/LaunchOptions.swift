@@ -19,6 +19,8 @@ enum LaunchOptions {
     /// Answers given by a UI test, so tests need neither a key nor the internet.
     static let testCinema = testWeb.map { ($0, TMDBCredential(String(repeating: "0", count: 32))) }
 
+    static let testAssistant = testWeb.flatMap { web in AIConnection(server: "example.com", code: "test").map { (web, $0) } }
+
     static let testWeb: WebService? = {
         guard let text = ProcessInfo.processInfo.environment["uiTestAnswers"],
               let answers = try? JSONDecoder().decode([String: String].self, from: Data(text.utf8)) else { return nil }

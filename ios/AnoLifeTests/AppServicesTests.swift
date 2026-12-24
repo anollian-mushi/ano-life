@@ -279,7 +279,8 @@ final class AppServicesTests: XCTestCase {
             let quote = try XCTUnwrap(Quote.all(topic).max { $0.text.count < $1.text.count })
             try attach("widget-\(name)", small, QuoteWidgetView(quote: quote))
             try attach("widget-\(name)-medium", medium, QuoteWidgetView(quote: quote))
-            try attach("lock-\(name)", CGSize(width: 192, height: 96), QuoteWidgetView(quote: quote, isOnLockScreen: true))
+            let short = try XCTUnwrap(Quote.all(topic).filter { $0.text.count <= Quote.lockScreenLength }.max { $0.text.count < $1.text.count })
+            try attach("lock-\(name)", CGSize(width: 192, height: 96), QuoteWidgetView(quote: short, isOnLockScreen: true))
         }
         let hour = Calendar.current.dateInterval(of: .hour, for: now)?.start ?? now
         let report = WeatherReport(place: "Dodoma", timeZone: TimeZone.current.identifier, fetchedAt: now,

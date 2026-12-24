@@ -13,7 +13,7 @@ extension FaithEntryKind {
 
     var symbol: String {
         switch self {
-        case .intention: "hands.sparkles"
+        case .intention: "heart"
         case .journal: "book.closed"
         case .reflection: "text.quote"
         case .reading: "books.vertical"
@@ -248,7 +248,7 @@ struct FaithCard: View {
     var body: some View {
         let done = Set(days.filter { $0.day.map { Calendar.current.isDate($0, inSameDayAs: now) } ?? false }.compactMap { $0.practice?.id })
         let left = practices.compactMap(\.practice).filter { $0.isPlanned(on: now) && !done.contains($0.id) }
-        Card(title: DashboardSection.faith.title, systemImage: "hands.sparkles") {
+        Card(title: DashboardSection.faith.title, systemImage: "book") {
             if left.isEmpty {
                 Text(practices.isEmpty ? "A quiet place for prayer and reflection." : "Nothing left for today.").foregroundStyle(Color.secondary)
             }

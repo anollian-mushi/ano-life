@@ -4,6 +4,7 @@ on:
   pull_request:
   push:
     branches: [develop, main, 'claude/**']
+    paths-ignore: [backend/**, docs/**, .github/workflows/backend-test.yml]
   workflow_dispatch:
 
 permissions:
@@ -31,7 +32,7 @@ jobs:
             screens-5: testPlanningAnActivityAndAGoal testWritingANoteAndReviewingACard
             screens-3: testOpeningAnoDayAgainAndAgain testTickingAndUntickingATask testReminderAsksForPermissionAfterExplaining
             screens-4: testRatingAMovieAndVotingOnANight testChoosingATownForWeather
-            screens-6: testPrayerPracticeAndIntention
+            screens-6: testPrayerPracticeAndIntention testAskingAnoAI
         run: |
           only=$(grep -oE '\[test: [a-z0-9 -]+\]' <<<"$MESSAGE" | head -1 | sed -E 's/\[test: |\]//g' || true)
           chosen=$(sed -E 's/^([^:]+): (.*)$/\1\t\2/' <<<"$GROUPS_LIST" | jq -Rnc --arg only "$only" '

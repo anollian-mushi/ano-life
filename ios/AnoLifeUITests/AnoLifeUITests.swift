@@ -314,6 +314,30 @@ final class AnoLifeUITests: XCTestCase {
         attachScreenshot(app, "intentions")
     }
 
+    func testAskingAnoAI() throws {
+        let answers = [
+            "/api/v1/ai/providers": #"{"default":"gemini","providers":[{"id":"gemini","name":"Google Gemini","is_configured":true,"accepts_personal":true,"default_model":"m"}]}"#,
+            "/api/v1/ai/chat": #"{"text":"Capital of Tanzania?\tDodoma\nLargest lake in Africa?\tLake Victoria","is_cut":false,"provider":"gemini","model":"m","fallback_from":null}"#,
+        ]
+        let app = XCUIApplication()
+        app.launchArguments = ["-uiTestStore", storeName]
+        app.launchEnvironment = ["uiTestAnswers": String(decoding: try JSONEncoder().encode(answers), as: UTF8.self)]
+        app.launch()
+        app.buttons["AnoAI"].firstMatch.tap()
+        let cards = app.buttons["Make flashcards"]
+        XCTAssertTrue(cards.waitForExistence(timeout: 10))
+        attachScreenshot(app, "assistant")
+        cards.tap()
+        let question = app.descendants(matching: .any)["question"].firstMatch
+        type("Geography of Africa", into: question)
+        app.buttons["Send"].tap()
+        let add = app.buttons["Add 2 flashcards"]
+        XCTAssertTrue(add.waitForExistence(timeout: 10))
+        attachScreenshot(app, "assistant-cards")
+        add.tap()
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS '2 cards added'")).firstMatch.waitForExistence(timeout: 5))
+    }
+
     func testLendingMoney() {
         let app = launch()
         app.tabBars.buttons["AnoFunds"].tap()
@@ -389,7 +413,9 @@ final class AnoLifeUITests: XCTestCase {
     func testBackupScreenOpens() {
         let app = launch()
         app.buttons["Settings"].tap()
-        app.buttons["Backup and restore"].tap()
+        let backup = app.buttons["Backup and restore"]
+        for _ in 0..<4 where !backup.isHittable { app.swipeUp() }
+        backup.tap()
         XCTAssertTrue(app.buttons["Back up now"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.buttons["Restore from a backup"].exists)
         attachScreenshot(app, "backup")

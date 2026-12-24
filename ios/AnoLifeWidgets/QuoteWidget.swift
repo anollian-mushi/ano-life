@@ -21,7 +21,7 @@ struct QuoteWidgetSettings: WidgetConfigurationIntent {
 
 struct QuoteEntry: TimelineEntry {
     let date: Date
-    let quote: Quote
+    let topic: Quote.Topic
 }
 
 struct QuoteProvider: AppIntentTimelineProvider {
@@ -36,13 +36,13 @@ struct QuoteProvider: AppIntentTimelineProvider {
         return Timeline(entries: ([now] + days).map { entry(configuration.from, $0) }, policy: .atEnd)
     }
 
-    private func entry(_ from: QuoteTopic, _ date: Date) -> QuoteEntry { QuoteEntry(date: date, quote: .ofTheDay(from.topic, on: date)) }
+    private func entry(_ from: QuoteTopic, _ date: Date) -> QuoteEntry { QuoteEntry(date: date, topic: from.topic) }
 }
 
 struct QuoteWidget: Widget {
     var body: some WidgetConfiguration {
         AppIntentConfiguration(kind: "QuoteWidget", intent: QuoteWidgetSettings.self, provider: QuoteProvider()) { entry in
-            QuoteWidgetContent(quote: entry.quote).containerBackground(.background, for: .widget)
+            QuoteWidgetContent(entry: entry).containerBackground(.background, for: .widget)
         }
         .configurationDisplayName("Quote of the day")
         .description("A new quote every day, without internet. Hold the widget and tap Edit Widget to choose where they come from.")
@@ -52,7 +52,11 @@ struct QuoteWidget: Widget {
 
 private struct QuoteWidgetContent: View {
     @Environment(\.widgetFamily) private var family
-    let quote: Quote
+    let entry: QuoteEntry
 
-    var body: some View { QuoteWidgetView(quote: quote, isOnLockScreen: family == .accessoryRectangular) }
+    var body: some View {
+        let isOnLockScreen = family == .accessoryRectangular
+        QuoteWidgetView(quote: .ofTheDay(entry.topic, on: entry.date, maximumLength: isOnLockScreen ? Quote.lockScreenLength : .max),
+                        isOnLockScreen: isOnLockScreen)
+    }
 }
