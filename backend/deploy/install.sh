@@ -49,9 +49,13 @@ fi
 
 say "1/7  Checking the server (nothing is changed yet)"
 for tool in nginx php8.3 php-fpm8.3 composer curl tar ss openssl; do command -v $tool >/dev/null || stop "$tool is missing. Nothing was changed."; done
-for module in curl mbstring pdo_sqlite dom openssl; do php8.3 -m | grep -qix $module || stop "PHP module $module is missing. Nothing was changed."; done
+# Output is collected before searching it: "command | grep -q" can fail under pipefail although it matches,
+# because grep stops reading early.
+MODULES=$(php8.3 -m)
+for module in curl mbstring pdo_sqlite dom openssl; do grep -qix $module <<<"$MODULES" || stop "PHP module $module is missing. Nothing was changed."; done
 nginx -t -q || stop "The present nginx configuration has a mistake. Nothing was changed."
-nginx -T 2>/dev/null | grep -qE '^\s*include\s+/etc/nginx/conf\.d/\*\.conf' || stop "nginx does not read /etc/nginx/conf.d. Nothing was changed."
+NGINX=$(nginx -T 2>/dev/null)
+grep -qE '^\s*include\s+/etc/nginx/conf\.d/\*\.conf' <<<"$NGINX" || stop "nginx does not read /etc/nginx/conf.d. Nothing was changed."
 IP=${ANOLIFE_IP:-$(ip -4 route get 1.1.1.1 | sed -n 's/.* src \([0-9.]*\).*/\1/p')}
 [[ $IP =~ ^[0-9]+(\.[0-9]+){3}$ ]] || stop "The server's IP address was not found. Nothing was changed."
 [[ $IP =~ ^(10\.|192\.168\.|172\.(1[6-9]|2[0-9]|3[01])\.|127\.|100\.(6[4-9]|[7-9][0-9]|1[01][0-9]|12[0-7])\.) && -z ${ANOLIFE_IP:-} ]] && \
@@ -208,7 +212,8 @@ server {
 CONF
 } > "$SITE"; chmod 644 "$SITE"
 reload_web
-if command -v ufw >/dev/null && ufw status | grep -q '^Status: active' && ! ufw status | grep -qE "^$PORT(/tcp)?\s"; then
+FIREWALL=$(command -v ufw >/dev/null && ufw status || true)
+if grep -q '^Status: active' <<<"$FIREWALL" && ! grep -qE "^$PORT(/tcp)?\s" <<<"$FIREWALL"; then
     ufw allow $PORT/tcp >/dev/null; touch "$HOME_DIR/.opened-port"
 fi
 # The certificate lasts six days, so it is looked at twice a day.
@@ -237,11 +242,13 @@ systemctl enable --now anolife-daily.timer >/dev/null 2>&1
 
 say "7/7  Trying it out"
 sleep 1
-curl -fsS --noproxy '*' -m 20 "https://$IP:$PORT/api/v1/health" | grep -q '"ok"' || { echo "It does not answer over https."; false; }
+HEALTH=$(curl -fsS --noproxy '*' -m 20 "https://$IP:$PORT/api/v1/health" || true)
+[[ $HEALTH == *'"ok"'* ]] || { echo "It does not answer over https."; false; }
 echo "It answers over https."
 trap - ERR INT
 if [ -z "$UPDATE" ]; then
-    CODE=$(as_user "$APP" php8.3 artisan anolife:connect owner@example.com | head -1)
+    CODE=$(as_user "$APP" php8.3 artisan anolife:connect owner@example.com)
+    CODE=${CODE%%$'\n'*}
     echo "Asking the AI to say hello..."
     ANSWER=$(printf 'header = "Authorization: Bearer %s"\n' "$CODE" | curl -s --noproxy '*' -m 110 -K - -H 'Content-Type: application/json' -H 'Accept: application/json' \
         -d '{"task":"general","allow_fallback":true,"messages":[{"role":"user","content":"Say hello in five words."}]}' "https://$IP:$PORT/api/v1/ai/chat" || true)
