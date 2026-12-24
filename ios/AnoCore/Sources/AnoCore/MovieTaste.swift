@@ -103,16 +103,22 @@ public struct MovieTaste: Equatable, Sendable {
             }
     }
 
-    func score(_ candidate: Candidate) -> Double {
+    /// How well it fits the user's own taste. Zero when it has nothing in common with it.
+    private func match(_ candidate: Candidate) -> Double {
         let movie = candidate.movie
         let ids = Set(movie.genreIDs)
         let genre = ids.isEmpty ? 0 : ids.reduce(0) { $0 + (genres[$1] ?? 0) } / Double(ids.count)
         let director = candidate.directors.compactMap { directors[$0.id] }.max { abs($0) < abs($1) } ?? 0
         let actor = candidate.actors.prefix(5).compactMap { actors[$0.id] }.max { abs($0) < abs($1) } ?? 0
         let decade = movie.year.flatMap { decades[$0 / 10 * 10] } ?? 0
+        return genre + director + 0.6 * actor + 0.4 * decade
+    }
+
+    func score(_ candidate: Candidate) -> Double {
+        let movie = candidate.movie
         // The public score only settles near ties.
         let quality = movie.scoreCount >= 50 ? min(0.15, max(-0.15, (movie.score - 6.5) / 15)) : -0.05
-        return genre + director + 0.6 * actor + 0.4 * decade + quality
+        return match(candidate) + quality
     }
 
     private func reason(_ candidate: Candidate, _ names: [Int: String]) -> String {
@@ -140,7 +146,8 @@ public struct MovieTaste: Equatable, Sendable {
                 merged[item.movie.id] = item
             }
         }
-        var rest = merged.values.map { (item: Suggestion(movie: $0.movie, reason: reason($0, genreNames)), score: score($0)) }
+        // A good public score alone is no reason to suggest a movie.
+        var rest = merged.values.filter { match($0) > 0 }.map { (item: Suggestion(movie: $0.movie, reason: reason($0, genreNames)), score: score($0)) }
             .filter { $0.score > 0 }.sorted { ($0.score, $1.item.id) > ($1.score, $0.item.id) }
         // Every repeat of a reason weighs less, so one director or genre cannot fill the list.
         var result: [Suggestion] = [], used: [String: Int] = [:]

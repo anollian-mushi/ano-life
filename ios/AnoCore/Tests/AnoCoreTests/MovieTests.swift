@@ -119,6 +119,14 @@ final class MovieTests: XCTestCase {
         XCTAssertEqual(MovieTaste(Array(seen.prefix(2))).suggestions(from: candidates, excluding: [], genreNames: names), [])
     }
 
+    func testAGoodPublicScoreAloneIsNoReason() {
+        let taste = MovieTaste((1...3).map { .init(details: film($0, genres: [18]), stars: 5, isFavourite: false) })
+        var stranger = film(10, genres: [99], year: 1950)
+        (stranger.movie.score, stranger.movie.scoreCount) = (9, 5000)
+        XCTAssertEqual(taste.suggestions(from: [.init(stranger)], excluding: [], genreNames: [:]), [])
+        XCTAssertEqual(taste.suggestions(from: [.init(film(11, genres: [18]))], excluding: [], genreNames: [:]).map(\.id), [11])
+    }
+
     func testOneDirectorCannotFillTheList() {
         let taste = MovieTaste((1...3).map { .init(details: film($0, genres: [18], director: 10), stars: 5, isFavourite: false) })
         let candidates = (10..<20).map { MovieTaste.Candidate(film($0, genres: [18], director: 10)) } + [.init(film(30, genres: [18]))]
