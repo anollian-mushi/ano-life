@@ -216,8 +216,15 @@ final class CinemaFeed: ObservableObject {
         guard taste.isReady, force || !CinemaCache.candidates.isFresh(hours: 24) else { return }
         var found: [MovieTaste.Candidate] = []
         for search in taste.searches {
-            let page = try await service.page(.discover(search.filter, page: 1))
-            found += page.movies.map { .init(movie: $0, directors: search.director.map { [$0] } ?? [], actors: search.actor.map { [$0] } ?? []) }
+            switch search {
+            case .genre(let filter):
+                found += try await service.page(.discover(filter, page: 1)).movies.map { .init(movie: $0) }
+            case .director(let person):
+                // Well-known movies only, not early shorts.
+                found += try await service.person(person.id).directed.filter { $0.scoreCount >= 50 }.prefix(30).map { .init(movie: $0, directors: [person]) }
+            case .actor(let person, let filter):
+                found += try await service.page(.discover(filter, page: 1)).movies.map { .init(movie: $0, actors: [person]) }
+            }
         }
         CinemaCache.candidates.save(found)
     }

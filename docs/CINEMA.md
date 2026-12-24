@@ -23,7 +23,8 @@ stars +1; a favourite adds to that; watching without rating counts a little. Ave
 zero while there are few movies. At least three movies are needed. TMDB's score only settles near ties.
 
 AnoLife asks TMDB for movies of the best two genres, directors and actors, then ranks them
-together with the watchlist on the phone. TMDB sees those searches, never the ratings. Every
+together with the watchlist on the phone. A reason that repeats weighs less each time, so one
+director cannot fill the list. TMDB sees those searches, never the ratings. Every
 suggestion says why it was chosen. Without internet the last results are ranked again.
 
 ## Roulette and movie nights

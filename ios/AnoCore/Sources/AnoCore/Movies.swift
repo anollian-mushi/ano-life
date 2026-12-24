@@ -76,17 +76,16 @@ public struct MovieFilter: Equatable, Sendable {
     public var minimumMinutes: Int?
     public var maximumMinutes: Int?
     public var minimumScore: Double?
-    public var director: Int?
     public var actor: Int?
     /// Scores from only a few people say little.
     public var minimumScoreCount: Int
 
     public init(genres: Set<Int> = [], fromYear: Int? = nil, toYear: Int? = nil, minimumMinutes: Int? = nil,
-                maximumMinutes: Int? = nil, minimumScore: Double? = nil, director: Int? = nil, actor: Int? = nil,
+                maximumMinutes: Int? = nil, minimumScore: Double? = nil, actor: Int? = nil,
                 minimumScoreCount: Int = 50) {
         (self.genres, self.fromYear, self.toYear) = (genres, fromYear, toYear)
         (self.minimumMinutes, self.maximumMinutes, self.minimumScore) = (minimumMinutes, maximumMinutes, minimumScore)
-        (self.director, self.actor, self.minimumScoreCount) = (director, actor, minimumScoreCount)
+        (self.actor, self.minimumScoreCount) = (actor, minimumScoreCount)
     }
 
     /// For movies saved on the phone. What is unknown does not count as a match.
@@ -100,7 +99,6 @@ public struct MovieFilter: Equatable, Sendable {
         return (genres.isEmpty || !genres.isDisjoint(with: movie.genreIDs))
             && inside(movie.year, fromYear, toYear) && inside(details.runtime, minimumMinutes, maximumMinutes)
             && (minimumScore.map { movie.score >= $0 } ?? true)
-            && (director.map { id in details.directors.contains { $0.id == id } } ?? true)
             && (actor.map { id in details.cast.contains { $0.id == id } } ?? true)
     }
 }
@@ -177,7 +175,6 @@ public enum TMDB {
             }
             if let minutes = filter.maximumMinutes { query.append(("with_runtime.lte", "\(minutes)")) }
             if let score = filter.minimumScore { query.append(("vote_average.gte", "\(score)")) }
-            if let id = filter.director { query.append(("with_crew", "\(id)")) }
             if let id = filter.actor { query.append(("with_cast", "\(id)")) }
         case .details(let id):
             path = "movie/\(id)"
@@ -222,7 +219,7 @@ public enum TMDB {
 
     public static func page(_ data: Data) throws -> MoviePage {
         let answer = try JSONDecoder().decode(RawPage.self, from: data)
-        return MoviePage(movies: unique(answer.results.compactMap(\.value?.movie)), totalPages: min(answer.total_pages ?? 1, lastPage))
+        return MoviePage(movies: unique(answer.results.compactMap(\.value).filter { $0.adult != true }.map(\.movie)), totalPages: min(answer.total_pages ?? 1, lastPage))
     }
 
     public static func genres(_ data: Data) throws -> [Int: String] {
@@ -244,7 +241,7 @@ public enum TMDB {
         let raw = try JSONDecoder().decode(RawPerson.self, from: data)
         /// The best known first.
         func order(_ list: [RawMovie]?) -> [Movie] {
-            unique((list ?? []).map(\.movie)).sorted { ($0.scoreCount, $0.id) > ($1.scoreCount, $1.id) }
+            unique((list ?? []).filter { $0.adult != true }.map(\.movie)).sorted { ($0.scoreCount, $0.id) > ($1.scoreCount, $1.id) }
         }
         return PersonDetails(
             person: MoviePerson(id: raw.id, name: raw.name, imagePath: raw.profile_path), biography: raw.biography ?? "",
@@ -301,6 +298,7 @@ public enum TMDB {
         let tagline: String?
         let runtime: Int?
         let job: String?
+        let adult: Bool?
         let credits: RawCredits?
 
         var movie: Movie {

@@ -49,5 +49,7 @@ To run on a device, copy your team ID into `ios/Config/Local.xcconfig`:
 - [Installing with Sideloadly](docs/INSTALLING.md)
 - [Building and CI](docs/BUILDING.md)
 - [How flashcards are scheduled](docs/LEARNING.md)
+- [Discover: sources and licences](docs/DISCOVER.md)
+- [AnoCinema: TMDB rules and suggestions](docs/CINEMA.md)
 - [Security and privacy](docs/SECURITY.md)
 - [Decisions](docs/decisions/)
