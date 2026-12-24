@@ -54,19 +54,28 @@ struct LockRemindersView: View {
                 Label("No reminders", systemImage: "bell")
             }
         } else {
-            VStack(alignment: .leading, spacing: 1) {
-                if items.isEmpty {
-                    Label("Reminders", systemImage: "bell").font(.headline).widgetAccentable()
-                    Text("Nothing coming up").font(.caption)
+            // The same shape as Apple's Calendar widget: a bar, the time, then the title.
+            HStack(spacing: 6) {
+                Capsule().frame(width: 3).widgetAccentable().accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 0) {
+                    if let next = items.first {
+                        Label(time(next), systemImage: symbol(next)).font(.caption.weight(.semibold)).lineLimit(1).foregroundStyle(.secondary)
+                        Text(next.title).font(.subheadline).lineLimit(2).privacySensitive()
+                    } else {
+                        Text("Reminders").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+                        Text("Nothing coming up").font(.subheadline)
+                    }
                 }
-                ForEach(Array(items.prefix(2).enumerated()), id: \.offset) { index, item in
-                    Label(item.title, systemImage: symbol(item)).font(index == 0 ? .headline : .caption).lineLimit(1)
-                        .widgetAccentable(index == 0).privacySensitive()
-                    if index == 0 { Text(item.isOverdue ? "since \(when(item.date))" : when(item.date)).font(.caption) }
-                }
+                Spacer(minLength: 0)
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+            .accessibilityElement(children: .combine)
         }
+    }
+
+    private func time(_ item: WidgetSnapshot.Reminder) -> String {
+        if item.isOverdue { return "Since \(when(item.date))" }
+        guard let end = item.end, Calendar.current.isDate(item.date, inSameDayAs: date) else { return when(item.date) }
+        return "\(when(item.date))–\(end.formatted(date: .omitted, time: .shortened))"
     }
 
     /// The time for today, otherwise the day.
@@ -100,7 +109,9 @@ struct LockWeatherView: View {
             let day = report.day(at: date)
             switch shape {
             case .line:
-                Label("\(WeatherFormat.degrees(hour.temperature)) \(WeatherCode.text(hour.code))", systemImage: symbol)
+                // Above the clock there is only room for a symbol and the temperature.
+                Label(WeatherFormat.degrees(hour.temperature), systemImage: symbol)
+                    .accessibilityLabel("\(WeatherFormat.degrees(hour.temperature)), \(WeatherCode.text(hour.code))")
             case .circle:
                 VStack(spacing: 0) {
                     Image(systemName: symbol).font(.caption)
@@ -122,7 +133,7 @@ struct LockWeatherView: View {
         } else if shape == .circle {
             Image(systemName: "cloud.sun").accessibilityLabel("Open AnoLife to update the weather")
         } else {
-            Label("Open AnoLife", systemImage: "cloud.sun")
+            Label(shape == .line ? "–°" : "Open AnoLife", systemImage: "cloud.sun")
         }
     }
 }

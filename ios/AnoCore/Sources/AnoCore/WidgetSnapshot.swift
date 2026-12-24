@@ -116,7 +116,7 @@ public struct WidgetSnapshot: Codable, Equatable, Sendable {
         }
     }
 
-    /// Something the user asked to be reminded of, or a loan past its due date.
+    /// Something coming up: a reminder, a planned activity, or a loan past its due date.
     public struct Reminder: Codable, Equatable, Sendable {
         /// A `PlannedReminder.Kind`.
         public var kind: String
@@ -124,9 +124,11 @@ public struct WidgetSnapshot: Codable, Equatable, Sendable {
         public var date: Date
         /// Stays visible although its date has passed.
         public var isOverdue: Bool
+        /// For activities, which stay visible until they end.
+        public var end: Date?
 
-        public init(kind: String, title: String, date: Date, isOverdue: Bool = false) {
-            (self.kind, self.title, self.date, self.isOverdue) = (kind, title, date, isOverdue)
+        public init(kind: String, title: String, date: Date, isOverdue: Bool = false, end: Date? = nil) {
+            (self.kind, self.title, self.date, self.isOverdue, self.end) = (kind, title, date, isOverdue, end)
         }
     }
 
@@ -163,7 +165,7 @@ public struct WidgetSnapshot: Codable, Equatable, Sendable {
     }
 
     /// Overdue loans first, then what is still to come.
-    public func reminders(at date: Date) -> [Reminder] { (reminders ?? []).filter { $0.isOverdue || $0.date > date } }
+    public func reminders(at date: Date) -> [Reminder] { (reminders ?? []).filter { $0.isOverdue || ($0.end ?? $0.date) > date } }
 
     /// The activity under way or next to start on the same day.
     public func nextEvent(at date: Date, calendar: Calendar = .current) -> Event? {
