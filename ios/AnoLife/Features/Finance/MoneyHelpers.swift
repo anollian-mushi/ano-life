@@ -11,7 +11,8 @@ extension Decimal {
     /// The same without the currency, for places that name it once.
     func figure(_ code: String) -> String {
         let decimals = self == rounded(0) ? 0 : (Currency(code: code)?.decimals ?? 2)
-        return formatted(.number.precision(.fractionLength(decimals)))
+        // A real minus sign, which is as high as the figures.
+        return formatted(.number.precision(.fractionLength(decimals))).replacingOccurrences(of: "-", with: "\u{2212}")
     }
 
     /// Text to put into a field for editing.
