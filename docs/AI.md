@@ -5,7 +5,7 @@ Optional. Everything else in AnoLife works without it, and nothing is sent anywh
     AnoLife app ── access code, HTTPS ──> gateway (backend/) ── provider key ──> Gemini or OpenRouter
 
 The provider keys exist only in the gateway's environment. The app holds one access code, made by
-`php artisan anolife:connect`, valid for a year and revocable with `--revoke`.
+`php artisan anolife:connect`, valid until it is cancelled with `--revoke`, or for a time set with `--days`.
 
 | Route under `/api/v1` | Purpose |
 |---|---|
