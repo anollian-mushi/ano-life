@@ -21,6 +21,8 @@ Early development: Milestone 6 of 10.
 | Cinema and quote widgets | Not built; they come with their modules |
 | AnoFunds: transactions, budgets, savings, investments, reports, simulator | Built (Milestone 5) |
 | Password-locked backups | Built |
+| Discover: learning packs, trivia, daily article, deck import | Built |
+| AnoFunds loans, widget with a choice of figures | Built |
 | AnoMind: notes, flashcards, subjects, quizzes, daily challenge | Built (Milestone 6) |
 | Cinema, AI, web, backend | Not built (Milestones 7–9) |
 

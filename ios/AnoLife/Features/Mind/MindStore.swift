@@ -163,7 +163,8 @@ struct MindStore {
         return item
     }
 
-    func addAttempt(to quiz: QuizRecord, correct: Int, total: Int) throws {
+    /// Without a quiz it is a round of trivia.
+    func addAttempt(to quiz: QuizRecord?, correct: Int, total: Int) throws {
         _ = make { (new: AttemptRecord) in
             new.id = UUID()
             new.date = Date()

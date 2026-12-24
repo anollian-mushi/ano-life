@@ -12,6 +12,8 @@ enum SettingsKey {
     static let defaultMaximumInterval = 365
     static let dailyReviewLimit = "dailyReviewLimit"
     static let defaultDailyReviewLimit = 50
+    static let newCardsPerDay = "newCardsPerDay"
+    static let defaultNewCardsPerDay = 10
     static let reviewReminder = "reviewReminder"
     /// Minutes after midnight.
     static let reviewReminderTime = "reviewReminderTime"

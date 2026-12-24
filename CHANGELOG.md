@@ -2,6 +2,7 @@
 
 ## 0.6.0 (unreleased)
 
+- AnoMind Discover: five learning packs, trivia, Wikipedia's article of the day and Anki deck import.
 - AnoFunds: loans you gave or took, with repayments, optional interest and reminders.
 - AnoFunds widget in three sizes; choose what it shows under Edit Widget.
 - Backup format 6; older formats can still be restored.

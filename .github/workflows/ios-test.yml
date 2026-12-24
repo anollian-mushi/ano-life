@@ -23,7 +23,7 @@ jobs:
       matrix:
         include:
           - { group: core, runner: macos-26, tests: AnoLifeTests }
-          - { group: screens-1, runner: macos-26-intel, tests: testBackupScreenOpens testEveryTabOpens testSwitchingThemes testTaskSurvivesRestart }
+          - { group: screens-1, runner: macos-26-intel, tests: testBackupScreenOpens testAddingALearningPack testEveryTabOpens testSwitchingThemes testTaskSurvivesRestart }
           - { group: screens-2, runner: macos-26, tests: testPlanningAnActivityAndAGoal testRecordingAnExpense testLendingMoney testWritingANoteAndReviewingACard }
           - { group: screens-3, runner: macos-26, tests: testOpeningAnoDayAgainAndAgain testTickingAndUntickingATask testReminderAsksForPermissionAfterExplaining }
     runs-on: ${{ matrix.runner }}

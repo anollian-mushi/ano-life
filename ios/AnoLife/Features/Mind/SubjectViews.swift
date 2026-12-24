@@ -78,7 +78,7 @@ private struct SubjectEditorView: View {
     }
 }
 
-private struct SubjectDetailView: View {
+struct SubjectDetailView: View {
     @ObservedObject var subject: SubjectRecord
 
     @Environment(\.managedObjectContext) private var context

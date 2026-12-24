@@ -40,6 +40,9 @@ extension BackupService {
                       .init(id: $0.id ?? UUID(), date: $0.date ?? now, correct: Int($0.correct), total: Int($0.total))
                   })
         }
+        mind.triviaAttempts = try context.fetch(AttemptRecord.fetchRequest()).filter { $0.quiz == nil }.map {
+            .init(id: $0.id ?? UUID(), date: $0.date ?? now, correct: Int($0.correct), total: Int($0.total))
+        }
         return mind
     }
 
@@ -49,6 +52,15 @@ extension BackupService {
         for item in try context.fetch(NoteRecord.fetchRequest()) { context.delete(item) }
         for item in try context.fetch(CardRecord.fetchRequest()) { context.delete(item) }
         for item in try context.fetch(QuizRecord.fetchRequest()) { context.delete(item) }
+
+        for item in try context.fetch(AttemptRecord.fetchRequest()) { context.delete(item) }
+        for part in mind.triviaAttempts ?? [] {
+            let attempt = AttemptRecord(context: context)
+            attempt.id = part.id
+            attempt.date = part.date
+            attempt.correct = Int16(clamping: part.correct)
+            attempt.total = Int16(clamping: part.total)
+        }
 
         var subjects: [UUID: SubjectRecord] = [:]
         for saved in mind.subjects {
