@@ -24,7 +24,8 @@ jobs:
         include:
           - { group: core, runner: macos-26-intel, tests: AnoLifeTests }
           - { group: screens-1, runner: macos-26-intel, tests: testBackupScreenOpens testAddingALearningPack testEveryTabOpens testSwitchingThemes testTaskSurvivesRestart }
-          - { group: screens-2, runner: macos-26-intel, tests: testPlanningAnActivityAndAGoal testRecordingAnExpense testLendingMoney testWritingANoteAndReviewingACard }
+          - { group: screens-2, runner: macos-26-intel, tests: testRecordingAnExpense testLendingMoney }
+          - { group: screens-5, runner: macos-26-intel, tests: testPlanningAnActivityAndAGoal testWritingANoteAndReviewingACard }
           - { group: screens-3, runner: macos-26-intel, tests: testOpeningAnoDayAgainAndAgain testTickingAndUntickingATask testReminderAsksForPermissionAfterExplaining }
           - { group: screens-4, runner: macos-26-intel, tests: testRatingAMovieAndVotingOnANight testChoosingATownForWeather }
     runs-on: ${{ matrix.runner }}
@@ -50,6 +51,10 @@ jobs:
           echo "SUITE=${suite# }" >> "$GITHUB_ENV"
           # A new simulator does a lot of work after its first start, which made tests unreliable.
           xcrun simctl boot "$udid" && xcrun simctl bootstatus "$udid" >/dev/null
+          # Photo analysis alone kept some of these Macs so busy that tests timed out. The app does not use it.
+          for domain in system user/501 gui/501; do
+            for action in disable bootout; do xcrun simctl spawn "$udid" launchctl $action "$domain/com.apple.mediaanalysisd" || true; done
+          done
           for _ in $(seq 40); do
             load=$(sysctl -n vm.loadavg | awk '{print int($2)}')
             echo "load $load"
