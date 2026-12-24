@@ -8,7 +8,6 @@
 - AnoAI: questions, planning, explanations, summaries and flashcards through your own server (`backend/`), with
   Gemini or OpenRouter. Optional, and your data is attached only when you choose it.
 - The name and motto in Settings use the logo's own lettering.
-- Fixed: AnoCinema could suggest a movie only because it is popular.
 - Backup format 8; older formats can still be restored.
 
 ## 0.7.0

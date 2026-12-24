@@ -79,8 +79,8 @@ final class AssistantModel: ObservableObject {
             do {
                 let answer = try await AssistantService().ask(question)
                 guard !Task.isCancelled else { return }
-                func name(_ id: String) -> String { providers?.providers.first { $0.id == id }?.name ?? id }
-                let byline = "\(name(answer.provider)), \(answer.model)" + (answer.fallbackFrom.map { ", because \(name($0)) did not answer" } ?? "")
+                var byline = "\(providerName(answer.provider)), \(answer.model)"
+                if let first = answer.fallbackFrom { byline += ", because \(providerName(first)) did not answer" }
                 entries.append(Entry(message: AIMessage(.assistant, answer.text), task: task, byline: byline, isCut: answer.isCut))
             } catch where error.isCancelled {
             } catch {
@@ -88,6 +88,8 @@ final class AssistantModel: ObservableObject {
             }
         }
     }
+
+    private func providerName(_ id: String) -> String { providers?.providers.first { $0.id == id }?.name ?? id }
 
     func markSaved(_ entry: Entry, as name: String) {
         if let index = entries.firstIndex(where: { $0.id == entry.id }) { entries[index].savedAs = name }
