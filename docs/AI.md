@@ -1,0 +1,39 @@
+# AnoAI
+
+Optional. Everything else in AnoLife works without it, and nothing is sent anywhere until the user asks something.
+
+    AnoLife app ── access code, HTTPS ──> gateway (backend/) ── provider key ──> Gemini or OpenRouter
+
+The provider keys exist only in the gateway's environment. The app holds one access code, made by
+`php artisan anolife:connect`, valid for a year and revocable with `--revoke`.
+
+| Route under `/api/v1` | Purpose |
+|---|---|
+| `GET health` | Public check |
+| `POST ai/chat` | `task`, `messages`, optional `context`, `provider`, `model`, `allow_fallback` |
+| `GET ai/providers`, `ai/models?provider=` | What can be chosen; model lists are kept for an hour |
+| `GET ai/usage` | Today's requests and tokens, and the limits |
+
+## Privacy rules, enforced by the server
+
+- The app attaches information only for a task, and each task accepts only its own kinds
+  (`Task::allowedContext`): planning gets tasks, activities and goals; learning gets a note or subject; finance
+  gets money figures. Prayer and journal entries are never accepted.
+- Attached information goes only to a provider marked private (`GEMINI_PAID`, `OPENROUTER_PRIVATE`). Google's
+  terms for the free tier say that people may read the content and ask not to send personal information.
+- What the user types themselves is always sent, so the app must say so.
+- Movies get no attached information, because TMDB's terms rule out using their data with AI.
+- OpenRouter is always asked to use only companies that do not collect the content.
+- Questions and answers are never stored or logged, only counts, model names and error codes, for 90 days.
+  For the same reason answers are not cached.
+
+A second provider steps in only if the user allows it, and the answer names it. A refusal over the content is final.
+
+## Limits
+
+10 requests a minute, 100 requests and 200,000 tokens a day for each user; set in `.env`.
+
+## Status
+
+Tested with simulated answers built from the providers' documentation (checked 2026-12-24). **Not yet tried with real
+keys, and not hosted anywhere.** Free tiers and model names change often: check `GEMINI_MODEL` when setting it up.
