@@ -223,7 +223,7 @@ struct LinkTile<Destination: View>: View {
             HStack(spacing: 10) {
                 Image(systemName: symbol).font(.title3).foregroundStyle(.tint).frame(width: 28).accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 1) {
-                    Text(title).font(.subheadline.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.75)
+                    Text(title).font(.subheadline.weight(.semibold)).lineLimit(2).minimumScaleFactor(0.85).multilineTextAlignment(.leading)
                     if let detail { Text(detail).font(.caption).foregroundStyle(Color.secondary).lineLimit(1) }
                 }
                 Spacer(minLength: 0)
