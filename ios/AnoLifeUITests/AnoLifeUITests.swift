@@ -161,7 +161,10 @@ final class AnoLifeUITests: XCTestCase {
     func testRecordingAnExpense() {
         let app = launch()
         app.buttons["tab-AnoFunds"].tap()
-        app.buttons["Add transaction"].tap()
+        let add = app.buttons["Add transaction"]
+        XCTAssertTrue(add.waitForExistence(timeout: 5))
+        XCTAssertLessThanOrEqual(add.frame.maxY, app.buttons["tab-AnoFunds"].frame.minY, "Above the bar")
+        add.tap()
         let amount = app.textFields["Amount"]
         XCTAssertTrue(amount.waitForExistence(timeout: 5))
         type("12500", into: amount)

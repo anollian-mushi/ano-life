@@ -71,7 +71,7 @@ struct MoneyView: View {
             }
 
             TileGrid {
-                LinkTile(title: "All transactions", symbol: "list.bullet") { TransactionListView(currency: currency) }
+                LinkTile(title: "Transactions", symbol: "list.bullet") { TransactionListView(currency: currency) }
                 LinkTile(title: "Budgets", symbol: "chart.bar") { BudgetListView(currency: currency) }
                 LinkTile(title: "Loans", symbol: "person.2") { LoanListView(currency: currency) }
                 LinkTile(title: "Savings goals", symbol: "target") { SavingListView(currency: currency) }

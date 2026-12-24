@@ -62,7 +62,7 @@ struct DashboardView: View {
         let overdue = DailySummary(tasks: Array(tasks), now: now).overdue
         return VStack(alignment: .leading, spacing: 14) {
             HStack(alignment: .firstTextBaseline) {
-                SectionTitle(calendar.component(.hour, from: now) >= 18 ? "Tonight" : "Today")
+                SectionTitle(calendar.component(.hour, from: now) >= 18 ? "Tonight" : "Today").padding(.leading, -4)
                 Spacer()
                 if !planned.isEmpty || !due.isEmpty {
                     Text("\(done) of \(planned.count + due.count) done").font(.footnote.weight(.medium)).foregroundStyle(Color.secondary)

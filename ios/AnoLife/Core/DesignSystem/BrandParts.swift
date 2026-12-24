@@ -155,6 +155,8 @@ private struct SectionBar: ViewModifier {
         }
         .foregroundStyle(section == .funds ? Color(rgb: palette.ink) : .white)
         .frame(width: detail == nil ? nil : 220, alignment: .leading)
+        // Bars offer their items too little room otherwise.
+        .fixedSize(horizontal: detail == nil, vertical: false)
         .padding(.leading, 4)
         .dynamicTypeSize(...DynamicTypeSize.xLarge)
         .accessibilityElement(children: .combine)

@@ -67,3 +67,41 @@ final class KeyboardWatcher: ObservableObject {
         }
     }
 }
+
+/// Room for the bar on every screen of a tab, also on those opened later. SwiftUI's own `safeAreaInset`
+/// around a NavigationStack does not reach the screens inside it.
+struct TabBarRoom: UIViewControllerRepresentable {
+    let height: CGFloat
+
+    func makeUIViewController(context: Context) -> Finder { Finder() }
+
+    func updateUIViewController(_ finder: Finder, context: Context) {
+        finder.height = height
+        finder.apply()
+    }
+
+    final class Finder: UIViewController {
+        var height: CGFloat = 0
+
+        override func viewDidLoad() {
+            super.viewDidLoad()
+            view.isUserInteractionEnabled = false
+            view.backgroundColor = .clear
+        }
+
+        override func didMove(toParent parent: UIViewController?) {
+            super.didMove(toParent: parent)
+            apply()
+        }
+
+        override func viewIsAppearing(_ animated: Bool) {
+            super.viewIsAppearing(animated)
+            apply()
+        }
+
+        func apply() {
+            guard let navigation = navigationController, navigation.additionalSafeAreaInsets.bottom != height else { return }
+            navigation.additionalSafeAreaInsets.bottom = height
+        }
+    }
+}
