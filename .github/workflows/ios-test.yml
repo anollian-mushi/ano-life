@@ -15,20 +15,23 @@ concurrency:
 
 jobs:
   test:
-    name: test ${{ matrix.suite }} (iPhone 12, ${{ matrix.runner }})
-    # Apple silicon Macs are sometimes all taken, so the same tests also queue for an Intel Mac.
+    name: test ${{ matrix.group }} (iPhone 12, ${{ matrix.runner }})
+    # Small groups run side by side, so one stuck test cannot hold up the others. Most use
+    # Intel Macs, which have had much shorter queues.
     strategy:
       fail-fast: false
       matrix:
-        runner: [macos-26, macos-26-intel]
-        # The two halves are independent, so they run at the same time.
-        suite: [AnoLifeTests, AnoLifeUITests]
+        include:
+          - { group: core, runner: macos-26-intel, tests: AnoLifeTests }
+          - { group: screens-1, runner: macos-26-intel, tests: testBackupScreenOpens testEveryTabOpens testSwitchingThemes testTaskSurvivesRestart }
+          - { group: screens-2, runner: macos-26-intel, tests: testPlanningAnActivityAndAGoal testRecordingAnExpense testWritingANoteAndReviewingACard }
+          - { group: screens-3, runner: macos-26-intel, tests: testOpeningAnoDayAgainAndAgain testTickingAndUntickingATask testReminderAsksForPermissionAfterExplaining }
+          - { group: screens-3, runner: macos-26, tests: testOpeningAnoDayAgainAndAgain testTickingAndUntickingATask testReminderAsksForPermissionAfterExplaining }
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 45
     env:
       DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
       DEVICE: iPhone 12
-      SUITE: ${{ matrix.suite }}
     steps:
       - uses: actions/checkout@v6
       - name: Show toolchain
@@ -39,6 +42,20 @@ jobs:
           udid=$(xcrun simctl create "AnoLife test" "$DEVICE" "$runtime")
           echo "$DEVICE on $runtime"
           echo "DESTINATION=platform=iOS Simulator,id=$udid" >> "$GITHUB_ENV"
+          suite=
+          for name in ${{ matrix.tests }}; do
+            case "$name" in test*) name="AnoLifeUITests/AnoLifeUITests/$name" ;; esac
+            suite="$suite $name"
+          done
+          echo "SUITE=${suite# }" >> "$GITHUB_ENV"
+          # A new simulator does a lot of work after its first start, which made tests unreliable.
+          xcrun simctl boot "$udid" && xcrun simctl bootstatus "$udid" >/dev/null
+          for _ in $(seq 40); do
+            load=$(sysctl -n vm.loadavg | awk '{print int($2)}')
+            echo "load $load"
+            if [ "$load" -lt 12 ]; then break; fi
+            sleep 10
+          done
       - name: Run tests
         run: ./scripts/test-ios.sh
       - name: Export screenshots
@@ -48,13 +65,13 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v6
         with:
-          name: screenshots-${{ matrix.suite }}-${{ matrix.runner }}
+          name: screenshots-${{ matrix.group }}-${{ matrix.runner }}
           path: build/screenshots
       - name: Upload results
         if: always()
         uses: actions/upload-artifact@v6
         with:
-          name: test-results-${{ matrix.suite }}-${{ matrix.runner }}
+          name: test-results-${{ matrix.group }}-${{ matrix.runner }}
           path: |
             build/TestResults.xcresult
             build/test.log
