@@ -38,15 +38,12 @@ struct SettingsView: View {
                     .foregroundStyle(Color.secondary)
             }
             Section("About") {
-                VStack(spacing: Theme.Spacing.small) {
-                    Image("BrandMark").resizable().scaledToFit().frame(width: 150).accessibilityHidden(true)
-                    Text("AnoDomino").font(.headline).foregroundStyle(.white)
-                    Text("Beyond the limits").font(.footnote).foregroundStyle(Theme.highlight)
-                }
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, Theme.Spacing.medium)
-                .accessibilityElement(children: .combine)
-                .listRowBackground(Theme.navy)
+                // The name and motto are lettering from the owner's logo file, never typed text.
+                Image("BrandLockup").resizable().scaledToFit().frame(maxWidth: 230)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, Theme.Spacing.medium)
+                    .accessibilityLabel("AnoDomino, beyond the limits")
+                    .listRowBackground(Theme.navy)
                 LabeledContent("Version", value: info("CFBundleShortVersionString"))
                 LabeledContent("Build", value: info("CFBundleVersion"))
             }

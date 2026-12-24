@@ -404,5 +404,9 @@ final class AnoLifeUITests: XCTestCase {
             XCTAssertTrue(app.segmentedControls.buttons[theme].isSelected)
             attachScreenshot(app, "theme-\(theme)")
         }
+        let logo = app.images["AnoDomino, beyond the limits"]
+        for _ in 0..<4 where !logo.isHittable { app.swipeUp() }
+        XCTAssertTrue(logo.isHittable)
+        attachScreenshot(app, "about")
     }
 }

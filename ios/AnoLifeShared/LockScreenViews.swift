@@ -93,6 +93,7 @@ struct LockRemindersView: View {
         case .loan: item.isOverdue ? "exclamationmark.circle" : "arrow.left.arrow.right"
         case .review: "brain"
         case .night: "popcorn"
+        case .practice: "hands.sparkles"
         case nil: "bell"
         }
     }
