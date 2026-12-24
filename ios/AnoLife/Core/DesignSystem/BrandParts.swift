@@ -396,7 +396,7 @@ private struct DaySky: View {
             let parts = Calendar.current.dateComponents([.hour, .minute], from: timeline.date)
             let hour = Double(parts.hour ?? 12) + Double(parts.minute ?? 0) / 60, isNight = hour < 6 || hour >= 18
             let progress = isNight ? (hour >= 18 ? hour - 18 : hour + 6) / 12 : (hour - 6) / 12
-            LinearGradient(stops: [.init(color: Color(rgb: palette.day[0]), location: 0), .init(color: Color(rgb: palette.day[1]), location: 0.78),
+            LinearGradient(stops: [.init(color: Color(rgb: palette.day[0]), location: 0.24), .init(color: Color(rgb: palette.day[1]), location: 0.78),
                                    .init(color: Color(rgb: palette.day[2]), location: 1)], startPoint: UnitPoint(x: 0.4, y: 0), endPoint: UnitPoint(x: 0.62, y: 1))
                 .overlay {
                     GeometryReader { area in
@@ -404,6 +404,8 @@ private struct DaySky: View {
                         let (start, bend, end) = (CGPoint(x: -10, y: h * 0.6), CGPoint(x: w * 0.6, y: -h * 0.62), CGPoint(x: w + 10, y: h * 0.5))
                         Path { $0.move(to: start); $0.addQuadCurve(to: end, control: bend) }
                             .stroke(.white.opacity(0.45), style: StrokeStyle(lineWidth: 2, lineCap: .round, dash: [2, 8]))
+                            // Fades where it would be cut off by the navigation bar.
+                            .mask { LinearGradient(stops: [.init(color: .clear, location: 0), .init(color: .black, location: 0.2)], startPoint: .top, endPoint: .bottom) }
                         // Only over the last part of the path, where it never covers the weekday.
                         let t = 0.79 + 0.08 * progress
                         let x = (1 - t) * (1 - t) * start.x + 2 * t * (1 - t) * bend.x + t * t * end.x

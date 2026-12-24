@@ -63,7 +63,7 @@ struct PlanView: View {
             task.dueDate.map { Calendar.current.isDate($0, inSameDayAs: date) } ?? false
         })
         if planned.isEmpty && due.isEmpty {
-            Text(emptyText).foregroundStyle(Color.secondary)
+            Text(emptyText).foregroundStyle(Color.secondary).padding(.leading, 4)
         }
         ForEach(planned) { activity in
             ActivityRow(activity: activity) { activityEditor = .existing(activity) } onAction: { action in
