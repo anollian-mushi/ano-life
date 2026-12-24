@@ -1,7 +1,7 @@
 import Foundation
 
 extension BackupDocument {
-    /// Everything in My Mind. Records point to each other by identifier.
+    /// Everything in AnoMind. Records point to each other by identifier.
     public struct Mind: Codable, Equatable, Sendable {
         public struct Objective: Codable, Equatable, Sendable {
             public var id: UUID

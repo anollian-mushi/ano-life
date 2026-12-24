@@ -64,7 +64,7 @@ struct MindView: View {
                 NavigationLink { QuizListView() } label: { Label("Quizzes", systemImage: "questionmark.circle") }
             }
         }
-        .navigationTitle("My Mind")
+        .navigationTitle("AnoMind")
     }
 
     @ViewBuilder

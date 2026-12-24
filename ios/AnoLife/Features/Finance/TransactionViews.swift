@@ -204,7 +204,7 @@ struct RepeatingListView: View {
                 }
                 if all.isEmpty { Text("Nothing repeats yet").foregroundStyle(.secondary) }
             } footer: {
-                Text("On its date, each one appears under Due in My Money. It is recorded only when you tap Record.")
+                Text("On its date, each one appears under Due in AnoFunds. It is recorded only when you tap Record.")
             }
         }
         .navigationTitle("Repeating")

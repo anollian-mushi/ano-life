@@ -1,7 +1,7 @@
 import AnoCore
 import CoreData
 
-/// All writes to My Money. Every amount is checked and rounded to its currency first.
+/// All writes to AnoFunds. Every amount is checked and rounded to its currency first.
 struct MoneyStore {
     let context: NSManagedObjectContext
 

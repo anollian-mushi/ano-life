@@ -14,10 +14,10 @@ struct RootView: View {
     var body: some View {
         TabView(selection: $selection) {
             tab(.home, "Home", "house") { DashboardView(selection: $selection) }
-            tab(.day, "My Day", "checklist") { MyDayView() }
-            tab(.money, "My Money", "banknote") { MoneyView() }
-            tab(.mind, "My Mind", "brain") { MindView() }
-            tab(.entertainment, "Cinema", "film") { RoadmapView(module: .cinema) }
+            tab(.day, "AnoDay", "checklist") { MyDayView() }
+            tab(.money, "AnoFunds", "banknote") { MoneyView() }
+            tab(.mind, "AnoMind", "brain") { MindView() }
+            tab(.entertainment, "AnoCinema", "film") { RoadmapView(module: .cinema) }
         }
         .onChange(of: scenePhase, initial: true) {
             if scenePhase == .active { services.becameActive() }

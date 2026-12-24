@@ -82,7 +82,7 @@ struct DashboardView: View {
                 }
                 .accessibilityElement(children: .combine)
             }
-            Button("Open My Day") { selection = .day }
+            Button("Open AnoDay") { selection = .day }
         }
     }
 
@@ -116,7 +116,7 @@ struct DashboardView: View {
         return Card(title: DashboardSection.money.title, systemImage: "banknote") {
             LabeledContent("Income", value: report.income.money(currency))
             LabeledContent("Expenses", value: report.expenses.money(currency))
-            Button("Open My Money") { selection = .money }
+            Button("Open AnoFunds") { selection = .money }
         }
     }
 
@@ -154,7 +154,7 @@ private struct LearningCard: View {
             LabeledContent("Flashcards due", value: "\(overview.dueCount)")
             LabeledContent("Streak", value: "\(overview.streak) \(overview.streak == 1 ? "day" : "days")")
             if let challenge = overview.challenge { Text(challenge.prompt).foregroundStyle(.secondary) }
-            Button("Open My Mind", action: open)
+            Button("Open AnoMind", action: open)
         }
     }
 }

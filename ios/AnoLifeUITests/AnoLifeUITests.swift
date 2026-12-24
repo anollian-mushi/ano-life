@@ -15,7 +15,7 @@ final class AnoLifeUITests: XCTestCase {
     }
 
     private func openTasks(_ app: XCUIApplication) {
-        app.tabBars.buttons["My Day"].tap()
+        app.tabBars.buttons["AnoDay"].tap()
         app.segmentedControls.buttons["Tasks"].tap()
     }
 
@@ -41,8 +41,8 @@ final class AnoLifeUITests: XCTestCase {
 
     func testEveryTabOpens() {
         let app = launch()
-        for (tab, title) in [("My Day", "My Day"), ("My Money", "My Money"), ("My Mind", "My Mind"),
-                             ("Cinema", "AnoCinema"), ("Home", "AnoLife")] {
+        for (tab, title) in [("AnoDay", "AnoDay"), ("AnoFunds", "AnoFunds"), ("AnoMind", "AnoMind"),
+                             ("AnoCinema", "AnoCinema"), ("Home", "AnoLife")] {
             app.tabBars.buttons[tab].tap()
             XCTAssertTrue(app.navigationBars[title].waitForExistence(timeout: 5), "\(tab) did not open")
         }
@@ -65,7 +65,7 @@ final class AnoLifeUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Water the plants"].waitForExistence(timeout: 5), "Missing on Home")
         attachScreenshot(app, "home")
         openTasks(app)
-        XCTAssertTrue(app.buttons["Water the plants"].waitForExistence(timeout: 5), "Missing on My Day")
+        XCTAssertTrue(app.buttons["Water the plants"].waitForExistence(timeout: 5), "Missing on AnoDay")
     }
 
     func testReminderAsksForPermissionAfterExplaining() {
@@ -122,7 +122,7 @@ final class AnoLifeUITests: XCTestCase {
 
     func testPlanningAnActivityAndAGoal() {
         let app = launch()
-        app.tabBars.buttons["My Day"].tap()
+        app.tabBars.buttons["AnoDay"].tap()
         app.buttons["Add activity"].tap()
         let title = app.textFields["activityTitle"]
         XCTAssertTrue(title.waitForExistence(timeout: 5))
@@ -157,7 +157,7 @@ final class AnoLifeUITests: XCTestCase {
 
     func testRecordingAnExpense() {
         let app = launch()
-        app.tabBars.buttons["My Money"].tap()
+        app.tabBars.buttons["AnoFunds"].tap()
         app.buttons["Add transaction"].tap()
         let amount = app.textFields["Amount"]
         XCTAssertTrue(amount.waitForExistence(timeout: 5))
@@ -184,7 +184,7 @@ final class AnoLifeUITests: XCTestCase {
 
     func testWritingANoteAndReviewingACard() {
         let app = launch()
-        app.tabBars.buttons["My Mind"].tap()
+        app.tabBars.buttons["AnoMind"].tap()
         app.buttons["Notes"].tap()
         app.buttons["Add note"].tap()
         let title = app.textFields["noteTitle"]
@@ -193,7 +193,7 @@ final class AnoLifeUITests: XCTestCase {
         app.buttons["Save"].tap()
         XCTAssertTrue(app.staticTexts["Photosynthesis"].waitForExistence(timeout: 5))
         attachScreenshot(app, "notes")
-        app.navigationBars.buttons["My Mind"].tap()
+        app.navigationBars.buttons["AnoMind"].tap()
 
         app.buttons["Flashcards"].tap()
         app.buttons["Add card"].tap()

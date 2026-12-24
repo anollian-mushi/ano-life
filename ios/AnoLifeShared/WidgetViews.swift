@@ -37,11 +37,11 @@ struct LearningWidgetView: View {
         let challenge = learning?.challenges.first { Calendar.current.isDate($0.day, inSameDayAs: date) }
         VStack(alignment: .leading, spacing: 4) {
             HStack {
-                Text("Learning").font(.caption.weight(.semibold)).foregroundStyle(WidgetStyle.accent)
+                Text("AnoMind").font(.caption.weight(.semibold)).foregroundStyle(WidgetStyle.accent)
                 Spacer()
                 Label("\(streak)", systemImage: "flame").font(.caption.weight(.semibold)).accessibilityLabel("Streak: \(streak) days")
             }
-            Text(challenge?.prompt ?? "Add notes or flashcards in My Mind to get a daily challenge.")
+            Text(challenge?.prompt ?? "Add notes or flashcards in AnoMind to get a daily challenge.")
                 .font(.footnote)
                 .lineLimit(4)
                 .minimumScaleFactor(0.85)

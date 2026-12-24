@@ -1,7 +1,7 @@
 import Foundation
 
 extension BackupDocument {
-    /// Everything in My Money. Amounts are text, so they stay exact.
+    /// Everything in AnoFunds. Amounts are text, so they stay exact.
     public struct Money: Codable, Equatable, Sendable {
         public struct Transaction: Codable, Equatable, Sendable {
             public var id: UUID
