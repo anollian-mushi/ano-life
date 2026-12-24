@@ -184,6 +184,28 @@ final class AnoLifeUITests: XCTestCase {
         attachScreenshot(app, "simulator")
     }
 
+    func testLendingMoney() {
+        let app = launch()
+        app.tabBars.buttons["AnoFunds"].tap()
+        app.swipeUp()
+        app.buttons["Loans"].tap()
+        app.buttons["Add loan"].tap()
+        let person = app.textFields["loanPerson"]
+        XCTAssertTrue(person.waitForExistence(timeout: 5))
+        type("Asha", into: person)
+        type("50000", into: app.textFields["Amount"])
+        attachScreenshot(app, "loan-editor")
+        app.buttons["Save"].tap()
+        let row = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Asha'")).firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 5))
+        row.tap()
+        type("20000", into: app.textFields["Repaid now"])
+        app.buttons["Record repayment"].tap()
+        let left = app.staticTexts.matching(NSPredicate(format: "label CONTAINS '30,000'")).firstMatch
+        XCTAssertTrue(left.waitForExistence(timeout: 5))
+        attachScreenshot(app, "loan")
+    }
+
     func testWritingANoteAndReviewingACard() {
         let app = launch()
         app.tabBars.buttons["AnoMind"].tap()

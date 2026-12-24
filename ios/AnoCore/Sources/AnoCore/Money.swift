@@ -150,10 +150,14 @@ public struct MoneyPosition: Equatable, Sendable {
     public let setAside: Decimal
     /// The values the user last entered.
     public let investments: Decimal
+    /// Still to come back from people.
+    public let owedToMe: Decimal
+    /// Still to be paid back.
+    public let owedByMe: Decimal
 
     public var available: Decimal { balance - setAside }
     /// An estimate: it depends on complete records and up-to-date valuations.
-    public var netWorth: Decimal { balance + investments }
+    public var netWorth: Decimal { balance + investments + owedToMe - owedByMe }
 
     public struct Holding: Equatable, Sendable {
         public var cost: Decimal
@@ -169,11 +173,14 @@ public struct MoneyPosition: Equatable, Sendable {
         }
     }
 
-    public init(entries: [MoneyEntry], currency: String, setAside: Decimal, holdings: [Holding]) {
+    public init(entries: [MoneyEntry], currency: String, setAside: Decimal, holdings: [Holding], loans: [LoanStatus] = []) {
         let recorded = entries.filter { $0.currency == currency }.reduce(Decimal(0)) {
             $0 + ($1.kind == .expense ? -$1.amount : $1.amount)
         }
-        balance = holdings.reduce(recorded) { $0 + $1.returns - ($1.paidFromBalance ? $1.cost : 0) }
+        let withHoldings = holdings.reduce(recorded) { $0 + $1.returns - ($1.paidFromBalance ? $1.cost : 0) }
+        balance = loans.reduce(withHoldings) { $0 + $1.effectOnBalance }
+        owedToMe = loans.filter { $0.direction == .lent }.reduce(0) { $0 + $1.outstanding }
+        owedByMe = loans.filter { $0.direction == .borrowed }.reduce(0) { $0 + $1.outstanding }
         self.setAside = setAside
         investments = holdings.reduce(0) { $0 + $1.value }
     }

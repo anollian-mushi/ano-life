@@ -125,16 +125,50 @@ extension BackupDocument {
             }
         }
 
+        public struct Loan: Codable, Equatable, Sendable {
+            public var id: UUID
+            public var direction: String
+            public var person: String
+            public var amount: String
+            public var currency: String
+            public var startedAt: Date
+            public var dueAt: Date?
+            public var settledAt: Date?
+            public var interestKind: String
+            public var interestPercent: String
+            public var remindDaysBefore: Int?
+            public var affectsBalance: Bool
+            public var notes: String
+            public var repayments: [Contribution]
+
+            public init(id: UUID, direction: String, person: String, amount: String, currency: String, startedAt: Date, dueAt: Date?,
+                        settledAt: Date?, interestKind: String, interestPercent: String, remindDaysBefore: Int?, affectsBalance: Bool,
+                        notes: String, repayments: [Contribution]) {
+                (self.id, self.direction, self.person, self.amount, self.currency) = (id, direction, person, amount, currency)
+                (self.startedAt, self.dueAt, self.settledAt) = (startedAt, dueAt, settledAt)
+                (self.interestKind, self.interestPercent, self.remindDaysBefore) = (interestKind, interestPercent, remindDaysBefore)
+                (self.affectsBalance, self.notes, self.repayments) = (affectsBalance, notes, repayments)
+            }
+        }
+
         public var transactions: [Transaction] = []
         public var repeating: [Repeating] = []
         public var budgets: [Budget] = []
         public var savings: [Saving] = []
         public var investments: [Investment] = []
+        /// Missing in files older than version 6.
+        public var loans: [Loan]?
 
         public init() {}
 
         var isConsistent: Bool {
             func unique(_ ids: [UUID]) -> Bool { Set(ids).count == ids.count }
+            let loans = loans ?? []
+            guard unique(loans.map(\.id)), loans.allSatisfy({ loan in
+                LoanDirection(rawValue: loan.direction) != nil && Currency(code: loan.currency) != nil
+                    && Decimal(storedText: loan.amount) != nil && loan.repayments.allSatisfy { Decimal(storedText: $0.amount) != nil }
+                    && Decimal(storedText: loan.interestPercent).flatMap { LoanInterest(kind: loan.interestKind, percent: $0) } != nil
+            }) else { return false }
             let amounts = transactions.map(\.amount) + repeating.map(\.amount) + budgets.map(\.amount) + savings.map(\.target)
                 + savings.flatMap(\.contributions).map(\.amount) + investments.flatMap { [$0.cost, $0.value, $0.returns] }
             let currencies = transactions.map(\.currency) + repeating.map(\.currency) + budgets.map(\.currency)

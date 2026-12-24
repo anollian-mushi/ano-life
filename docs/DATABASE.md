@@ -18,7 +18,9 @@ are kept), NoteRecord (attachments; links to other notes), CardRecord (ReviewRec
 
 **AnoFunds**: TransactionRecord, RepeatingRecord, BudgetRecord, SavingRecord (has many
 ContributionRecord), InvestmentRecord. Amounts are decimal **text**, because SQLite would store them
-as binary floating point. Currencies are never mixed in a total. A starting balance is a transaction
+as binary floating point. Currencies are never mixed in a total. LoanRecord (with RepaymentRecord)
+is never counted as income or expense; it changes the balance only if the user says so. Yearly interest
+is simple interest on the original amount, counted by day until the loan is closed. A starting balance is a transaction
 of its own kind, so it is not counted as income.
 
 `dueDate` represents a calendar day, stored as noon in the time zone where it was set, so ordinary
@@ -40,6 +42,7 @@ Reminders are exact moments.
 | `AnoLife 3` | 0.3.0 | Adds `category`, `recurrence`, `nextOccurrenceID`; activities, goals, milestones (lightweight) |
 | `AnoLife 4` | 0.4.0 | Adds the AnoFunds entities (lightweight) |
 | `AnoLife 5` | 0.5.0 | Adds the AnoMind entities (lightweight) |
+| `AnoLife 6` | 0.6.0 | Adds loans and repayments (lightweight) |
 
 Never edit a shipped model version. Add a new `.xcdatamodel` version and prefer
 lightweight migration (enabled). A migration test with a store from the previous version

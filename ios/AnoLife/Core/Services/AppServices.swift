@@ -114,11 +114,13 @@ final class AppServices: NSObject, ObservableObject {
             let due = try context.fetch(CardRecord.fetchRequest()).compactMap(\.dueAt)
             reviews = ReminderPlan.reviews(dueDates: due, hour: time / 60, minute: time % 60, now: Date())
         }
+        let loans = try context.fetch(LoanRecord.fetchRequest())
         let payments = try context.fetch(RepeatingRecord.fetchRequest())
         return tasks.compactMap { reminder(.task, $0.id, $0.title, $0.reminderAt) }
             + activities.compactMap { reminder(.activity, $0.id, $0.title, $0.reminderAt) }
             + goals.compactMap { reminder(.goal, $0.id, $0.title, $0.reminderAt) }
             + payments.compactMap { reminder(.payment, $0.id, $0.name, $0.reminderAt) }
+            + loans.flatMap(\.reminders)
             + reviews
     }
 
@@ -140,12 +142,9 @@ final class AppServices: NSObject, ObservableObject {
 
     /// Nothing about money leaves the app unless the user turned it on.
     private func makeFinance(_ now: Date) throws -> WidgetSnapshot.Finance? {
-        guard defaults.bool(forKey: SettingsKey.showsMoneyInWidgets),
-              let period = Calendar.current.dateInterval(of: .month, for: now) else { return nil }
-        let currency = defaults.string(forKey: SettingsKey.currency) ?? SettingsKey.defaultCurrency
-        let report = MoneyReport(entries: try context.fetch(TransactionRecord.fetchRequest()).map(\.entry), currency: currency, period: period)
-        return .init(month: period.start, income: report.income.money(currency), expenses: report.expenses.money(currency),
-                     balance: report.balance.money(currency))
+        guard defaults.bool(forKey: SettingsKey.showsMoneyInWidgets) else { return nil }
+        return try MoneyWidgetFigures(context: context).make(
+            currency: defaults.string(forKey: SettingsKey.currency) ?? SettingsKey.defaultCurrency, now: now)
     }
 
     private func makeSnapshot() throws -> WidgetSnapshot {

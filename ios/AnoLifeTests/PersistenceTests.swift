@@ -53,7 +53,7 @@ final class PersistenceTests: XCTestCase {
 
     /// Opens databases made by 0.1.0 and 0.2, as on the owner's iPhone.
     func testUpgradingFromOlderVersionsKeepsTheData() throws {
-        for (index, model) in ["AnoLife", "AnoLife 2", "AnoLife 3", "AnoLife 4"].enumerated() {
+        for (index, model) in ["AnoLife", "AnoLife 2", "AnoLife 3", "AnoLife 4", "AnoLife 5"].enumerated() {
             try upgrade(from: model, at: directory.appending(path: "old-\(index).sqlite"))
         }
     }
@@ -63,7 +63,7 @@ final class PersistenceTests: XCTestCase {
         let oldModel = try XCTUnwrap(NSManagedObjectModel(contentsOf: modelURL.appending(path: "\(model).mom")))
         // Keeps this second model from competing for the TaskRecord class.
         for entity in oldModel.entities { entity.managedObjectClassName = "NSManagedObject" }
-        XCTAssertNil(oldModel.entitiesByName["NoteRecord"])
+        XCTAssertNil(oldModel.entitiesByName["LoanRecord"])
 
         let coordinator = NSPersistentStoreCoordinator(managedObjectModel: oldModel)
         let oldStore = try coordinator.addPersistentStore(type: .sqlite, at: storeURL)

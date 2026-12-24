@@ -1,6 +1,12 @@
 # Changelog
 
-## 0.5.0 (unreleased)
+## 0.6.0 (unreleased)
+
+- AnoFunds: loans you gave or took, with repayments, optional interest and reminders.
+- AnoFunds widget in three sizes; choose what it shows under Edit Widget.
+- Backup format 6; older formats can still be restored.
+
+## 0.5.0
 
 - My Mind: notes with tags, links and attachments; flashcards with spaced repetition; subjects with
   objectives and a study timer; quizzes; a daily challenge and learning streak.

@@ -1,4 +1,5 @@
 import AnoCore
+import AppIntents
 import SwiftUI
 import WidgetKit
 
@@ -67,22 +68,74 @@ struct TodayWidget: Widget {
     }
 }
 
+/// What a money widget shows. Every widget on the Home Screen has its own choice.
+enum MoneyTopic: String, AppEnum {
+    case month, balance, budgets, savings, loans
+
+    static let typeDisplayRepresentation: TypeDisplayRepresentation = "Figures"
+    static let caseDisplayRepresentations: [MoneyTopic: DisplayRepresentation] = [
+        .month: "Income and expenses", .balance: "Balance and net worth", .budgets: "Budgets left",
+        .savings: "Savings goals", .loans: "Loans",
+    ]
+
+    var topic: WidgetSnapshot.Finance.Topic { .init(rawValue: rawValue) ?? .month }
+}
+
+struct MoneyWidgetSettings: WidgetConfigurationIntent {
+    static let title: LocalizedStringResource = "AnoFunds"
+    static let description = IntentDescription("Choose what this widget shows.")
+
+    @Parameter(title: "Show", default: .month) var show: MoneyTopic
+}
+
+struct FundsEntry: TimelineEntry {
+    let date: Date
+    let snapshot: WidgetSnapshot?
+    let topic: WidgetSnapshot.Finance.Topic
+}
+
+struct MoneyProvider: AppIntentTimelineProvider {
+    func placeholder(in context: Context) -> FundsEntry {
+        FundsEntry(date: Date(), snapshot: WidgetSnapshot(openTasks: [], completions: []), topic: .month)
+    }
+
+    func snapshot(for configuration: MoneyWidgetSettings, in context: Context) async -> FundsEntry {
+        FundsEntry(date: Date(), snapshot: SharedContainer.exchange?.snapshot(), topic: configuration.show.topic)
+    }
+
+    func timeline(for configuration: MoneyWidgetSettings, in context: Context) async -> Timeline<FundsEntry> {
+        let now = Date(), snapshot = SharedContainer.exchange?.snapshot()
+        SharedContainer.exchange?.markSeen(at: now)
+        // The next entry is at the start of the next day, when monthly figures may be out of date.
+        let tomorrow = Calendar.current.dateInterval(of: .day, for: now)?.end ?? now.addingTimeInterval(86_400)
+        return Timeline(entries: [now, tomorrow].map { FundsEntry(date: $0, snapshot: snapshot, topic: configuration.show.topic) }, policy: .atEnd)
+    }
+}
+
 struct MoneyWidget: Widget {
     var body: some WidgetConfiguration {
-        StaticConfiguration(kind: "MoneyWidget", provider: SnapshotProvider()) { entry in
-            Group {
-                if let snapshot = entry.snapshot {
-                    MoneyWidgetView(snapshot: snapshot, date: entry.date)
-                } else {
-                    WidgetUnavailableView()
-                }
-            }
-            .containerBackground(.background, for: .widget)
-            .widgetURL(URL(string: "anolife://money"))
+        AppIntentConfiguration(kind: "MoneyWidget", intent: MoneyWidgetSettings.self, provider: MoneyProvider()) { entry in
+            MoneyWidgetContent(entry: entry)
+                .containerBackground(.background, for: .widget)
+                .widgetURL(URL(string: "anolife://money"))
         }
         .configurationDisplayName("AnoFunds")
-        .description("This month's income and expenses. Off until you allow it in AnoLife.")
-        .supportedFamilies([.systemSmall])
+        .description("Your money at a glance. Hold the widget and tap Edit Widget to choose what it shows.")
+        .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
+    }
+}
+
+private struct MoneyWidgetContent: View {
+    @Environment(\.widgetFamily) private var family
+    let entry: FundsEntry
+
+    var body: some View {
+        if let snapshot = entry.snapshot {
+            MoneyWidgetView(snapshot: snapshot, date: entry.date, topic: entry.topic,
+                            limit: family == .systemLarge ? 8 : 3, isWide: family != .systemSmall)
+        } else {
+            WidgetUnavailableView()
+        }
     }
 }
 

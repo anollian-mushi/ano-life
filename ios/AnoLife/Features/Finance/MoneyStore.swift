@@ -9,6 +9,11 @@ struct MoneyStore {
         case moreThanSaved
     }
 
+    enum LoanError: Error {
+        case moreThanOwed
+        case invalidInterest
+    }
+
     // MARK: Transactions
 
     @discardableResult
@@ -142,6 +147,57 @@ struct MoneyStore {
         item.notes = trimmed(notes)
         try context.saveOrRollback()
         return item
+    }
+
+    // MARK: Loans
+
+    @discardableResult
+    func save(_ record: LoanRecord?, direction: LoanDirection, person: String, amount: Decimal, currency: String, startedAt: Date,
+              dueAt: Date?, interest: LoanInterest, remindDaysBefore: Int?, affectsBalance: Bool, notes: String) throws -> LoanRecord {
+        let (amount, currency) = try MoneyRules.validated(amount, currency: currency)
+        let person = try GoalDraft(title: person).validated().title
+        guard LoanInterest(kind: interest.kind, percent: interest.percent) != nil else { throw LoanError.invalidInterest }
+        let item = record ?? make { (new: LoanRecord) in new.id = UUID() }
+        item.directionRaw = direction.rawValue
+        item.person = person
+        item.amountText = amount.storedText
+        // Repayments were made in the old currency, so it can no longer change.
+        if (item.repayments ?? []).isEmpty { item.currency = currency.code }
+        item.startedAt = Planner.dueDay(startedAt)
+        item.dueAt = dueAt.map { Planner.dueDay($0) }
+        item.interestKind = interest.kind
+        item.interestText = interest.percent.storedText
+        item.remindDaysBefore = Int16(dueAt == nil ? -1 : remindDaysBefore ?? -1)
+        item.affectsBalance = affectsBalance
+        item.notes = trimmed(notes)
+        try context.saveOrRollback()
+        return item
+    }
+
+    /// Closes the loan by itself once everything is paid.
+    func repay(_ loan: LoanRecord, amount: Decimal, date: Date) throws {
+        let (amount, _) = try MoneyRules.validated(amount, currency: loan.currency)
+        guard amount <= loan.status().outstanding else { throw LoanError.moreThanOwed }
+        _ = make { (new: RepaymentRecord) in
+            new.id = UUID()
+            new.amountText = amount.storedText
+            new.date = date
+            new.loan = loan
+        }
+        if loan.status().outstanding == 0 { loan.settledAt = date }
+        try context.saveOrRollback()
+    }
+
+    /// Removing a repayment opens a closed loan again.
+    func delete(_ repayment: RepaymentRecord, from loan: LoanRecord) throws {
+        loan.settledAt = nil
+        context.delete(repayment)
+        try context.saveOrRollback()
+    }
+
+    func setSettled(_ loan: LoanRecord, _ isSettled: Bool) throws {
+        loan.settledAt = isSettled ? Date() : nil
+        try context.saveOrRollback()
     }
 
     func delete(_ object: NSManagedObject) throws {

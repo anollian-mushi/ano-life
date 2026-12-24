@@ -2,23 +2,26 @@ import Foundation
 
 public struct PlannedReminder: Equatable, Sendable {
     public enum Kind: String, CaseIterable, Sendable {
-        case task, activity, goal, payment, review
+        case task, activity, goal, payment, review, loan
     }
 
     public var kind: Kind
     public var itemID: UUID
     public var title: String
     public var date: Date
+    /// Tells several reminders for one item apart.
+    public var variant: String
 
-    public init(kind: Kind, itemID: UUID, title: String, date: Date) {
+    public init(kind: Kind, itemID: UUID, title: String, date: Date, variant: String = "") {
+        self.variant = variant
         self.kind = kind
         self.itemID = itemID
         self.title = title
         self.date = date
     }
 
-    /// One per item, so scheduling again replaces the old notification.
-    public var identifier: String { "\(kind.rawValue)-\(itemID.uuidString)" }
+    /// One per item and variant, so scheduling again replaces the old notification.
+    public var identifier: String { "\(kind.rawValue)-\(itemID.uuidString)" + (variant.isEmpty ? "" : "-\(variant)") }
 
     public static func isOwn(_ identifier: String) -> Bool {
         Kind.allCases.contains { identifier.hasPrefix("\($0.rawValue)-") }

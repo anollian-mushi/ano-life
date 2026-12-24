@@ -24,6 +24,11 @@ extension Error {
             case .unknownCurrency: "Use a three-letter currency code, such as TZS."
             }
         case is MoneyStore.SavingError: "You can't take out more than you have saved."
+        case let error as MoneyStore.LoanError:
+            switch error {
+            case .moreThanOwed: "That is more than what is still owed."
+            case .invalidInterest: "Enter an interest above zero, up to 1000 %."
+            }
         default: userMessage
         }
     }
