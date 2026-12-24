@@ -2,7 +2,9 @@
 
 ## Current state
 
-- Data stays on the device. The app makes no network requests.
+- Data stays on the device. The app contacts only Open Trivia DB, Wikipedia and TMDB, without
+  cookies and without sending any of the user's records. TMDB sees searches; see [CINEMA.md](CINEMA.md).
+- The user's own TMDB key is kept in the keychain ([decision 0007](decisions/0007-tmdb-key-in-the-keychain.md)).
 - The database uses the `completeUntilFirstUserAuthentication` file-protection class, so
   widgets and background sync can read it after the first unlock.
 - No analytics, tracking or third-party code. Privacy manifest declares UserDefaults only.
@@ -19,5 +21,5 @@
 ## Rules
 
 - Never commit keys, certificates, provisioning profiles or `.env` files (see `.gitignore`).
-- AI and TMDB keys will live on the backend only.
+- AI keys will live on the backend only. No key of any kind is built into the app.
 - Use synthetic data in tests and screenshots; this repository is public.

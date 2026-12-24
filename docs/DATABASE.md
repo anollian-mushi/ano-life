@@ -23,6 +23,10 @@ is never counted as income or expense; it changes the balance only if the user s
 is simple interest on the original amount, counted by day until the loan is closed. A starting balance is a transaction
 of its own kind, so it is not counted as income.
 
+**AnoCinema**: MovieRecord (one per TMDB number; ViewingRecord), CollectionRecord, NightRecord
+(CandidateRecord). A movie is removed once nothing about it is left. `detailsData` is a temporary
+copy of TMDB's information, see [CINEMA.md](CINEMA.md).
+
 `dueDate` represents a calendar day, stored as noon in the time zone where it was set, so ordinary
 time-zone changes do not move it to another day. Dates saved before 0.3.0 keep their original time.
 Reminders are exact moments.
@@ -43,6 +47,7 @@ Reminders are exact moments.
 | `AnoLife 4` | 0.4.0 | Adds the AnoFunds entities (lightweight) |
 | `AnoLife 5` | 0.5.0 | Adds the AnoMind entities (lightweight) |
 | `AnoLife 6` | 0.6.0 | Adds loans and repayments (lightweight) |
+| `AnoLife 7` | 0.7.0 | Adds the AnoCinema entities (lightweight) |
 
 Never edit a shipped model version. Add a new `.xcdatamodel` version and prefer
 lightweight migration (enabled). A migration test with a store from the previous version

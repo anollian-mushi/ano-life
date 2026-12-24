@@ -201,6 +201,63 @@ final class AnoLifeUITests: XCTestCase {
         XCTAssertTrue(due.waitForExistence(timeout: 5), "Ten cards arrive on the first day")
     }
 
+    /// Made-up movies, so the test needs no key, no internet and none of TMDB's data.
+    private static let movies: String = {
+        func movie(_ id: Int, _ title: String, _ genre: Int) -> String {
+            #"{"id":\#(id),"title":"\#(title)","overview":"A story made up for this test.","release_date":"200\#(id)-05-01","genre_ids":[\#(genre)],"vote_average":7.4,"vote_count":900}"#
+        }
+        let titles = ["The Lighthouse Keeper", "Two Rivers", "Midnight Market", "Paper Boats", "The Long Road Home"]
+        let page = #"{"total_pages":1,"results":["# + titles.enumerated().map { movie($0.offset + 1, $0.element, 18) }.joined(separator: ",") + "]}"
+        var answers = ["/3/genre/movie/list": #"{"genres":[{"id":18,"name":"Drama"},{"id":35,"name":"Comedy"}]}"#]
+        for path in ["trending/movie/week", "movie/popular", "discover/movie", "search/movie"] { answers["/3/\(path)"] = page }
+        for (index, title) in titles.enumerated() {
+            answers["/3/movie/\(index + 1)"] = movie(index + 1, title, 18).dropLast()
+                + #","runtime":104,"tagline":"Some journeys take a lifetime.","credits":{"cast":[{"id":50,"name":"Neema Example","character":"Rehema"}],"crew":[{"id":60,"name":"Juma Example","job":"Director"}]}}"#
+        }
+        return (try? JSONEncoder().encode(answers)).map { String(decoding: $0, as: UTF8.self) } ?? ""
+    }()
+
+    func testRatingAMovieAndVotingOnANight() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-uiTestStore", storeName]
+        app.launchEnvironment = ["uiTestCinema": Self.movies]
+        app.launch()
+        app.tabBars.buttons["AnoCinema"].tap()
+        let first = app.buttons.matching(NSPredicate(format: "label CONTAINS 'The Lighthouse Keeper'")).firstMatch
+        XCTAssertTrue(first.waitForExistence(timeout: 15))
+        attachScreenshot(app, "cinema")
+
+        first.tap()
+        let star = app.buttons["5 stars"]
+        XCTAssertTrue(star.waitForExistence(timeout: 5))
+        star.tap()
+        app.buttons["Watchlist"].tap()
+        XCTAssertTrue(app.buttons["On watchlist"].waitForExistence(timeout: 5))
+        XCTAssertTrue(star.isSelected)
+        attachScreenshot(app, "movie")
+        app.navigationBars.buttons.firstMatch.tap()
+
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Movie nights'")).firstMatch.tap()
+        app.buttons["Add movie night"].tap()
+        let reminder = app.switches["Remind me one hour before"]
+        XCTAssertTrue(reminder.waitForExistence(timeout: 5))
+        reminder.switches.firstMatch.tap()
+        app.buttons["Save"].tap()
+        app.buttons.matching(NSPredicate(format: "label CONTAINS 'Movie night,'")).firstMatch.tap()
+        app.buttons["Add movies"].tap()
+        let candidate = app.buttons.matching(NSPredicate(format: "label CONTAINS 'The Lighthouse Keeper'")).firstMatch
+        XCTAssertTrue(candidate.waitForExistence(timeout: 5))
+        candidate.tap()
+        app.buttons["Done"].tap()
+        let vote = app.buttons["Vote for The Lighthouse Keeper"]
+        XCTAssertTrue(vote.waitForExistence(timeout: 5))
+        vote.tap()
+        app.buttons["Choose the winner"].tap()
+        XCTAssertTrue(app.alerts["We have a winner"].waitForExistence(timeout: 5))
+        app.alerts.buttons["OK"].tap()
+        attachScreenshot(app, "movie-night")
+    }
+
     func testLendingMoney() {
         let app = launch()
         app.tabBars.buttons["AnoFunds"].tap()

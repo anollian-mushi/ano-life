@@ -177,6 +177,17 @@ final class AppServicesTests: XCTestCase {
         XCTAssertEqual(notifications.requests.count, 0)
     }
 
+    func testMovieNightReminder() async throws {
+        let cinema = CinemaStore(context: controller.container.viewContext)
+        let night = try cinema.save(nil, title: "Friday", date: Date(timeIntervalSinceNow: 7200), reminds: true)
+        await settle()
+        XCTAssertEqual(notifications.requests.values.map(\.content.title), ["Friday"])
+        XCTAssertEqual(exchange.snapshot()?.cinema?.nights.count, 1)
+        try cinema.delete(night)
+        await settle()
+        XCTAssertEqual(notifications.requests.count, 0)
+    }
+
     func testTurningRemindersOffCancelsThem() async throws {
         try store.create(TaskDraft(title: "Call", reminderAt: Date(timeIntervalSinceNow: 3600)))
         await settle()
@@ -213,6 +224,12 @@ final class AppServicesTests: XCTestCase {
             dueDates: [now, now], days: [now, now.addingTimeInterval(-86_400)],
             challenges: [.init(day: now, prompt: "Explain “How photosynthesis works” in your own words, then compare with your note.")]))
         try attach("widget-learning", CGSize(width: 158, height: 158), LearningWidgetView(snapshot: learning, date: now))
+        for (name, nights) in [("widget-cinema", []), ("widget-cinema-night", [.init(title: "Friday film", date: now.addingTimeInterval(9000), movie: "The Long Road Home")])]
+            as [(String, [WidgetSnapshot.Cinema.Night])] {
+            let cinema = WidgetSnapshot(openTasks: [], completions: [], cinema: .init(
+                watchlistCount: 12, featured: "The Lighthouse Keeper", reason: "Because you like Drama", nights: nights))
+            try attach(name, small, CinemaWidgetView(snapshot: cinema, date: now))
+        }
         try attach("widget-setup", CGSize(width: 158, height: 158), WidgetUnavailableView())
     }
 

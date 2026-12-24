@@ -5,6 +5,7 @@
 | Today | Small | Date, open and finished counts, next task, overdue count |
 | AnoFunds | Small, medium, large | Income and expenses, balance, budgets, savings or loans, chosen under Edit Widget; only if allowed in Settings → Widgets |
 | Learning | Small, medium | Daily challenge, streak, flashcards to review |
+| AnoCinema | Small, medium | Next movie night, or a suggested movie; watchlist count |
 | Tasks | Medium, large | Pending tasks; tap a circle to tick one off |
 
 ## How data reaches them

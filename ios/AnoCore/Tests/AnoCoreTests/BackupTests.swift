@@ -30,9 +30,16 @@ final class BackupTests: XCTestCase {
                                sessions: [.init(id: UUID(), startedAt: Date(), minutes: 5, notes: "")])]
         mind.notes = [.init(id: note, title: "n", body: "b", category: "", tags: "a, b", isFavourite: true, createdAt: nil, updatedAt: nil,
                             subject: subject, related: [note], attachments: [.init(id: UUID(), name: "f.bin", data: Data([0, 255]))])]
+        var cinema = BackupDocument.Cinema()
+        let movie = UUID(), candidate = UUID()
+        cinema.movies = [.init(id: movie, tmdbID: 5, title: "Five", year: 1999, addedAt: Date(), isWatchlisted: true, isFavourite: false, stars: 4,
+                               review: "r", viewings: [.init(id: UUID(), date: Date())])]
+        cinema.collections = [.init(id: UUID(), title: "c", createdAt: nil, movies: [movie])]
+        cinema.nights = [.init(id: UUID(), title: "n", date: Date(), reminds: true, createdAt: nil, winner: candidate,
+                               candidates: [.init(id: candidate, movie: movie, votes: 2)])]
         return BackupDocument(createdAt: Date(), appVersion: "0.1.0",
                               settings: .init(displayName: "Sam", appearance: "dark", dashboard: "tasks,-goals"), tasks: tasks ?? [task],
-                              activities: [activity], goals: [goal], money: money, mind: mind)
+                              activities: [activity], goals: [goal], money: money, mind: mind, cinema: cinema)
     }
 
     private func edited(_ change: (inout [String: Any]) -> Void) throws -> Data {
@@ -80,6 +87,12 @@ final class BackupTests: XCTestCase {
         assertDecode(try document.encoded(), throws: .damaged)
         var task = sample().tasks[0]
         assertDecode(try sample(tasks: [task, task]).encoded(), throws: .damaged)
+        document = sample()
+        document.cinema.movies[0].stars = 6
+        assertDecode(try document.encoded(), throws: .damaged)
+        document = sample()
+        document.cinema.nights[0].winner = UUID()
+        assertDecode(try document.encoded(), throws: .damaged)
         task.priority = 7
         assertDecode(try sample(tasks: [task]).encoded(), throws: .damaged)
     }

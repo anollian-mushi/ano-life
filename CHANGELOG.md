@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.7.0 (unreleased)
+
+- AnoCinema: search and discover movies from TMDB with your own key; watchlist, viewing dates, stars,
+  reviews, favourites and collections; suggestions with reasons; roulette; movie nights with voting.
+- AnoCinema widget and Home section; reminders for movie nights; plots can be hidden until tapped.
+- Backup format 7; older formats can still be restored.
+
 ## 0.6.0 (unreleased)
 
 - AnoMind Discover: five learning packs, trivia, Wikipedia's article of the day and Anki deck import.

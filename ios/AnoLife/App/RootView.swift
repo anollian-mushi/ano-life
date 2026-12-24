@@ -17,7 +17,7 @@ struct RootView: View {
             tab(.day, "AnoDay", "checklist") { MyDayView() }
             tab(.money, "AnoFunds", "banknote") { MoneyView() }
             tab(.mind, "AnoMind", "brain") { MindView() }
-            tab(.entertainment, "AnoCinema", "film") { RoadmapView(module: .cinema) }
+            tab(.entertainment, "AnoCinema", "film") { CinemaView() }
         }
         .onChange(of: scenePhase, initial: true) {
             if scenePhase == .active { services.becameActive() }
@@ -26,6 +26,7 @@ struct RootView: View {
             if url.host() == "day" { selection = .day }
             if url.host() == "money" { selection = .money }
             if url.host() == "mind" { selection = .mind }
+            if url.host() == "cinema" { selection = .entertainment }
         }
         .onChange(of: services.wantsMyDay, initial: true) {
             guard services.wantsMyDay else { return }

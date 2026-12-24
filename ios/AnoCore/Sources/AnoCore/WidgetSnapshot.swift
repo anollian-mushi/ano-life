@@ -92,6 +92,30 @@ public struct WidgetSnapshot: Codable, Equatable, Sendable {
         }
     }
 
+    public struct Cinema: Codable, Equatable, Sendable {
+        public struct Night: Codable, Equatable, Sendable {
+            public var title: String
+            public var date: Date
+            /// The chosen movie.
+            public var movie: String?
+
+            public init(title: String, date: Date, movie: String?) {
+                (self.title, self.date, self.movie) = (title, date, movie)
+            }
+        }
+
+        public var watchlistCount: Int
+        /// A movie to watch, and why.
+        public var featured: String?
+        public var reason: String?
+        /// Coming movie nights, soonest first.
+        public var nights: [Night]
+
+        public init(watchlistCount: Int, featured: String?, reason: String?, nights: [Night]) {
+            (self.watchlistCount, self.featured, self.reason, self.nights) = (watchlistCount, featured, reason, nights)
+        }
+    }
+
     public var openTasks: [Item]
     /// When recent tasks were completed. Used only to count today's.
     public var completions: [Date]
@@ -99,8 +123,11 @@ public struct WidgetSnapshot: Codable, Equatable, Sendable {
     public var events: [Event]?
     public var finance: Finance?
     public var learning: Learning?
+    public var cinema: Cinema?
 
-    public init(openTasks: [Item], completions: [Date], events: [Event]? = nil, finance: Finance? = nil, learning: Learning? = nil) {
+    public init(openTasks: [Item], completions: [Date], events: [Event]? = nil, finance: Finance? = nil, learning: Learning? = nil,
+                cinema: Cinema? = nil) {
+        self.cinema = cinema
         self.learning = learning
         self.finance = finance
         self.events = events

@@ -50,6 +50,7 @@ struct DashboardView: View {
         case .goals: openGoals
         case .money: money(now)
         case .learning: LearningCard(now: now) { selection = .mind }
+        case .cinema: CinemaCard(now: now) { selection = .entertainment }
         }
     }
 
@@ -155,6 +156,35 @@ private struct LearningCard: View {
             LabeledContent("Streak", value: "\(overview.streak) \(overview.streak == 1 ? "day" : "days")")
             if let challenge = overview.challenge { Text(challenge.prompt).foregroundStyle(Color.secondary) }
             Button("Open AnoMind", action: open)
+        }
+    }
+}
+
+private struct CinemaCard: View {
+    let now: Date
+    let open: () -> Void
+
+    @Environment(\.managedObjectContext) private var context
+    /// Refreshes the card when a movie changes.
+    @FetchRequest(sortDescriptors: []) private var movies: FetchedResults<MovieRecord>
+    @FetchRequest(sortDescriptors: [SortDescriptor(\.date)]) private var nights: FetchedResults<NightRecord>
+
+    var body: some View {
+        let waiting = movies.filter(\.isWatchlisted).count
+        let featured = try? CinemaStore(context: context).featured(on: now)
+        Card(title: DashboardSection.cinema.title, systemImage: "film") {
+            if let night = nights.first(where: { ($0.date ?? .distantPast) > now }), let date = night.date {
+                LabeledContent(night.title) { Text(date, format: .dateTime.weekday().day().month().hour().minute()) }
+            }
+            if let featured {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(featured.title).bold()
+                    Text(featured.reason).font(.footnote).foregroundStyle(Color.secondary)
+                }
+                .accessibilityElement(children: .combine)
+            }
+            LabeledContent("On your watchlist", value: "\(waiting)")
+            Button("Open AnoCinema", action: open)
         }
     }
 }
