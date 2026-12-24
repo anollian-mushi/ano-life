@@ -8,7 +8,7 @@ use Illuminate\Support\Str;
 
 class ConnectPhone extends Command
 {
-    protected $signature = 'anolife:connect {email : Who the phone belongs to} {--device=iPhone} {--revoke : Disconnect every phone first}';
+    protected $signature = 'anolife:connect {email : Who the phone belongs to} {--device=iPhone} {--revoke : Disconnect every phone first} {--days= : Let the code expire after so many days}';
 
     protected $description = 'Creates the access code to enter in AnoLife';
 
@@ -24,8 +24,9 @@ class ConnectPhone extends Command
         if ($this->option('revoke')) {
             $user->tokens()->delete();
         }
-        $this->line($user->createToken($this->option('device'), ['ai'], now()->addYear())->plainTextToken);
-        $this->info('Enter this code in AnoLife. It is shown only once and works for one year.');
+        $days = (int) $this->option('days');
+        $this->line($user->createToken($this->option('device'), ['ai'], $days > 0 ? now()->addDays($days) : null)->plainTextToken);
+        $this->info('Enter this code in AnoLife. It is shown only once and works '.($days > 0 ? "for $days days." : 'until you cancel it with --revoke.'));
 
         return self::SUCCESS;
     }

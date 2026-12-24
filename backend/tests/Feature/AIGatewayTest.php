@@ -56,6 +56,9 @@ test('the access code from the command works, and only as long as it is not revo
     app('auth')->forgetGuards();
     $this->withToken($code)->getJson('/api/v1/ai/usage')->assertUnauthorized();
     $this->artisan('anolife:connect', ['email' => 'nonsense'])->assertFailed();
+    expect($user->tokens()->sole()->expires_at)->toBeNull();
+    $this->artisan('anolife:connect', ['email' => 'me@example.com', '--revoke' => true, '--days' => 30])->assertSuccessful();
+    expect($user->tokens()->sole()->expires_at->isSameDay(now()->addDays(30)))->toBeTrue();
 });
 
 test('gemini answers', function () {
