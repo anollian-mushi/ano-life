@@ -11,7 +11,7 @@ reminders. What was written is kept. It does not replace liturgical apps and giv
 
 ## Quotations
 
-`QuoteTexts.swift` holds 362 quotations from philosophers, theologians, leaders and writers, and 336 Bible verses, 59 of them
+`QuoteTexts.swift` holds 362 quotations from philosophers, theologians, leaders and writers, and 336 Bible verses, 93 of them
 from Sirach. Mixed, they last almost two years without a repeat. They appear on Home, the AnoFaith page and the quote widget;
 small places leave out the longer ones.
 
