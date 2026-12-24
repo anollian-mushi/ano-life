@@ -38,8 +38,12 @@ backup is a new file, so older ones stay.
 - **After a backup,** open the Files app and look for the file. AnoLife cannot see whether iCloud has finished
   uploading it.
 
-**In the backup:** tasks, plans, goals, money, loans, notes, flashcards, movies, AnoFaith, your name, theme,
-currency and Home layout.
+**In the backup:** tasks, plans, goals, money, loans, notes, flashcards, movies, AnoFaith, the words of
+your diary, your name, theme, colours, currency and Home layout.
+
+**The diary's photos, videos and voice notes have their own backup:** Settings → Backup and restore → **Photos and
+voice notes**. It uses the same folder and copies only what is new. On a new iPhone, restore the normal backup first,
+then get the missing files there.
 
 **Not in the backup:** your TMDB key, AnoAI's server and access code, your weather town and your reminder and
 widget settings. Enter those again on a new iPhone.
@@ -58,7 +62,10 @@ Restoring replaces everything in the app. If it was the wrong file, tap **Undo l
 |---|---|
 | Movies | AnoCinema → sliders icon → enter your TMDB key. Rate at least 3 movies to get suggestions |
 | Weather | Home → **Weather** beside the greeting → choose your town |
-| Prayer | Home → **Prayer** → **Open AnoFaith**. Switch it off in Settings → AnoFaith |
+| Prayer | Top of Home. Tap a practice to tick it, or **AnoFaith** to open everything. Switch it off in Settings → AnoFaith |
+| Colours | Settings → **Colours** for the set, and Light, Dark or System above it |
+| Diary | Home → **Diary** to write, AnoMind → **Diary** to read. Lock and evening question: Settings → AnoDiary |
+| Notes | Home → **Note** to write, AnoMind → **Notes** to read |
 | Money in widgets | Settings → Widgets. Off until you turn it on |
 | Home Screen widgets | Hold an empty place on the Home Screen → Edit → Add Widget → AnoLife |
 | Lock Screen widgets | Hold the Lock Screen → Customise → Lock Screen → tap the date line or the area below the clock |
