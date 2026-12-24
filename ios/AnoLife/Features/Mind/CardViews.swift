@@ -133,6 +133,9 @@ struct ReviewView: View {
                 question(card)
             } else if queue != nil {
                 ContentUnavailableView("All done", systemImage: "checkmark.circle", description: Text("You answered \(done) \(done == 1 ? "card" : "cards")."))
+            } else {
+                // Something must be on screen, or `onAppear` never runs and nothing loads.
+                ProgressView()
             }
         }
         .navigationTitle(queue.map { $0.isEmpty ? "Review" : "\($0.count) left" } ?? "Review")
