@@ -2,6 +2,8 @@
 
 ## 0.9.0 (unreleased)
 
+- A new design made from the AnoDomino logo, with its own look for every section.
+- Five sets of colours in Settings → Colours, each with a light and a dark version.
 - AnoDiary: text, mood, photos, videos, voice notes and places, locked with Face ID or passcode; an optional question each
   evening; calendar, search and memories; its own widget.
 - A separate backup for the diary's photos, videos and voice notes, which copies only what is new.

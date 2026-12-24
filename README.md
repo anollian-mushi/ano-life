@@ -56,6 +56,7 @@ To run on a device, copy your team ID into `ios/Config/Local.xcconfig`:
 - [Building and CI](docs/BUILDING.md)
 - [How flashcards are scheduled](docs/LEARNING.md)
 - [Discover: sources and licences](docs/DISCOVER.md)
+- [Design: palettes, lettering and shapes](docs/DESIGN.md)
 - [AnoDiary: privacy and its two backups](docs/DIARY.md)
 - [Weather: source and accuracy check](docs/WEATHER.md)
 - [AnoCinema: TMDB rules and suggestions](docs/CINEMA.md)
