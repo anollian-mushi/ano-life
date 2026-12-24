@@ -17,7 +17,7 @@ struct TaskRow: View {
                         .strikethrough(task.isCompleted)
                         .foregroundStyle(task.isCompleted ? Color.secondary : Color.primary)
                     if !detail.isEmpty {
-                        Text(detail).font(.footnote).foregroundStyle(.secondary)
+                        Text(detail).font(.footnote).foregroundStyle(Color.secondary)
                     }
                 }
                 .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)

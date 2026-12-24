@@ -78,7 +78,7 @@ private struct NoteRow: View {
                 Text(note.title).lineLimit(1)
                 if note.isFavourite { Image(systemName: "star.fill").foregroundStyle(.yellow).accessibilityLabel("Favourite") }
             }
-            if !note.body.isEmpty { Text(note.body).font(.footnote).foregroundStyle(.secondary).lineLimit(2) }
+            if !note.body.isEmpty { Text(note.body).font(.footnote).foregroundStyle(Color.secondary).lineLimit(2) }
             if !note.tags.isEmpty { Text(note.tags).font(.caption).foregroundStyle(Theme.accent) }
         }
     }
@@ -109,7 +109,7 @@ struct NoteDetailView: View {
             Section {
                 Text(note.title).font(.title3.bold())
                 if startsHidden && !isRevealed {
-                    Text("Say or write what you remember first.").foregroundStyle(.secondary)
+                    Text("Say or write what you remember first.").foregroundStyle(Color.secondary)
                     Button("Show my note") { isRevealed = true }
                 } else {
                     Text(note.body.isEmpty ? "No text" : note.body).textSelection(.enabled)

@@ -57,9 +57,9 @@ struct BackupView: View {
                     LabeledContent("Saved") { Text(lastBackup.date, format: .dateTime) }
                     LabeledContent("Size") { Text(Int64(lastBackup.size), format: .byteCount(style: .file)) }
                     LabeledContent("Format version", value: "\(lastBackup.version)")
-                    Text(lastBackup.fileName).font(.footnote).foregroundStyle(.secondary)
+                    Text(lastBackup.fileName).font(.footnote).foregroundStyle(Color.secondary)
                 } else {
-                    Text("None yet").foregroundStyle(.secondary)
+                    Text("None yet").foregroundStyle(Color.secondary)
                 }
             }
 

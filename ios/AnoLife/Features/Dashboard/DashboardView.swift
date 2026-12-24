@@ -19,7 +19,7 @@ struct DashboardView: View {
                     VStack(alignment: .leading, spacing: Theme.Spacing.small) {
                         Text(Greeting.text(for: timeline.date, name: displayName)).font(.title2.bold())
                         Text(timeline.date, format: .dateTime.weekday(.wide).day().month(.wide))
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(Color.secondary)
                     }
                     ForEach(DashboardLayout(storedValue: layout).visibleSections) { section in
                         card(section, now: timeline.date)
@@ -62,7 +62,7 @@ struct DashboardView: View {
                 VStack(alignment: .leading, spacing: Theme.Spacing.small) { figures(summary) }
             }
             if planned > 0 {
-                Text("\(PlanView.duration(planned)) planned today").foregroundStyle(.secondary)
+                Text("\(PlanView.duration(planned)) planned today").foregroundStyle(Color.secondary)
             }
         }
     }
@@ -71,13 +71,13 @@ struct DashboardView: View {
         let upcoming = activities.filter { !$0.isCompleted && $0.occurs(on: now) && ($0.endAt ?? now) >= now }
         return Card(title: DashboardSection.plan.title, systemImage: "calendar") {
             if upcoming.isEmpty {
-                Text("Nothing more planned today.").foregroundStyle(.secondary)
+                Text("Nothing more planned today.").foregroundStyle(Color.secondary)
             }
             ForEach(upcoming.prefix(3)) { activity in
                 HStack(alignment: .firstTextBaseline) {
                     Text(activity.startAt ?? now, format: .dateTime.hour().minute())
                         .monospacedDigit()
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Color.secondary)
                     Text(activity.title).lineLimit(2)
                 }
                 .accessibilityElement(children: .combine)
@@ -90,11 +90,11 @@ struct DashboardView: View {
         let pending = TaskOrdering.sorted(tasks.filter { !$0.isCompleted })
         return Card(title: DashboardSection.tasks.title, systemImage: "checklist") {
             if pending.isEmpty {
-                Text("Nothing pending.").foregroundStyle(.secondary)
+                Text("Nothing pending.").foregroundStyle(Color.secondary)
             }
             ForEach(pending.prefix(3)) { Text($0.title).lineLimit(2) }
             if pending.count > 3 {
-                Text("And \(pending.count - 3) more").font(.footnote).foregroundStyle(.secondary)
+                Text("And \(pending.count - 3) more").font(.footnote).foregroundStyle(Color.secondary)
             }
         }
     }
@@ -104,7 +104,7 @@ struct DashboardView: View {
             .sorted { ($0.targetDate ?? .distantFuture) < ($1.targetDate ?? .distantFuture) }
         return Card(title: DashboardSection.goals.title, systemImage: "flag") {
             if open.isEmpty {
-                Text("No goals in progress.").foregroundStyle(.secondary)
+                Text("No goals in progress.").foregroundStyle(Color.secondary)
             }
             ForEach(open.prefix(3)) { GoalSummary(goal: $0) }
         }
@@ -130,7 +130,7 @@ struct DashboardView: View {
     private func figure(_ value: Int, _ label: String) -> some View {
         VStack(alignment: .leading) {
             Text(value, format: .number).font(.title.bold()).monospacedDigit()
-            Text(label).font(.footnote).foregroundStyle(.secondary)
+            Text(label).font(.footnote).foregroundStyle(Color.secondary)
         }
         .accessibilityElement(children: .combine)
     }
@@ -153,7 +153,7 @@ private struct LearningCard: View {
         Card(title: DashboardSection.learning.title, systemImage: "brain") {
             LabeledContent("Flashcards due", value: "\(overview.dueCount)")
             LabeledContent("Streak", value: "\(overview.streak) \(overview.streak == 1 ? "day" : "days")")
-            if let challenge = overview.challenge { Text(challenge.prompt).foregroundStyle(.secondary) }
+            if let challenge = overview.challenge { Text(challenge.prompt).foregroundStyle(Color.secondary) }
             Button("Open AnoMind", action: open)
         }
     }

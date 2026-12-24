@@ -51,7 +51,7 @@ struct QuizDetailView: View {
                     ForEach(quiz.history) { attempt in
                         LabeledContent(attempt.date?.formatted(date: .abbreviated, time: .shortened) ?? "", value: "\(attempt.correct) of \(attempt.total)")
                     }
-                    if quiz.history.isEmpty { Text("Not taken yet").foregroundStyle(.secondary) }
+                    if quiz.history.isEmpty { Text("Not taken yet").foregroundStyle(Color.secondary) }
                 }
             }
             .navigationTitle(quiz.title)

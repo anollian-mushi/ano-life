@@ -54,7 +54,7 @@ struct MindView: View {
                     NavigationLink { destination(challenge) } label: { Text(challenge.prompt) }
                 } else {
                     Text("Add a note, a flashcard or a quiz, and a small challenge will appear here every day.")
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Color.secondary)
                 }
             }
             Section {

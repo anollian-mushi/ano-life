@@ -19,7 +19,7 @@ struct InvestmentListView: View {
                         VStack(alignment: .leading) {
                             LabeledContent(item.name, value: item.value.money(item.currency))
                             Text("Gain or loss \(item.gain.money(item.currency)) · valued \(item.valuedAt?.formatted(date: .abbreviated, time: .omitted) ?? "–")")
-                                .font(.footnote).foregroundStyle(.secondary)
+                                .font(.footnote).foregroundStyle(Color.secondary)
                         }
                         .contentShape(Rectangle())
                     }
@@ -30,7 +30,7 @@ struct InvestmentListView: View {
                         }
                     }
                 }
-                if investments.isEmpty { Text("No investments yet").foregroundStyle(.secondary) }
+                if investments.isEmpty { Text("No investments yet").foregroundStyle(Color.secondary) }
             } footer: {
                 Text("Values are the ones you entered. AnoLife has no live prices.")
             }
@@ -160,7 +160,7 @@ struct SimulatorView: View {
                     Text("Monthly payments are made at the end of each month. Taxes and fees are not included.")
                 }
             } else {
-                Section { Text("Enter an amount to see a result.").foregroundStyle(.secondary) }
+                Section { Text("Enter an amount to see a result.").foregroundStyle(Color.secondary) }
             }
         }
         .navigationTitle("Investment simulator")

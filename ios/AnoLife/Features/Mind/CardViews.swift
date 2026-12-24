@@ -28,7 +28,7 @@ struct CardListView: View {
                         VStack(alignment: .leading) {
                             Text(card.front).lineLimit(2)
                             Text(card.isDue(on: Date()) ? "Due" : "Next \(card.dueAt?.formatted(date: .abbreviated, time: .omitted) ?? "")")
-                                .font(.footnote).foregroundStyle(.secondary)
+                                .font(.footnote).foregroundStyle(Color.secondary)
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .contentShape(Rectangle())
@@ -40,7 +40,7 @@ struct CardListView: View {
                         }
                     }
                 }
-                if cards.isEmpty { Text("Tap + to add a card").foregroundStyle(.secondary) }
+                if cards.isEmpty { Text("Tap + to add a card").foregroundStyle(Color.secondary) }
             }
             Section {
                 Stepper("Up to \(dailyLimit) cards at once", value: $dailyLimit, in: 5...200, step: 5)
@@ -83,9 +83,11 @@ struct CardEditorView: View {
             Form {
                 Section("Question") {
                     TextField("Front of the card", text: $front, axis: .vertical).lineLimit(2...6)
+                        .accessibilityIdentifier("cardFront")
                 }
                 Section("Answer") {
                     TextField("Back of the card", text: $back, axis: .vertical).lineLimit(2...8)
+                        .accessibilityIdentifier("cardBack")
                 }
                 SubjectPicker(subject: $subject)
             }
@@ -154,7 +156,7 @@ struct ReviewView: View {
                 .padding(Theme.Spacing.large)
             }
             if isRevealed {
-                Text("How well did you know it?").font(.footnote).foregroundStyle(.secondary)
+                Text("How well did you know it?").font(.footnote).foregroundStyle(Color.secondary)
                 ViewThatFits {
                     HStack { ratings(card) }
                     VStack { ratings(card) }

@@ -44,7 +44,7 @@ struct MoneyView: View {
                             LabeledContent(item.name, value: item.amount.money(item.currency))
                             HStack {
                                 Text(item.nextDate ?? month, format: .dateTime.day().month().year())
-                                    .font(.footnote).foregroundStyle(.secondary)
+                                    .font(.footnote).foregroundStyle(Color.secondary)
                                 Spacer()
                                 Button("Skip") { perform { try $0.settle(item, recording: false) } }
                                 Button("Record") { perform { try $0.settle(item, recording: true) } }.bold()
@@ -133,6 +133,7 @@ struct MonthPicker: View {
             arrow("Next month", "chevron.right", by: 1)
         }
         .buttonStyle(.borderless)
+        .listRowSeparator(.hidden)
     }
 
     private func arrow(_ title: String, _ icon: String, by value: Int) -> some View {
@@ -153,7 +154,7 @@ struct TransactionRow: View {
         HStack {
             VStack(alignment: .leading) {
                 Text(title).foregroundStyle(Color.primary)
-                Text(detail).font(.footnote).foregroundStyle(.secondary)
+                Text(detail).font(.footnote).foregroundStyle(Color.secondary)
             }
             Spacer()
             // The sign carries the meaning; the colour only repeats it.

@@ -136,7 +136,7 @@ struct TransactionListView: View {
                         }
                     }
             }
-            if shown.isEmpty { Text("No transactions").foregroundStyle(.secondary) }
+            if shown.isEmpty { Text("No transactions").foregroundStyle(Color.secondary) }
         }
         .searchable(text: $search, prompt: "Search transactions")
         .navigationTitle("Transactions")
@@ -191,7 +191,7 @@ struct RepeatingListView: View {
                         VStack(alignment: .leading) {
                             LabeledContent(item.name, value: item.amount.money(item.currency))
                             Text("\(item.recurrence.title) · next \(item.nextDate?.formatted(date: .abbreviated, time: .omitted) ?? "–")")
-                                .font(.footnote).foregroundStyle(.secondary)
+                                .font(.footnote).foregroundStyle(Color.secondary)
                         }
                         .contentShape(Rectangle())
                     }
@@ -202,7 +202,7 @@ struct RepeatingListView: View {
                         }
                     }
                 }
-                if all.isEmpty { Text("Nothing repeats yet").foregroundStyle(.secondary) }
+                if all.isEmpty { Text("Nothing repeats yet").foregroundStyle(Color.secondary) }
             } footer: {
                 Text("On its date, each one appears under Due in AnoFunds. It is recorded only when you tap Record.")
             }
