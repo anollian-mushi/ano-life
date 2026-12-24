@@ -79,14 +79,14 @@ private struct DiaryTimeline: View {
             VStack(alignment: .leading, spacing: 20) {
                 Text(question).font(.motto(38, relativeTo: .largeTitle)).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
                 HStack(spacing: 14) {
-                    Text(written ? "Add another moment" : "One line is enough").foregroundStyle(Color(rgb: Palette.navy).opacity(0.65))
+                    Text(written ? "Add another moment" : "One line is enough").foregroundStyle(Color.secondary)
                     Spacer(minLength: 0)
-                    Image(systemName: "photo").font(.title3).foregroundStyle(Color(rgb: palette.diary[1]))
-                    Image(systemName: "mic.fill").foregroundStyle(.white).frame(width: 40, height: 40).background(Color(rgb: palette.diary[1]), in: Circle())
+                    Image(systemName: "photo").font(.title3).foregroundStyle(palette.accent(.diary))
+                    Image(systemName: "mic.fill").foregroundStyle(Theme.card).frame(width: 40, height: 40).background(palette.accent(.diary), in: Circle())
                 }
                 .padding(.leading, 20).padding(.trailing, 7)
                 .frame(minHeight: 54)
-                .background(.white, in: Capsule())
+                .background(Theme.card, in: Capsule())
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.top, 14)

@@ -124,7 +124,7 @@ private struct SectionBar: ViewModifier {
             .navigationBarTitleDisplayMode(.inline)
             .toolbarBackground(SectionArt.top(section, palette), for: .navigationBar)
             .toolbarBackground(.visible, for: .navigationBar)
-            .toolbarColorScheme(section == .funds && !palette.isAlwaysDark ? .light : .dark, for: .navigationBar)
+            .toolbarColorScheme(section == .funds && !palette.hasDarkFunds ? .light : .dark, for: .navigationBar)
             .tint(palette.accent(section))
     }
 }

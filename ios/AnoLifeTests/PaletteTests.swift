@@ -34,6 +34,21 @@ final class PaletteTests: XCTestCase {
         }
     }
 
+    func testEveryPaletteHasAReadableDarkVersion() {
+        for light in Palette.all {
+            let dark = light.adapted(toDark: true)
+            XCTAssertEqual(light.adapted(toDark: false), light)
+            XCTAssertTrue(dark.hasDarkFunds, light.name)
+            for color in dark.funds { XCTAssertGreaterThanOrEqual(contrast(dark.ink, color), 4.5, "\(light.name), balance in the dark") }
+            for color in dark.day.prefix(2) + dark.diary + dark.mind.prefix(1) + dark.cinema {
+                XCTAssertGreaterThanOrEqual(contrast(color, 0xFFFFFF), 4.5, "\(light.name) dark, \(String(color, radix: 16))")
+            }
+            for section in AnoSection.allCases {
+                XCTAssertEqual(dark.accentValue(section, isDark: true), light.accentValue(section, isDark: true), "\(light.name) \(section)")
+            }
+        }
+    }
+
     func testSectionsHaveDifferentColours() {
         for palette in Palette.all {
             XCTAssertEqual(Set(AnoSection.allCases.map { palette.accentValue($0, isDark: false) }).count, AnoSection.allCases.count, palette.name)

@@ -3,15 +3,16 @@ import SwiftUI
 /// Choosing the app's colours. Every set shows its seven sections.
 struct PaletteView: View {
     @AppStorage(SettingsKey.palette) private var stored = ""
+    @Environment(\.colorScheme) private var colorScheme
     @EnvironmentObject private var services: AppServices
 
     var body: some View {
         let chosen = Palette.named(stored)
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
-                Text("Every set gives each section its own colour.").font(.subheadline).foregroundStyle(Color.secondary).padding(.horizontal, 4)
-                ForEach(Palette.all) { palette in
-                    let isChosen = palette == chosen
+                Text("Every set gives each section its own colour, and has a light and a dark version.").font(.subheadline).foregroundStyle(Color.secondary).padding(.horizontal, 4)
+                ForEach(Palette.all.map { $0.adapted(toDark: colorScheme == .dark) }) { palette in
+                    let isChosen = palette.id == chosen.id
                     Button {
                         withAnimation(.snappy) { stored = palette.id }
                         services.refresh()

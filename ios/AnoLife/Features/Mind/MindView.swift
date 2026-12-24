@@ -86,10 +86,10 @@ struct MindView: View {
                 }
             }
             .multilineTextAlignment(.leading)
-            .foregroundStyle(Color(rgb: Palette.navy))
+            .foregroundStyle(Color.primary)
             .padding(24)
             .frame(maxWidth: .infinity, minHeight: 168, alignment: .leading)
-            .background(.white, in: RoundedRectangle(cornerRadius: 26))
+            .background(Theme.card, in: RoundedRectangle(cornerRadius: 26))
             .background { RoundedRectangle(cornerRadius: 26).fill(Color(rgb: palette.diary[1])).rotationEffect(.degrees(4)) }
             .background { RoundedRectangle(cornerRadius: 26).fill(Color(rgb: palette.gold)).rotationEffect(.degrees(-6)) }
             .padding(.horizontal, 26)
