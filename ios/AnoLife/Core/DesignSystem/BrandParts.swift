@@ -285,7 +285,8 @@ struct TileGrid<Content: View>: View {
     @ViewBuilder var content: Content
 
     var body: some View {
-        LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: 10)], spacing: 10) { content }
+        // Not lazy: these are few, and VoiceOver should find them without scrolling.
+        TileLayout { content }
     }
 }
 
@@ -411,6 +412,40 @@ private struct DaySky: View {
                             .position(x: x, y: max(y, 42))
                     }
                 }
+        }
+    }
+}
+
+/// Equal columns, as many as fit, where each row is as tall as its tallest tile.
+struct TileLayout: Layout {
+    var minimum: CGFloat = 150
+    var spacing: CGFloat = 10
+
+    private func columns(_ width: CGFloat) -> Int { max(1, Int((width + spacing) / (minimum + spacing))) }
+
+    private func heights(_ subviews: Subviews, width: CGFloat) -> (tile: CGFloat, rows: [CGFloat]) {
+        let count = columns(width), tile = (width - spacing * CGFloat(count - 1)) / CGFloat(count)
+        let rows = stride(from: 0, to: subviews.count, by: count).map { start in
+            subviews[start..<min(start + count, subviews.count)].map { $0.sizeThatFits(ProposedViewSize(width: tile, height: nil)).height }.max() ?? 0
+        }
+        return (tile, rows)
+    }
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let width = proposal.replacingUnspecifiedDimensions(by: CGSize(width: 340, height: 0)).width
+        let rows = heights(subviews, width: width).rows
+        return CGSize(width: width, height: rows.reduce(0, +) + spacing * CGFloat(max(0, rows.count - 1)))
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        let count = columns(bounds.width), (tile, rows) = heights(subviews, width: bounds.width)
+        var y = bounds.minY
+        for (row, height) in rows.enumerated() {
+            for column in 0..<count where row * count + column < subviews.count {
+                subviews[row * count + column].place(at: CGPoint(x: bounds.minX + CGFloat(column) * (tile + spacing), y: y),
+                                                     proposal: ProposedViewSize(width: tile, height: height))
+            }
+            y += height + spacing
         }
     }
 }
