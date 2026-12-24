@@ -54,7 +54,7 @@ final class MovieTests: XCTestCase {
     func testListsSkipUnreadableEntriesAndRepeats() throws {
         let page = try TMDB.page(Data("""
         {"results":[{"id":1,"title":"One","release_date":"2001-02-03","genre_ids":[18],"vote_average":7.5,"vote_count":10},
-         {"id":"bad"},{"id":2,"title":"Two","release_date":"","poster_path":null},{"id":1,"title":"One"}],"total_pages":9000}
+         {"id":"bad"},{"id":2,"title":"Two","release_date":"","poster_path":null},{"id":1,"title":"One"},{"id":3,"title":"Three","adult":true}],"total_pages":9000}
         """.utf8))
         XCTAssertEqual(page.movies.map(\.id), [1, 2])
         XCTAssertEqual(page.movies[0].year, 2001)
@@ -108,13 +108,23 @@ final class MovieTests: XCTestCase {
         XCTAssertEqual(Set(found.map(\.id)), [5, 6])
         XCTAssertEqual(found.first { $0.id == 6 }?.reason, "Directed by Director 10, whose work you liked")
         XCTAssertEqual(found.first { $0.id == 5 }?.reason, "With Actor 20, who you liked before")
-        XCTAssertEqual(taste.searches.first?.filter.genres, [878])
-        XCTAssertFalse(taste.searches.contains { $0.filter.genres == [27] || $0.filter.actor == 22 })
+        guard case .genre(let filter)? = taste.searches.first else { return XCTFail("No genre search") }
+        XCTAssertEqual(filter.genres, [878])
+        XCTAssertEqual(taste.searches.compactMap { if case .director(let person) = $0 { person.id } else { nil } }, [10])
+        XCTAssertEqual(taste.searches.compactMap { if case .actor(let person, _) = $0 { person.id } else { nil } }, [20, 21])
         XCTAssertGreaterThan(taste.score(candidates[1]), taste.score(candidates[0]))
 
         let genreOnly = taste.suggestions(from: [.init(film(5, genres: [878]))], excluding: [], genreNames: names)
         XCTAssertEqual(genreOnly.first?.reason, "Because you like Science Fiction")
         XCTAssertEqual(MovieTaste(Array(seen.prefix(2))).suggestions(from: candidates, excluding: [], genreNames: names), [])
+    }
+
+    func testOneDirectorCannotFillTheList() {
+        let taste = MovieTaste((1...3).map { .init(details: film($0, genres: [18], director: 10), stars: 5, isFavourite: false) })
+        let candidates = (10..<20).map { MovieTaste.Candidate(film($0, genres: [18], director: 10)) } + [.init(film(30, genres: [18]))]
+        let found = taste.suggestions(from: candidates, excluding: [], genreNames: [18: "Drama"], limit: 5)
+        XCTAssertEqual(found.count, 5)
+        XCTAssertTrue(found.contains { $0.id == 30 })
     }
 
     func testVotes() {

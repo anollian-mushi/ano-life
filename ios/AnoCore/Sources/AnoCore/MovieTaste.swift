@@ -69,7 +69,11 @@ public struct MovieTaste: Equatable, Sendable {
             let weight = movie.weight
             for genre in Set(movie.details.movie.genreIDs) { add(0, genre, weight) }
             for person in movie.details.directors { add(1, person.id, weight); people[person.id] = person }
-            for person in movie.details.cast.prefix(5) { add(2, person.id, weight); people[person.id] = person }
+            // Leading roles count more than small ones.
+            for (index, person) in movie.details.cast.prefix(5).enumerated() {
+                add(2, person.id, weight * (1 - 0.15 * Double(index)))
+                people[person.id] = person
+            }
             if let year = movie.details.movie.year { add(3, year / 10 * 10, weight) }
         }
         // The extra two keep one single rating from deciding everything.
@@ -83,17 +87,20 @@ public struct MovieTaste: Equatable, Sendable {
         values.filter { $0.value > 0 }.sorted { ($0.value, $1.key) > ($1.value, $0.key) }.prefix(limit).map(\.key)
     }
 
-    public struct Search: Equatable, Sendable {
-        public var filter: MovieFilter
-        public var director: MoviePerson?
-        public var actor: MoviePerson?
+    public enum Search: Equatable, Sendable {
+        case genre(MovieFilter)
+        /// Needs the person's page: TMDB's crew filter also returns movies they only produced.
+        case director(MoviePerson)
+        case actor(MoviePerson, MovieFilter)
     }
 
     /// Where to look for suggestions: well-liked genres, directors and actors.
     public var searches: [Search] {
-        Self.best(genres, 2).map { Search(filter: .init(genres: [$0], minimumScore: 6.5, minimumScoreCount: 300)) }
-            + Self.best(directors, 2).map { Search(filter: .init(director: $0, minimumScoreCount: 50), director: people[$0]) }
-            + Self.best(actors, 2).map { Search(filter: .init(minimumScore: 6, actor: $0, minimumScoreCount: 100), actor: people[$0]) }
+        Self.best(genres, 2).map { .genre(.init(genres: [$0], minimumScore: 6.5, minimumScoreCount: 300)) }
+            + Self.best(directors, 2).compactMap { people[$0].map(Search.director) }
+            + Self.best(actors, 2).compactMap { id in
+                people[id].map { .actor($0, .init(minimumScore: 6, actor: id, minimumScoreCount: 100)) }
+            }
     }
 
     func score(_ candidate: Candidate) -> Double {
@@ -133,9 +140,18 @@ public struct MovieTaste: Equatable, Sendable {
                 merged[item.movie.id] = item
             }
         }
-        return merged.values.map { ($0, score($0)) }.filter { $0.1 > 0 }
-            .sorted { ($0.1, $1.0.movie.id) > ($1.1, $0.0.movie.id) }.prefix(limit)
-            .map { Suggestion(movie: $0.0.movie, reason: reason($0.0, genreNames)) }
+        var rest = merged.values.map { (item: Suggestion(movie: $0.movie, reason: reason($0, genreNames)), score: score($0)) }
+            .filter { $0.score > 0 }.sorted { ($0.score, $1.item.id) > ($1.score, $0.item.id) }
+        // Every repeat of a reason weighs less, so one director or genre cannot fill the list.
+        var result: [Suggestion] = [], used: [String: Int] = [:]
+        while result.count < limit {
+            func value(_ index: Int) -> Double { rest[index].score * pow(0.7, Double(used[rest[index].item.reason] ?? 0)) }
+            guard let best = rest.indices.max(by: { (value($0), $1) < (value($1), $0) }) else { break }
+            let pick = rest.remove(at: best).item
+            used[pick.reason, default: 0] += 1
+            result.append(pick)
+        }
+        return result
     }
 }
 
