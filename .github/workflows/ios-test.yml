@@ -22,10 +22,11 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { group: core, runner: macos-26, tests: AnoLifeTests }
+          - { group: core, runner: macos-26-intel, tests: AnoLifeTests }
           - { group: screens-1, runner: macos-26-intel, tests: testBackupScreenOpens testAddingALearningPack testEveryTabOpens testSwitchingThemes testTaskSurvivesRestart }
           - { group: screens-2, runner: macos-26, tests: testPlanningAnActivityAndAGoal testRecordingAnExpense testLendingMoney testWritingANoteAndReviewingACard }
-          - { group: screens-3, runner: macos-26, tests: testRatingAMovieAndVotingOnANight testOpeningAnoDayAgainAndAgain testTickingAndUntickingATask testReminderAsksForPermissionAfterExplaining }
+          - { group: screens-3, runner: macos-26, tests: testOpeningAnoDayAgainAndAgain testTickingAndUntickingATask testReminderAsksForPermissionAfterExplaining }
+          - { group: screens-4, runner: macos-26-intel, tests: testRatingAMovieAndVotingOnANight }
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 45
     env:
@@ -62,6 +63,7 @@ jobs:
         run: xcrun xcresulttool export attachments --path build/TestResults.xcresult --output-path build/screenshots
       - name: Upload screenshots
         if: always()
+        continue-on-error: true
         uses: actions/upload-artifact@v6
         with:
           name: screenshots-${{ matrix.group }}-${{ matrix.runner }}
