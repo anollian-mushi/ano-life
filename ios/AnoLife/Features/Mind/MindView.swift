@@ -83,7 +83,7 @@ struct MindView: View {
             }
             if !notes.isEmpty {
                 VStack(alignment: .leading, spacing: 0) {
-                    SectionTitle("Notes").padding(.bottom, 4)
+                    SectionTitle("Notes").padding(.bottom, 4).padding(.leading, -4)
                     ForEach(notes.sorted { ($0.updatedAt ?? .distantPast) > ($1.updatedAt ?? .distantPast) }.prefix(3)) { note in
                         NavigationLink { NoteDetailView(note: note) } label: {
                             VStack(alignment: .leading, spacing: 3) {

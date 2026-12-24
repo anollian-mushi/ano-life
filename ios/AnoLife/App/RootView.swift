@@ -79,11 +79,9 @@ struct RootView: View {
 
     private func tab(_ tag: AppTab, @ViewBuilder content: () -> some View) -> some View {
         NavigationStack {
-            content().assistantButton(tag.section)
+            content().assistantButton(tag.section).background(TabBarRoom(height: keyboard.isShown ? 0 : 58))
         }
         .tint(palette.accent(tag.section))
-        // Room for the bar, so that the end of every screen can be scrolled above it.
-        .safeAreaInset(edge: .bottom, spacing: 0) { Color.clear.frame(height: keyboard.isShown ? 0 : 58) }
         .toolbar(.hidden, for: .tabBar)
         .tabItem { Label(tag.title, systemImage: tag.symbol) }
         .tag(tag)
