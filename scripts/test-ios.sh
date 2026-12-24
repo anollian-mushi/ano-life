@@ -7,21 +7,26 @@ cd "$(dirname "$0")/.."
 DESTINATION="${DESTINATION:-platform=iOS Simulator,name=iPhone 17,OS=latest}"
 RESULTS="${RESULTS:-build/TestResults.xcresult}"
 
-# SUITE limits the run to AnoLifeTests or AnoLifeUITests. Without it, everything runs.
+# SUITE limits the run, for example "AnoLifeTests" or several names of the form
+# "AnoLifeUITests/AnoLifeUITests/testEveryTabOpens" separated by spaces.
 ONLY=()
-if [ -n "${SUITE:-}" ]; then ONLY=("-only-testing:$SUITE"); fi
+for name in ${SUITE:-}; do ONLY+=("-only-testing:$name"); done
 
-if [ "${SUITE:-}" != AnoLifeUITests ]; then swift test --package-path ios/AnoCore; fi
+if [ -z "${SUITE:-}" ] || [ "${SUITE:-}" = AnoLifeTests ]; then swift test --package-path ios/AnoCore; fi
 
 mkdir -p build
 
-# If the app is busy for long, record what it is doing. Harmless when all is well.
+# Records how busy the machine is and what the app is doing, to explain slow or stuck tests.
+# Every command has a time limit, so the recorder itself cannot get stuck.
+limit() { perl -e 'alarm shift; exec @ARGV' "$@"; }
 (
-  while sleep 10; do
+  while sleep 15; do
+    {
+      echo "== $(date +%T) load $(sysctl -n vm.loadavg)"
+      limit 10 ps -Aro %cpu,comm | sed -n 2,6p
+    } >> build/activity.log 2>&1 || true
     for pid in $(pgrep -x AnoLife || true); do
-      cpu=$(ps -o %cpu= -p "$pid" | tr -d ' ' || true)
-      echo "$(date +%T) load $(sysctl -n vm.loadavg) app cpu ${cpu:-?}" >> build/activity.log
-      if [ "${cpu%%.*}" -ge 70 ] 2>/dev/null; then sample "$pid" 1 -file "build/sample-$(date +%H%M%S).txt" >/dev/null 2>&1 || true; fi
+      limit 30 sample "$pid" 1 -file "build/sample-$(date +%H%M%S).txt" >/dev/null 2>&1 || echo "sample failed" >> build/activity.log
     done
   done
 ) &

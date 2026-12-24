@@ -218,6 +218,20 @@ final class AnoLifeUITests: XCTestCase {
         attachScreenshot(app, "mind")
     }
 
+    /// AnoDay froze twice on test machines shortly after opening. This looks for that.
+    func testOpeningAnoDayAgainAndAgain() {
+        let app = launch()
+        for round in 1...12 {
+            app.tabBars.buttons["AnoDay"].tap()
+            for page in ["Tasks", "Goals", "Plan"] {
+                app.segmentedControls.buttons[page].tap()
+                XCTAssertTrue(app.segmentedControls.buttons[page].isSelected, "Round \(round): \(page)")
+            }
+            app.tabBars.buttons["Home"].tap()
+            XCTAssertTrue(app.navigationBars["AnoLife"].waitForExistence(timeout: 10), "Round \(round)")
+        }
+    }
+
     func testBackupScreenOpens() {
         let app = launch()
         app.buttons["Settings"].tap()
