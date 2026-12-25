@@ -14,6 +14,9 @@ Agreed on 2026-12-25. The owner has an **Intel Mac**, so the iPhone app itself c
 - **Step 2, writing:** changes made on the Mac are saved in the folder as small files, and the iPhone takes them over when it is opened. This needs a new
   version of the app.
 
+State: a first design is in `mac/` (`python3 mac/build.py` makes `mac/build/AnoLife.html`). It shows invented data only and cannot open a backup yet. The search
+field does nothing yet. The owner has to approve the pictures before the rest is built.
+
 To think about before building:
 
 | Question | Known so far |
