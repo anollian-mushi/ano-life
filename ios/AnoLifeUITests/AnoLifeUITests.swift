@@ -97,10 +97,9 @@ final class AnoLifeUITests: XCTestCase {
             let field = app.textFields["taskTitle"]
             XCTAssertTrue(field.waitForExistence(timeout: 5))
             type(title, into: field)
-            let choose = app.buttons["Choose a category"]
-            for _ in 0..<4 where !choose.isHittable { app.swipeUp() }
-            choose.tap()
-            app.buttons[category].firstMatch.tap()
+            let chosen = app.textFields["Category"]
+            for _ in 0..<4 where !chosen.isHittable { app.swipeUp() }
+            type(category, into: chosen)
             app.buttons["Save"].tap()
             XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label CONTAINS %@", title)).firstMatch.waitForExistence(timeout: 5))
         }

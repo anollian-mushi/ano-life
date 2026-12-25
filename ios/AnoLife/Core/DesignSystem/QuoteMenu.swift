@@ -14,22 +14,28 @@ private struct QuoteMenu: ViewModifier {
             .contentShape(Rectangle())
             .accessibilityIdentifier("quote")
             .contextMenu {
-                ShareLink(item: text) { Label("Share this quote", systemImage: "square.and.arrow.up") }
-                Button("Copy", systemImage: "doc.on.doc") { UIPasteboard.general.string = text }
+                Group {
+                    ShareLink(item: text) { Label("Share this quote", systemImage: "square.and.arrow.up") }
+                    Button("Copy", systemImage: "doc.on.doc") { UIPasteboard.general.string = text }
+                }
+                // On the art everything is white, also what a menu would inherit.
+                .tint(Color.primary)
                 Button("Never show it again", systemImage: "eye.slash", role: .destructive) {
                     var hidden = HiddenQuotes(stored)
                     hidden.hide(quote.text)
                     withAnimation { stored = hidden.storedValue }
                     services.refresh()
                 }
+                .tint(.red)
             } preview: {
                 VStack(alignment: .leading, spacing: 12) {
-                    Text(quote.text).font(.motto(28)).fixedSize(horizontal: false, vertical: true)
+                    Text(quote.text).font(.motto(27)).fixedSize(horizontal: false, vertical: true)
                     Text(quote.source).font(.footnote.weight(.semibold)).foregroundStyle(Color(rgb: 0xFFD98A))
                 }
                 .foregroundStyle(.white)
-                .padding(24)
-                .frame(width: 340, alignment: .leading)
+                .padding(.horizontal, 20)
+                .padding(.vertical, 24)
+                .frame(width: 350, alignment: .leading)
                 .background(Color(rgb: Palette.navy))
             }
     }
