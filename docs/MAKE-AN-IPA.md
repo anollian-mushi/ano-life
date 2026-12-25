@@ -1,7 +1,7 @@
 # How to make an app file (IPA)
 
 An **IPA** is the file that Sideloadly puts on your iPhone. GitHub makes it for you. You do not need Xcode, and you can start it from
-your phone. It costs nothing, because this repository is public.
+your phone. It costs nothing while this repository is public. For a private one, see [below](#if-the-repository-is-private).
 
 ## Make one
 
@@ -60,9 +60,31 @@ If you turn this on, the file is also saved under **Releases** (on the first pag
 file, but it has your logo and design. The artifact from the normal way can also be downloaded by anyone who is signed in to GitHub and
 finds it, but it disappears after 90 days.
 
+## If the repository is private
+
+GitHub's Macs are free for public repositories. A private one gets a small amount for free each month, and Macs use it up quickly.
+
+| | About |
+|---|---|
+| Free each month (GitHub Free, seen in December 2026) | $12 |
+| One minute on a Mac | $0.062 |
+| One IPA without tests, 10 minutes | $0.60, so about 19 a month |
+| One full run of all tests, about 140 Mac minutes | $9, so one a month |
+
+Prices change: look at [GitHub's page](https://docs.github.com/en/billing/concepts/product-billing/github-actions). Without a payment method GitHub stops when the free amount is used up,
+so there is no surprise bill. Then nothing works until the next month.
+
+What to do:
+- Nothing starts by itself any more in a private repository. That is already set up. Start it by hand when you need it.
+- Collect several changes, and run the tests once for all of them.
+- On **your own Mac** it is free, if its macOS can run a new enough Xcode: `./scripts/build-ios.sh`.
+- For a time with much work, make the repository public again, and private when you are done.
+
+**Before you change it:** Settings → General → at the bottom, **Change visibility**. Private also hides the releases. What somebody copied while it was public stays with them.
+
 ## It also happens by itself
 
-Every time code of the app changes, GitHub makes an IPA and runs the tests. So often you do not need the button: look at
+While the repository is public: every time code of the app changes, GitHub makes an IPA and runs the tests. So often you do not need the button: look at
 **Actions → Make IPA**, and the newest green line has your file.
 
 ## When it is red

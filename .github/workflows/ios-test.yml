@@ -23,6 +23,8 @@ jobs:
   # Names of single tests work too: [test: core testFollowingASeries]. Without it everything runs, which is
   # required before a version is given out.
   plan:
+    # In a private repository GitHub's Macs cost money, so there it only runs when it is started by hand.
+    if: github.event_name != 'push' || !github.event.repository.private
     runs-on: ubuntu-latest
     outputs:
       groups: ${{ steps.choose.outputs.groups }}

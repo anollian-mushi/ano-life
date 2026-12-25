@@ -139,6 +139,8 @@ docs/               all documents
 | **iOS tests** (`ios-test.yml`) | the same, or by hand, or from Make IPA | builds once, then five groups of tests side by side, about 35 minutes |
 | **Backend tests** (`backend-test.yml`) | a push that changes `backend/` | tests the server with SQLite and PostgreSQL |
 
+The owner plans to make the repository private. Then nothing runs by itself, and every Mac minute counts: start only what is needed, by hand.
+
 A push stops the older runs of the same branch. If a run matters, wait for it or use `[skip ci]`.
 
 ## 7. Giving out a version
