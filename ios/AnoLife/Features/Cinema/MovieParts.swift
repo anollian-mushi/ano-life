@@ -37,7 +37,7 @@ struct MovieTile: View {
 
     var body: some View {
         NavigationLink {
-            MovieDetailView(movie: movie)
+            MovieDetailView(movie: movie).inCinema()
         } label: {
             VStack(alignment: .leading, spacing: 4) {
                 PosterView(movie: movie)

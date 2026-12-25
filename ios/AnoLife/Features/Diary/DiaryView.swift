@@ -6,8 +6,9 @@ struct DiaryView: View {
 
     var body: some View {
         DiaryGate { DiaryTimeline() }
-            .brandBack(.diary, isShown: isPushed)
             .sectionBar(.diary, "AnoDiary")
+            // After the bar, because the last one added stands first.
+            .brandBack(.diary, isShown: isPushed)
             .toolbar {
                 BarItem(placement: .topBarTrailing) {
                     NavigationLink { DiarySettingsView() } label: { BarIcon("Diary settings", "slider.horizontal.3", .diary) }

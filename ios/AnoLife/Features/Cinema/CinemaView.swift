@@ -27,7 +27,7 @@ struct CinemaView: View {
         .sectionBar(.cinema, "AnoCinema")
         .toolbar {
             BarItem(placement: .topBarTrailing) {
-                NavigationLink { CinemaSettingsView() } label: { BarIcon("AnoCinema settings", "slider.horizontal.3", .cinema) }
+                NavigationLink { CinemaSettingsView().inCinema() } label: { BarIcon("AnoCinema settings", "slider.horizontal.3", .cinema) }
             }
         }
         .refreshable { await load(force: true) }
@@ -48,7 +48,7 @@ struct CinemaView: View {
                 Label(message, systemImage: "wifi.exclamationmark").font(.footnote).foregroundStyle(Color.secondary).padding(.horizontal)
             }
             if let night = nights.first(where: { ($0.date ?? .distantPast) > Date() }) {
-                NavigationLink { NightListView() } label: { NightTicket(night: night) }.buttonStyle(.plain).padding(.horizontal)
+                NavigationLink { NightListView().inCinema() } label: { NightTicket(night: night) }.buttonStyle(.plain).padding(.horizontal)
             }
             if !waiting.isEmpty { row("Your watchlist") { ForEach(waiting) { MovieTile(movie: $0.movie) } } }
             CinemaShortcuts()
@@ -70,7 +70,7 @@ struct CinemaView: View {
     private var setup: some View {
         Card(title: "Connect to TMDB", systemImage: "key", section: .cinema) {
             Text("Movie information comes from The Movie Database. Add your own free key once to search and discover movies.")
-            NavigationLink("Add key") { CinemaSettingsView() }.buttonStyle(.brand)
+            NavigationLink("Add key") { CinemaSettingsView().inCinema() }.buttonStyle(.brand)
         }
         .padding(.horizontal)
     }
@@ -120,7 +120,7 @@ struct CinemaView: View {
     private var genres: some View {
         row("Genres") {
             ForEach(feed.genres.sorted { $0.value < $1.value }, id: \.key) { id, name in
-                NavigationLink(name) { MovieBrowseView(title: name, filter: MovieFilter(genres: [id])) }
+                NavigationLink(name) { MovieBrowseView(title: name, filter: MovieFilter(genres: [id])).inCinema() }
                     .buttonStyle(.bordered)
                     .buttonBorderShape(.capsule)
             }
@@ -159,7 +159,7 @@ private struct CinemaShortcuts: View {
     }
 
     private func tile(_ title: String, _ symbol: String, _ count: Int?, @ViewBuilder destination: () -> some View) -> some View {
-        NavigationLink(destination: destination()) {
+        NavigationLink(destination: destination().inCinema()) {
             VStack(spacing: 6) {
                 Image(systemName: symbol).font(.title2).foregroundStyle(.tint).frame(height: 26)
                 Text(title).font(.footnote.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.7)
@@ -229,7 +229,7 @@ struct MovieBrowseView: View {
                 ProgressView().padding().id(page).task { await loadMore() }
             }
         }
-        .background(Theme.page)
+        .background(PageBackground())
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
     }
