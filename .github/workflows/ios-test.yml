@@ -1,3 +1,4 @@
+# Builds the app once and runs all tests on simulated iPhones. Explained in docs/TESTING.md.
 name: iOS tests
 
 on:
@@ -6,13 +7,16 @@ on:
     branches: [develop, main, 'claude/**']
     paths-ignore: [backend/**, docs/**, '*.md', .github/workflows/backend-test.yml]
   workflow_dispatch:
+  # Used by "Make IPA".
+  workflow_call:
 
 permissions:
   contents: read
 
 concurrency:
-  group: ios-test-${{ github.ref }}
-  cancel-in-progress: true
+  # Tests asked for by "Make IPA" are not stopped by a push.
+  group: ios-test-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
 
 jobs:
   # A commit message with, for example, [test: core screens-2] runs only those groups while work is in progress.

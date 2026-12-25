@@ -1,44 +1,120 @@
-name: iOS build (unsigned)
+# Makes the app file (IPA) for Sideloadly.
+#
+# By hand: GitHub → Actions → "Make IPA" → Run workflow. Step by step in docs/MAKE-AN-IPA.md.
+# By itself: after every push that changes the app, without the tests, which then run in "iOS tests".
+name: Make IPA
 
 on:
   push:
-    branches: [main, 'claude/**']
+    branches: [main, develop, 'claude/**']
     paths-ignore: [backend/**, docs/**, '*.md', .github/workflows/backend-test.yml]
   workflow_dispatch:
     inputs:
-      scheme:
-        description: Xcode scheme
-        default: AnoLife
+      tests:
+        description: Run all tests too (about 30 minutes longer, recommended)
+        type: boolean
+        default: true
+      version:
+        description: New version number, such as 0.10.1 (empty = the one in the code)
+        type: string
+        default: ''
+      release:
+        description: Keep it for good under Releases (PUBLIC, anyone can download it)
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
 concurrency:
-  group: ios-build-${{ github.ref }}
-  cancel-in-progress: true
+  # A push replaces an older push. A run started by hand is never stopped by a push.
+  group: make-ipa-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'push' }}
 
 jobs:
   archive:
+    name: Make the IPA
     # Intel Macs have had shorter queues, and the result is the same arm64 app.
     runs-on: macos-26-intel
     timeout-minutes: 45
+    outputs:
+      name: ${{ steps.pack.outputs.name }}
+      version: ${{ steps.pack.outputs.version }}
     env:
       DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
-      SCHEME: ${{ inputs.scheme || 'AnoLife' }}
       BUILD_NUMBER: ${{ github.run_number }}
+      VERSION: ${{ inputs.version }}
     steps:
+      - name: Check the version number
+        if: inputs.version != ''
+        run: |
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+(\.[0-9]+)?$ ]] || { echo "::error::'$VERSION' is not a version number. Write it like 0.10.1"; exit 1; }
       - uses: actions/checkout@v6
-      - name: Archive
+      - name: Build
         run: ./scripts/build-ios.sh
-      - name: Upload unsigned IPA
+      - name: Name and check the file
+        id: pack
+        run: |
+          set -o pipefail
+          version=$(sed -n 's/^Version: //p' build/output/Build-Information.txt)
+          name="AnoLife-$version-build$BUILD_NUMBER.ipa"
+          mv build/output/AnoLife-unsigned.ipa "build/output/$name"
+          python3 scripts/check-ipa.py "build/output/$name" "$VERSION" | tee build/output/Checks.txt
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - name: Upload the IPA
         uses: actions/upload-artifact@v6
         with:
-          name: AnoLife-unsigned-not-installable
+          name: AnoLife-IPA
           path: build/output/
           if-no-files-found: error
+          retention-days: 90
       - name: Upload logs
         if: always()
         uses: actions/upload-artifact@v6
         with:
           name: build-logs
           path: build/*.log
+      - name: Explain what to do
+        env:
+          NAME: ${{ steps.pack.outputs.name }}
+        run: |
+          cat >> "$GITHUB_STEP_SUMMARY" <<END
+          ## $NAME is ready
+
+          1. Scroll down to **Artifacts** and download **AnoLife-IPA**. It is a zip file; open it to get the IPA.
+          2. In AnoLife on the iPhone, make a **backup** first.
+          3. Install it with Sideloadly, **over** the old app, with the **same Apple ID**. Never delete the old app.
+
+          If you also asked for the tests, wait until they are green before you install.
+          Help: [docs/MAKE-AN-IPA.md](../blob/${{ github.sha }}/docs/MAKE-AN-IPA.md)
+          END
+
+  tests:
+    name: Tests
+    if: github.event_name == 'workflow_dispatch' && inputs.tests
+    uses: ./.github/workflows/ios-test.yml
+
+  release:
+    name: Keep it under Releases
+    needs: [archive, tests]
+    # Also without tests, if they were not asked for, but never after a failed one.
+    if: ${{ !cancelled() && inputs.release && needs.archive.result == 'success' && (needs.tests.result == 'success' || needs.tests.result == 'skipped') }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v6
+        with:
+          name: AnoLife-IPA
+          path: ipa
+      - name: Make the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          NAME: ${{ needs.archive.outputs.name }}
+          TAG: v${{ needs.archive.outputs.version }}-build${{ github.run_number }}
+          TESTED: ${{ needs.tests.result == 'success' && 'All tests passed on this version.' || 'Made without running the tests.' }}
+        run: |
+          gh release create "$TAG" "ipa/$NAME" --target "$GITHUB_SHA" --title "AnoLife ${TAG#v}" \
+            --notes "$TESTED Not signed: install it with Sideloadly, over the old app and with the same Apple ID. See docs/INSTALLING.md."
