@@ -71,7 +71,7 @@ struct MovieDetailView: View {
         }
         .navigationTitle(shown.title)
         .navigationBarTitleDisplayMode(.inline)
-        .toolbar { menu }
+        .toolbar { BarItem(placement: .topBarTrailing) { menu } }
         .task { await load() }
         .sheet(isPresented: $isReviewing) {
             ReviewEditor(title: shown.title, text: record?.review ?? "") { text in try CinemaStore(context: context).setReview(shown, text, details: known) }
@@ -164,7 +164,7 @@ struct MovieDetailView: View {
             }
             if let url = TMDB.webPage(movie.id) { ShareLink(item: url, subject: Text(shown.title), message: Text(shown.title)) }
         } label: {
-            Label("More", systemImage: "ellipsis.circle")
+            BarIcon("More", "ellipsis", .cinema)
         }
     }
 

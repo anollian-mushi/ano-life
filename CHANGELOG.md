@@ -1,6 +1,11 @@
 # Changelog
 
-## 0.9.0 (unreleased)
+## 0.9.1 (unreleased)
+
+- No white strip behind the bottom bar on pages opened from a list.
+- The buttons at the top of the movie pages are easy to see, in the same style as everywhere else.
+
+## 0.9.0
 
 - A new design made from the AnoDomino logo, with its own look for every section.
 - Five sets of colours in Settings → Colours, each with a light and a dark version.

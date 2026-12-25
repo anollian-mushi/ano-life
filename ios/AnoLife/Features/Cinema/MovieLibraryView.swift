@@ -72,8 +72,10 @@ struct MovieLibraryView: View {
         .navigationTitle(shelf.title)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            Menu("Sort", systemImage: "arrow.up.arrow.down") {
-                Picker("Sort", selection: $order) { ForEach(Order.allCases, id: \.self) { Text($0.rawValue).tag($0) } }
+            BarItem(placement: .topBarTrailing) {
+                Menu {
+                    Picker("Sort", selection: $order) { ForEach(Order.allCases, id: \.self) { Text($0.rawValue).tag($0) } }
+                } label: { BarIcon("Sort", "arrow.up.arrow.down", .cinema) }
             }
         }
         .errorAlert($errorMessage)
@@ -118,7 +120,7 @@ struct CollectionListView: View {
         }
         .navigationTitle("Collections")
         .navigationBarTitleDisplayMode(.inline)
-        .toolbar { Button("Add collection", systemImage: "plus") { name = "" } }
+        .toolbar { BarItem(placement: .topBarTrailing) { Button { name = "" } label: { BarIcon("Add collection", "plus", .cinema) } } }
         .alert("New collection", isPresented: $name.isPresent()) {
             TextField("Name", text: Binding(get: { name ?? "" }, set: { name = $0 }))
             Button("Cancel", role: .cancel) {}
@@ -287,6 +289,10 @@ private struct GenrePicker: View {
             .accessibilityAddTraits(chosen.contains(id) ? .isSelected : [])
         }
         .navigationTitle("Genres")
-        .toolbar { if !chosen.isEmpty { Button("Clear") { chosen = [] } } }
+        .toolbar {
+            BarItem(placement: .topBarTrailing) {
+                if !chosen.isEmpty { Button { chosen = [] } label: { BarIcon("Clear", "xmark", .cinema) } }
+            }
+        }
     }
 }
