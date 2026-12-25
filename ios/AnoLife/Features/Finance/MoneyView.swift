@@ -104,6 +104,7 @@ struct MoneyView: View {
                 }
             }
         }
+        .followingToday($month)
         .overlay(alignment: .bottomTrailing) {
             Button { editor = .new(currency: currency) } label: {
                 Image(systemName: "plus").font(.system(size: 25, weight: .semibold))

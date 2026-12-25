@@ -133,6 +133,13 @@ final class AnoLifeUITests: XCTestCase {
         app.buttons["Save"].tap()
         XCTAssertTrue(app.buttons["Mark Team meeting as done"].waitForExistence(timeout: 5))
         attachScreenshot(app, "plan")
+        // The number under the weekday follows every tick.
+        let count = { (words: String) in app.buttons.matching(NSPredicate(format: "label CONTAINS %@", words)).firstMatch }
+        XCTAssertTrue(count("One thing left today").waitForExistence(timeout: 5))
+        app.buttons["Mark Team meeting as done"].tap()
+        XCTAssertTrue(count("Nothing left today").waitForExistence(timeout: 5))
+        app.buttons["Mark Team meeting as not done"].tap()
+        XCTAssertTrue(count("One thing left today").waitForExistence(timeout: 5))
         app.buttons["Show week"].tap()
         XCTAssertTrue(app.buttons["Show day"].waitForExistence(timeout: 5))
         attachScreenshot(app, "plan-week")

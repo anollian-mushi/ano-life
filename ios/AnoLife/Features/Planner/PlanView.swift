@@ -1,4 +1,5 @@
 import AnoCore
+import CoreData
 import SwiftUI
 
 /// The plan for one day or one week: activities, and tasks due then.
@@ -65,16 +66,52 @@ struct PlanView: View {
         if planned.isEmpty && due.isEmpty {
             Text(emptyText).foregroundStyle(Color.secondary).padding(.leading, 4)
         }
-        ForEach(planned) { activity in
-            ActivityRow(activity: activity) { activityEditor = .existing(activity) } onAction: { action in
-                do { try action(ActivityStore(context: context)) } catch { errorMessage = error.userMessage }
+        ForEach(PlanItem.inOrder(planned, due)) { item in
+            switch item {
+            case .activity(let activity):
+                ActivityRow(activity: activity) { activityEditor = .existing(activity) } onAction: { action in
+                    do { try action(ActivityStore(context: context)) } catch { errorMessage = error.userMessage }
+                }
+            case .task(let task):
+                PlannedTaskRow(task: task) { taskEditor = .existing(task) } onAction: { action in
+                    do { try action(TaskStore(context: context)) } catch { errorMessage = error.userMessage }
+                }
             }
         }
-        ForEach(due) { task in
-            PlannedTaskRow(task: task) { taskEditor = .existing(task) } onAction: { action in
-                do { try action(TaskStore(context: context)) } catch { errorMessage = error.userMessage }
-            }
+    }
+}
+
+/// Something on the day's plan. Activities and tasks stand together in the order of the clock; tasks without a time come last.
+enum PlanItem: Identifiable {
+    case activity(ActivityRecord), task(TaskRecord)
+
+    var id: NSManagedObjectID {
+        switch self {
+        case .activity(let activity): activity.objectID
+        case .task(let task): task.objectID
         }
+    }
+
+    private var time: Date? {
+        switch self {
+        case .activity(let activity): activity.startAt
+        case .task(let task): task.plannedTime
+        }
+    }
+
+    static func inOrder(_ activities: [ActivityRecord], _ tasks: [TaskRecord]) -> [PlanItem] {
+        (activities.map(PlanItem.activity) + tasks.map(PlanItem.task)).enumerated().sorted { a, b in
+            let (first, second) = (a.element.time ?? .distantFuture, b.element.time ?? .distantFuture)
+            return first == second ? a.offset < b.offset : first < second
+        }.map(\.element)
+    }
+}
+
+extension TaskRecord {
+    /// The reminder's time, when it is on the day the task is due.
+    var plannedTime: Date? {
+        guard let reminder = reminderAt, let due = dueDate, Calendar.current.isDate(reminder, inSameDayAs: due) else { return nil }
+        return reminder
     }
 }
 
@@ -121,17 +158,11 @@ private struct PlannedTaskRow: View {
     let onAction: ((TaskStore) throws -> Void) -> Void
 
     var body: some View {
-        PlanRow(title: task.title, detail: detail, start: reminder, isDone: task.isCompleted, isImportant: task.priority == .high,
+        PlanRow(title: task.title, detail: detail, start: task.plannedTime, isDone: task.isCompleted, isImportant: task.priority == .high,
                 toggle: { onAction { try $0.toggleCompletion(task) } }, edit: onEdit)
             .swipeActions {
                 Button("Delete", systemImage: "trash", role: .destructive) { onAction { try $0.delete(task) } }
             }
-    }
-
-    /// The reminder's time, when it is on the day the task is due.
-    private var reminder: Date? {
-        guard let reminder = task.reminderAt, let due = task.dueDate, Calendar.current.isDate(reminder, inSameDayAs: due) else { return nil }
-        return reminder
     }
 
     private var detail: String {

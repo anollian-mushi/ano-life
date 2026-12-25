@@ -31,6 +31,17 @@ final class PlannerStoreTests: XCTestCase {
         XCTAssertEqual(try tasks().count, 2)
     }
 
+    func testTheDayIsListedInTheOrderOfTheClock() throws {
+        let day = Planner.dueDay(Date()), start = Calendar.current.startOfDay(for: day)
+        func at(_ hour: Double) -> Date { start.addingTimeInterval(hour * 3600) }
+        let store = TaskStore(context: context)
+        let someTime = try store.create(TaskDraft(title: "Some time", priority: .high, dueDate: day))
+        let late = try store.create(TaskDraft(title: "Late", priority: .high, dueDate: day, reminderAt: at(23.25)))
+        let early = try store.create(TaskDraft(title: "Early", dueDate: day, reminderAt: at(1.25)))
+        let meeting = try ActivityStore(context: context).create(ActivityDraft(title: "Meeting", start: at(9), end: at(10)))
+        XCTAssertEqual(PlanItem.inOrder([meeting], [someTime, late, early]).map(\.id), [early, meeting, late, someTime].map(\.objectID))
+    }
+
     func testUntickingKeepsANextTaskThatWasChanged() throws {
         let store = TaskStore(context: context)
         let task = try store.create(TaskDraft(title: "Water", dueDate: Date(), recurrence: RecurrenceRule(frequency: .daily)))
