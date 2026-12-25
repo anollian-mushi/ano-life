@@ -37,3 +37,10 @@ a tie is drawn at random and the app says so. Sharing sends plain text.
 
 Tests use invented movies. `MovieTests.testRealAnswers` reads real answers when `TMDB_ANSWERS`
 names a folder with them; they are not in the repository.
+
+## Planned: TV series (after 0.9.1)
+
+Agreed with the owner on 2026-12-25: search finds everything TMDB has (movies, series of every kind, people), with a label
+for movie or series. Series get the same watchlist, rating, review, favourites, collections and movie nights. They are followed
+by season and episode, and the app remembers where the owner stopped; a season or the whole series can be ticked at once.
+Movies and series have separate numbers on TMDB, so the same number can mean one of each: records need the kind as well.
