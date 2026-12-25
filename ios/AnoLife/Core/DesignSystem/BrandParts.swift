@@ -475,7 +475,8 @@ struct PageBackground: View {
     @Environment(\.isInCinema) private var isInCinema
     @Environment(\.palette) private var palette
 
-    var body: some View { isInCinema ? Color(rgb: palette.cinema[2]) : Theme.page }
+    // Also behind the bar at the bottom, where a white strip would show.
+    var body: some View { (isInCinema ? Color(rgb: palette.cinema[2]) : Theme.page).ignoresSafeArea() }
 }
 
 /// Behind the rows of a list.
@@ -490,6 +491,7 @@ private struct InCinema: ViewModifier {
 
     func body(content: Content) -> some View {
         content
+            .brandBack(.cinema)
             .environment(\.isInCinema, true)
             .environment(\.colorScheme, .dark)
             .toolbarBackground(Color(rgb: palette.cinema[2]), for: .navigationBar)

@@ -29,7 +29,7 @@ struct NightListView: View {
         }
         .navigationTitle("Movie nights")
         .navigationBarTitleDisplayMode(.inline)
-        .toolbar { Button("Add movie night", systemImage: "plus") { isAdding = true } }
+        .toolbar { BarItem(placement: .topBarTrailing) { Button { isAdding = true } label: { BarIcon("Add movie night", "plus", .cinema) } } }
         .sheet(isPresented: $isAdding) { NightEditorView(night: nil).cinemaSheet() }
         .errorAlert($errorMessage)
     }
@@ -103,8 +103,8 @@ private struct NightView: View {
         .navigationTitle(night.title)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            ShareLink(item: shareText)
-            Button("Edit") { isEditing = true }
+            BarItem(placement: .topBarTrailing) { ShareLink(item: shareText) { BarIcon("Share", "square.and.arrow.up", .cinema) } }
+            BarItem(placement: .topBarTrailing) { Button { isEditing = true } label: { BarIcon("Edit", "pencil", .cinema) } }
         }
         .sheet(isPresented: $isAdding) { CandidatePicker(night: night).cinemaSheet() }
         .sheet(isPresented: $isEditing) { NightEditorView(night: night).cinemaSheet() }
