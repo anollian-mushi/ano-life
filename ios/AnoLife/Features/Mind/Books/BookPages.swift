@@ -110,8 +110,9 @@ final class BookController: ObservableObject {
     }
 }
 
-/// Draws one mark. Multiplied with the page, so the words below stay readable.
+/// Draws one mark. Thin enough for the words below: PDFKit draws it in a layer of its own, so it cannot be multiplied with the page.
 private final class MarkAnnotation: PDFAnnotation {
+    static let markerStrength: CGFloat = 0.42
     let mark: BookMark
     private let space: PageSpace
 
@@ -129,15 +130,14 @@ private final class MarkAnnotation: PDFAnnotation {
         context.saveGState()
         defer { context.restoreGState() }
         let color = BookColors.color(mark.kind, mark.color), shape = mark.shape
-        if mark.kind != .pen { context.setBlendMode(.multiply) }
         if mark.kind == .highlight {
-            context.setFillColor(color.withAlphaComponent(0.7).cgColor)
+            context.setFillColor(color.withAlphaComponent(Self.markerStrength).cgColor)
             for i in stride(from: 0, to: shape.count - 3, by: 4) {
                 let low = space.point(shape[i], shape[i + 1]), high = space.point(shape[i] + shape[i + 2], shape[i + 1] + shape[i + 3])
                 context.fill(CGRect(x: low.x, y: low.y, width: high.x - low.x, height: high.y - low.y))
             }
         } else {
-            context.setStrokeColor(color.withAlphaComponent(mark.kind == .marker ? 0.7 : 1).cgColor)
+            context.setStrokeColor(color.withAlphaComponent(mark.kind == .marker ? Self.markerStrength : 1).cgColor)
             context.setLineWidth(CGFloat(mark.lineWidth) * space.box.width)
             context.setLineCap(.round)
             context.setLineJoin(.round)
@@ -164,6 +164,18 @@ private enum StrokePath {
 private final class QuietPDFView: PDFView {
     override func canPerformAction(_ action: Selector, withSender sender: Any?) -> Bool { false }
     override func buildMenu(with builder: UIMenuBuilder) {}
+
+    /// The menu belongs to views inside this one, which PDFKit makes when it needs them.
+    func removeMenus() {
+        func search(_ view: UIView) {
+            for case let menu as UIEditMenuInteraction in view.interactions {
+                menu.dismissMenu()
+                view.removeInteraction(menu)
+            }
+            view.subviews.forEach(search)
+        }
+        search(self)
+    }
 }
 
 struct BookPages: UIViewRepresentable {
@@ -293,6 +305,7 @@ struct BookPages: UIViewRepresentable {
                 if parent.controller.selection != nil { parent.controller.selection = nil }
                 return
             }
+            (view as? QuietPDFView)?.removeMenus()
             parent.controller.selection = .init(frame: view.convert(selection.bounds(for: page), from: page), text: text)
         }
     }
@@ -386,7 +399,7 @@ final class DrawingCanvas: UIView {
 
     private func show() {
         guard let kind, let page, let pdf else { return }
-        line.strokeColor = BookColors.color(kind, color).withAlphaComponent(kind == .marker ? 0.5 : 1).cgColor
+        line.strokeColor = BookColors.color(kind, color).withAlphaComponent(kind == .marker ? MarkAnnotation.markerStrength : 1).cgColor
         line.lineWidth = CGFloat(BookMark(kind: kind, page: 0).lineWidth) * page.bounds(for: .cropBox).width * pdf.scaleFactor
         line.path = StrokePath.make(points)
     }

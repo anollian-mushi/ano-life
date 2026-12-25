@@ -35,6 +35,9 @@ struct BookReaderView: View {
             .navigationTitle(book.title)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
+                ToolbarItem(placement: .principal) {
+                    Text(book.title).font(.subheadline.weight(.bold)).multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.75)
+                }
                 ToolbarItem(placement: .cancellationAction) { Button("Close the book", systemImage: "chevron.left") { dismiss() } }
                 if controller.document != nil {
                     ToolbarItemGroup(placement: .topBarTrailing) {
@@ -155,6 +158,7 @@ struct BookReaderView: View {
 
     private var colors: some View {
         let list = tool == .pen ? BookColors.pen : BookColors.marker, chosen = tool == .pen ? penColor : markerColor
+        let there = Set(book.allMarks.map(\.id)), canUndo = drawn.contains(where: there.contains)
         return HStack(spacing: 2) {
             ForEach(list.indices, id: \.self) { index in
                 Button { if tool == .pen { penColor = index } else { markerColor = index } } label: {
@@ -167,7 +171,7 @@ struct BookReaderView: View {
                 .accessibilityAddTraits(index == chosen ? .isSelected : [])
             }
             Divider().frame(height: 24).padding(.horizontal, 6)
-            Button("Undo") { undo() }.fontWeight(.bold).foregroundStyle(.tint).frame(minWidth: 60, minHeight: 46).disabled(drawn.isEmpty).opacity(drawn.isEmpty ? 0.4 : 1)
+            Button("Undo") { undo() }.fontWeight(.bold).foregroundStyle(.tint).frame(minWidth: 60, minHeight: 46).disabled(!canUndo).opacity(canUndo ? 1 : 0.4)
         }
         .buttonStyle(.plain)
         .padding(.horizontal, 12)
