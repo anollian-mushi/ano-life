@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.13.0 (being tested)
+## 0.13.0
 
 - Books in AnoMind: add your own PDFs, go on where you stopped, search, highlight in four colours, write notes, draw with marker and pen, bookmark pages.
 - My marks: everything you highlighted or wrote in a book, and one tap makes a note of it.
