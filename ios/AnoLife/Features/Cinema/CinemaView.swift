@@ -20,7 +20,9 @@ struct CinemaView: View {
                 MovieSearchResults(query: query)
             }
         }
-        .background(Color(rgb: palette.cinema[2]))
+        // The whole screen, also around the keyboard and while the page has little on it.
+        .frame(maxWidth: .infinity)
+        .background { Color(rgb: palette.cinema[2]).ignoresSafeArea() }
         // A cinema is dark, in every set and in light mode too.
         .environment(\.colorScheme, .dark)
         .searchable(text: $query, prompt: "Search movies")
@@ -187,11 +189,13 @@ private struct MovieSearchResults: View {
             } else if !movies.isEmpty {
                 MovieGrid(movies: movies).padding()
             } else if searched == query {
-                ContentUnavailableView.search(text: query)
+                ContentUnavailableView("No movie called “\(query)”", systemImage: "magnifyingglass",
+                                       description: Text("Check the spelling. AnoCinema finds movies only, so a TV series does not appear here."))
             } else {
-                ProgressView().padding(40)
+                ProgressView("Searching").controlSize(.large).padding(.top, 120)
             }
         }
+        .frame(maxWidth: .infinity)
         .task(id: query) {
             // Waits for a pause in typing.
             try? await Task.sleep(for: .milliseconds(400))
@@ -226,7 +230,7 @@ struct MovieBrowseView: View {
                 Text(message).foregroundStyle(Color.secondary)
                 Button("Try again") { Task { await loadMore() } }.padding()
             } else if page < lastPage {
-                ProgressView().padding().id(page).task { await loadMore() }
+                ProgressView().padding().frame(maxWidth: .infinity).id(page).task { await loadMore() }
             }
         }
         .background(PageBackground())

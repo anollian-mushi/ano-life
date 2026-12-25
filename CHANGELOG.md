@@ -5,6 +5,7 @@
 - The art of every section now reaches the top of the screen, with a soft shadow behind the name instead of a bar.
 - AnoDay lists the day in the order of the clock, counts what is left after every tick, and moves on to the new day by itself.
 - Widgets for the day, tasks, money, AnoMind and AnoCinema in their section's colour; the quote widget is brighter by day.
+- No white spaces while searching for a movie, and a search without results says that series are not included.
 - No white strip behind the bottom bar on pages opened from a list.
 - The buttons at the top of the movie pages are easy to see, in the same style as everywhere else.
 

@@ -230,6 +230,22 @@ final class AnoLifeUITests: XCTestCase {
         return (try? JSONEncoder().encode(answers)).map { String(decoding: $0, as: UTF8.self) } ?? ""
     }()
 
+    func testSearchingForASeries() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-uiTestStore", storeName]
+        let nothing = ["/3/search/movie": #"{"total_pages":0,"results":[]}"#, "/3/genre/movie/list": #"{"genres":[]}"#]
+        app.launchEnvironment = ["uiTestAnswers": String(decoding: try JSONEncoder().encode(nothing), as: UTF8.self)]
+        app.launch()
+        app.buttons["tab-AnoCinema"].tap()
+        let field = app.searchFields.firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout: 10))
+        field.tap()
+        field.typeText("Some series")
+        let answer = app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'finds movies only'")).firstMatch
+        XCTAssertTrue(answer.waitForExistence(timeout: 10))
+        attachScreenshot(app, "cinema-search")
+    }
+
     func testChoosingATownForWeather() throws {
         let start = Int(Date().timeIntervalSince1970) / 86_400 * 86_400
         let hours = (0..<96).map { start + $0 * 3600 }, days = (0..<4).map { start + $0 * 86_400 }

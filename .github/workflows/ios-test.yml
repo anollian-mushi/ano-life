@@ -31,7 +31,7 @@ jobs:
             screens-2: testRecordingAnExpense testLendingMoney
             screens-5: testPlanningAnActivityAndAGoal testWritingANoteAndReviewingACard
             screens-3: testOpeningAnoDayAgainAndAgain testTickingAndUntickingATask testReminderAsksForPermissionAfterExplaining
-            screens-4: testRatingAMovieAndVotingOnANight testChoosingATownForWeather
+            screens-4: testRatingAMovieAndVotingOnANight testChoosingATownForWeather testSearchingForASeries
             screens-6: testPrayerPracticeAndIntention testAskingAnoAI testWritingInTheDiary
             screens-7: testDarkModeInEveryPalette
             screens-8: testLightModeInEveryPalette
