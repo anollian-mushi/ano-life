@@ -118,6 +118,13 @@ final class MacLinkTests: XCTestCase {
         XCTAssertEqual(try files(), [MacLink.snapshotName, "\(MacLink.refusedPrefix)Change-9.json"].sorted())
         XCTAssertEqual(try BackupFile.read(folder.appending(path: MacLink.snapshotName)).money.transactions.count, 2)
 
+        try TaskStore(context: context).create(TaskDraft(title: "Written on the iPhone"))
+        func shared() throws -> Int { try BackupFile.read(folder.appending(path: MacLink.snapshotName)).tasks.count }
+        await services.syncWithMac(folder: chosen, password: nil, onlyIfNews: true)
+        XCTAssertEqual(try shared(), 1, "Opening the app stays quick when nothing came")
+        await services.syncWithMac(folder: chosen, password: nil)
+        XCTAssertEqual(try shared(), 2)
+
         await services.stopSharingWithMac(folder: chosen)
         XCTAssertFalse(try files().contains(MacLink.snapshotName))
         await services.waitUntilIdle()

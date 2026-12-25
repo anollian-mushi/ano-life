@@ -50,7 +50,7 @@ final class AppServices: NSObject, ObservableObject {
         recordWidgetCompletions()
         // iOS settings may have changed meanwhile, so reminders are scheduled again.
         refresh(reschedulingReminders: true)
-        Task { await syncWithMac() }
+        Task { await syncWithMac(onlyIfNews: true) }
     }
 
     func wentToBackground() {
@@ -72,13 +72,19 @@ final class AppServices: NSObject, ObservableObject {
     // MARK: The Mac
 
     /// Takes over what was written on the Mac, and gives it the newest state. Does nothing unless switched on.
-    func syncWithMac(folder: BackupFolder = BackupFolder(), password: String? = BackupPassword.current) async {
+    /// - Parameter onlyIfNews: collecting everything takes a moment, so opening the app leaves that to going to the background.
+    func syncWithMac(folder: BackupFolder = BackupFolder(), password: String? = BackupPassword.current, onlyIfNews: Bool = false) async {
         guard defaults.bool(forKey: SettingsKey.macLink), !isTalkingToMac else { return }
         isTalkingToMac = true
         defer { isTalkingToMac = false }
         let link = MacLink(password: password)
         do {
             let found = try await Task.detached { try folder.use { try link.look(in: $0) } }.value
+            if onlyIfNews, found.changes.isEmpty, found.unusable.isEmpty, defaults.string(forKey: SettingsKey.macSnapshotMark) != nil {
+                macLinkDate = Date()
+                macLinkMessage = Self.describe(count: 0, refused: 0, found: found)
+                return
+            }
             let inbox = MacInbox(context: context, defaults: defaults)
             var done: [String] = [], refused = found.unusable, count = 0
             for (name, change) in found.changes {
