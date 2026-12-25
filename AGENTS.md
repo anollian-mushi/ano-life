@@ -43,7 +43,7 @@ Then read the document for the part you will touch:
 1. **Never edit a database model that was given out.** Add a new version. See [HOW-TO: store something new](docs/HOW-TO.md#store-something-new).
 2. **Never change `APP_BUNDLE_ID`** (`com.anodomino.anolife`). iOS would show an empty, second app.
 3. Never delete or recreate the database when it cannot be opened.
-4. Everything the user can enter must be in the backup, and older backups must stay readable.
+4. Everything the user can enter must be in the backup, and older backups must stay readable. A new backup version also needs a change in `mac/`, see [MAC.md](docs/MAC.md#for-developers).
 5. Never tell the owner to delete the app to solve a problem.
 
 ### Secrets
@@ -84,6 +84,7 @@ ios/
   AnoLifeUITests/   tests that tap through the app
   Config/           bundle ID, version, Info.plist files, entitlements
 backend/            AnoAI's server (Laravel)
+mac/                a page that shows backups on the owner's Mac (plain JavaScript)
 scripts/            build, test and check scripts
 .github/workflows/  what GitHub does by itself
 docs/               all documents
@@ -138,6 +139,7 @@ docs/               all documents
 | **Make IPA** (`ios-build.yml`) | every push that changes the app, or by hand | builds the app file and checks it |
 | **iOS tests** (`ios-test.yml`) | the same, or by hand, or from Make IPA | builds once, then five groups of tests side by side, about 35 minutes |
 | **Backend tests** (`backend-test.yml`) | a push that changes `backend/` | tests the server with SQLite and PostgreSQL |
+| **Mac page** (`mac-page.yml`) | a push that changes `mac/`, the palettes or the quotations | builds and tests the page for the Mac |
 
 The owner plans to make the repository private. Then nothing runs by itself, and every Mac minute counts: start only what is needed, by hand.
 

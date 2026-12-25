@@ -1,0 +1,41 @@
+{
+ "now": 819879600,
+ "balance": "2507000",
+ "netWorth": "3029054.79",
+ "setAside": "1080000",
+ "income": "1430000",
+ "spent": "776000",
+ "categories": [
+  [
+   "Rent",
+   "350000"
+  ],
+  [
+   "Food",
+   "235000"
+  ],
+  [
+   "Gifts",
+   "92000"
+  ],
+  [
+   "Transport",
+   "64000"
+  ],
+  [
+   "Health",
+   "35000"
+  ]
+ ],
+ "interest": [
+  "2054.79"
+ ],
+ "streak": 1,
+ "quotes": {
+  "0": "Subdue such a soul with mercy, show it love, and it will curse its past, for there are many good impulses in it.",
+  "1": "God is charity: and he that abideth in charity abideth in God, and God in him.",
+  "700": "Thou art none the holier if thou art praised, nor the viler if thou art reproached.",
+  "-400": "Leadership does not mean domination.",
+  "-1": "The fear of the Lord is honour, and glory, and gladness, and a crown of joy."
+ }
+}

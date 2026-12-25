@@ -2,6 +2,7 @@
 
 ## Not in the app yet
 
+- AnoLife on the Mac: a page that opens the newest backup from iCloud Drive and shows and searches everything.
 - Make IPA: one button on GitHub that builds the app file, checks what is inside and runs the tests.
 - Documents for the owner and for AI assistants: AGENTS.md, handbook, map of the code, recipes, lessons, testing, open wishes.
 
