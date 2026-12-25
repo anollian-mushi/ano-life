@@ -72,20 +72,16 @@ final class KeyboardWatcher: ObservableObject {
 /// around a NavigationStack does not reach the screens inside it.
 struct TabBarRoom: UIViewControllerRepresentable {
     let height: CGFloat
-    /// A cinema is dark, on all of its screens.
-    let isAlwaysDark: Bool
 
     func makeUIViewController(context: Context) -> Finder { Finder() }
 
     func updateUIViewController(_ finder: Finder, context: Context) {
         finder.height = height
-        finder.isAlwaysDark = isAlwaysDark
         finder.apply()
     }
 
     final class Finder: UIViewController {
         var height: CGFloat = 0
-        var isAlwaysDark = false
 
         override func viewDidLoad() {
             super.viewDidLoad()
@@ -106,8 +102,6 @@ struct TabBarRoom: UIViewControllerRepresentable {
         func apply() {
             guard let navigation = navigationController else { return }
             if navigation.additionalSafeAreaInsets.bottom != height { navigation.additionalSafeAreaInsets.bottom = height }
-            let style: UIUserInterfaceStyle = isAlwaysDark ? .dark : .unspecified
-            if navigation.overrideUserInterfaceStyle != style { navigation.overrideUserInterfaceStyle = style }
         }
     }
 }

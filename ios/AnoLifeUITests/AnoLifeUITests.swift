@@ -272,6 +272,7 @@ final class AnoLifeUITests: XCTestCase {
         let reminder = app.switches["Remind me one hour before"]
         XCTAssertTrue(reminder.waitForExistence(timeout: 5))
         reminder.switches.firstMatch.tap()
+        attachScreenshot(app, "movie-night-editor")
         app.buttons["Save"].tap()
         app.buttons.matching(NSPredicate(format: "label CONTAINS 'Movie night,'")).firstMatch.tap()
         app.buttons["Add movies"].tap()
@@ -342,6 +343,7 @@ final class AnoLifeUITests: XCTestCase {
         app.buttons["tab-AnoMind"].tap()
         app.buttons["Diary"].tap()
         XCTAssertTrue(app.buttons["diaryComposer"].waitForExistence(timeout: 10))
+        XCTAssertLessThan(app.buttons["Back"].firstMatch.frame.minX, 40, "The way back stands first")
         let yes = app.buttons["Yes, at 9 in the evening"]
         XCTAssertTrue(yes.waitForExistence(timeout: 5), "Offers the evening question after the first entry")
         attachScreenshot(app, "diary")

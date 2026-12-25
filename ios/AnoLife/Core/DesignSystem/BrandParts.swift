@@ -324,9 +324,9 @@ struct BrandList<Content: View>: View {
     @ViewBuilder var content: Content
 
     var body: some View {
-        List { Group { content }.listRowBackground(Theme.card) }
+        List { Group { content }.listRowBackground(CardBackground()) }
             .scrollContentBackground(.hidden)
-            .background(Theme.page)
+            .background(PageBackground())
     }
 }
 
@@ -334,9 +334,9 @@ struct BrandForm<Content: View>: View {
     @ViewBuilder var content: Content
 
     var body: some View {
-        Form { Group { content }.listRowBackground(Theme.card) }
+        Form { Group { content }.listRowBackground(CardBackground()) }
             .scrollContentBackground(.hidden)
-            .background(Theme.page)
+            .background(PageBackground())
     }
 }
 
@@ -458,4 +458,57 @@ struct TileLayout: Layout {
             y += height + spacing
         }
     }
+}
+
+private struct IsInCinemaKey: EnvironmentKey { static let defaultValue = false }
+
+extension EnvironmentValues {
+    /// True on the screens inside AnoCinema, which are dark in light mode too.
+    var isInCinema: Bool {
+        get { self[IsInCinemaKey.self] }
+        set { self[IsInCinemaKey.self] = newValue }
+    }
+}
+
+/// Behind lists and pages.
+struct PageBackground: View {
+    @Environment(\.isInCinema) private var isInCinema
+    @Environment(\.palette) private var palette
+
+    var body: some View { isInCinema ? Color(rgb: palette.cinema[2]) : Theme.page }
+}
+
+/// Behind the rows of a list.
+private struct CardBackground: View {
+    @Environment(\.isInCinema) private var isInCinema
+
+    var body: some View { isInCinema ? Color.white.opacity(0.1) : Theme.card }
+}
+
+private struct InCinema: ViewModifier {
+    @Environment(\.palette) private var palette
+
+    func body(content: Content) -> some View {
+        content
+            .environment(\.isInCinema, true)
+            .environment(\.colorScheme, .dark)
+            .toolbarBackground(Color(rgb: palette.cinema[2]), for: .navigationBar)
+            .toolbarBackground(.visible, for: .navigationBar)
+            .toolbarColorScheme(.dark, for: .navigationBar)
+    }
+}
+
+/// A sheet has bars of its own, which follow the app. So does its content.
+private struct CinemaSheet: ViewModifier {
+    func body(content: Content) -> some View {
+        let window = UIApplication.shared.connectedScenes.compactMap { ($0 as? UIWindowScene)?.keyWindow }.first
+        content
+            .environment(\.isInCinema, false)
+            .environment(\.colorScheme, window?.traitCollection.userInterfaceStyle == .dark ? .dark : .light)
+    }
+}
+
+extension View {
+    func inCinema() -> some View { modifier(InCinema()) }
+    func cinemaSheet() -> some View { modifier(CinemaSheet()) }
 }

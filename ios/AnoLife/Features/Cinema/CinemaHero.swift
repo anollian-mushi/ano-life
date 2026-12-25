@@ -17,7 +17,7 @@ struct CinemaHero: View {
         let page = Color(rgb: palette.cinema[2])
         let isWaiting = records.first { $0.tmdbID == Int64(movie.id) }?.isWatchlisted ?? false
         VStack(spacing: 14) {
-            NavigationLink { MovieDetailView(movie: movie) } label: {
+            NavigationLink { MovieDetailView(movie: movie).inCinema() } label: {
                 VStack(spacing: 8) {
                     Spacer(minLength: 0)
                     Text(movie.title).font(.brand(27, relativeTo: .largeTitle)).lineLimit(3).minimumScaleFactor(0.7)

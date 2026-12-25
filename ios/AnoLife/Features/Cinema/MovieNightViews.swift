@@ -9,11 +9,11 @@ struct NightListView: View {
 
     var body: some View {
         BrandList(nights) { night in
-            NavigationLink { NightView(night: night) } label: {
+            NavigationLink { NightView(night: night).inCinema() } label: {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(night.title)
                     Text(night.date ?? .now, format: .dateTime.weekday().day().month().hour().minute()).font(.footnote).foregroundStyle(Color.secondary)
-                    if let title = night.winner?.movie?.title { Label(title, systemImage: "trophy").font(.footnote).foregroundStyle(Theme.accent) }
+                    if let title = night.winner?.movie?.title { Label(title, systemImage: "trophy").font(.footnote).foregroundStyle(.tint) }
                 }
             }
             .swipeActions {
@@ -30,7 +30,7 @@ struct NightListView: View {
         .navigationTitle("Movie nights")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar { Button("Add movie night", systemImage: "plus") { isAdding = true } }
-        .sheet(isPresented: $isAdding) { NightEditorView(night: nil) }
+        .sheet(isPresented: $isAdding) { NightEditorView(night: nil).cinemaSheet() }
         .errorAlert($errorMessage)
     }
 }
@@ -58,11 +58,11 @@ private struct NightView: View {
             Section {
                 LabeledContent("When") { Text(night.date ?? .now, format: .dateTime.weekday().day().month().hour().minute()) }
                 if let winner = night.winner?.movie {
-                    NavigationLink { MovieDetailView(movie: winner.movie) } label: {
+                    NavigationLink { MovieDetailView(movie: winner.movie).inCinema() } label: {
                         HStack(spacing: 14) {
                             PosterView(movie: winner.movie, width: 80)
                             VStack(alignment: .leading, spacing: 4) {
-                                Label("You're watching", systemImage: "trophy.fill").font(.footnote).foregroundStyle(Theme.accent)
+                                Label("You're watching", systemImage: "trophy.fill").font(.footnote).foregroundStyle(.tint)
                                 Text(winner.title).font(.title3.bold())
                             }
                         }
@@ -106,8 +106,8 @@ private struct NightView: View {
             ShareLink(item: shareText)
             Button("Edit") { isEditing = true }
         }
-        .sheet(isPresented: $isAdding) { CandidatePicker(night: night) }
-        .sheet(isPresented: $isEditing) { NightEditorView(night: night) }
+        .sheet(isPresented: $isAdding) { CandidatePicker(night: night).cinemaSheet() }
+        .sheet(isPresented: $isEditing) { NightEditorView(night: night).cinemaSheet() }
         .alert("We have a winner", isPresented: $result.isPresent()) { Button("OK") {} } message: { Text(result ?? "") }
         .errorAlert($errorMessage)
     }

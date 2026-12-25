@@ -75,9 +75,11 @@ struct MovieDetailView: View {
         .task { await load() }
         .sheet(isPresented: $isReviewing) {
             ReviewEditor(title: shown.title, text: record?.review ?? "") { text in try CinemaStore(context: context).setReview(shown, text, details: known) }
+                .cinemaSheet()
         }
         .sheet(isPresented: $isDating) {
             DateSheet { date in perform { try $0.addViewing(shown, on: date, details: known) } }
+                .cinemaSheet()
         }
         .alert("New collection", isPresented: $newCollection.isPresent()) {
             TextField("Name", text: Binding(get: { newCollection ?? "" }, set: { newCollection = $0 }))
@@ -133,7 +135,7 @@ struct MovieDetailView: View {
     private func action(_ title: String, _ symbol: String, isOn: Bool, _ run: @escaping () -> Void) -> some View {
         Button(action: run) {
             VStack(spacing: 4) {
-                Image(systemName: symbol).font(.title2).foregroundStyle(isOn ? Theme.highlight : Theme.accent).frame(height: 28)
+                Image(systemName: symbol).font(.title2).foregroundStyle(isOn ? Theme.highlight : Color.white).frame(height: 28)
                 Text(title).font(.caption)
             }
             .frame(maxWidth: .infinity, minHeight: 56)
@@ -170,13 +172,13 @@ struct MovieDetailView: View {
     private func credits(_ details: MovieDetails) -> some View {
         if !details.directors.isEmpty {
             Section(details.directors.count == 1 ? "Director" : "Directors") {
-                ForEach(details.directors) { person in NavigationLink(person.name) { PersonView(person: person) } }
+                ForEach(details.directors) { person in NavigationLink(person.name) { PersonView(person: person).inCinema() } }
             }
         }
         if !details.cast.isEmpty {
             Section("Cast") {
                 ForEach(details.cast) { person in
-                    NavigationLink { PersonView(person: person) } label: {
+                    NavigationLink { PersonView(person: person).inCinema() } label: {
                         VStack(alignment: .leading) {
                             Text(person.name)
                             if let role = person.role, !role.isEmpty { Text(role).font(.footnote).foregroundStyle(Color.secondary) }
@@ -307,7 +309,7 @@ struct PersonView: View {
             }
             .padding()
         }
-        .background(Theme.page)
+        .background(PageBackground())
         .navigationTitle(person.name)
         .navigationBarTitleDisplayMode(.inline)
         .task {

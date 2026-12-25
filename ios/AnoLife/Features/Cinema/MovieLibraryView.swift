@@ -47,7 +47,7 @@ struct MovieLibraryView: View {
         let all = movies.filter(shelf.contains)
         let shown = sorted(all.filter { TextSearch.matches(search, in: [$0.title, $0.review]) })
         BrandList(shown) { record in
-            NavigationLink { MovieDetailView(movie: record.movie) } label: { MovieRow(record: record) }
+            NavigationLink { MovieDetailView(movie: record.movie).inCinema() } label: { MovieRow(record: record) }
                 .swipeActions(edge: .leading) {
                     if shelf == .watchlist {
                         Button("Watched", systemImage: "eye") { perform { try $0.addViewing(record.movie, on: Date()) } }.tint(.green)
@@ -104,7 +104,7 @@ struct CollectionListView: View {
 
     var body: some View {
         BrandList(collections) { collection in
-            NavigationLink { CollectionView(collection: collection) } label: {
+            NavigationLink { CollectionView(collection: collection).inCinema() } label: {
                 LabeledContent(collection.title, value: "\(collection.movies?.count ?? 0)")
             }
             .swipeActions {
@@ -144,7 +144,7 @@ private struct CollectionView: View {
     var body: some View {
         let movies = (collection.movies ?? []).sorted { $0.title < $1.title }
         BrandList(movies) { record in
-            NavigationLink { MovieDetailView(movie: record.movie) } label: { MovieRow(record: record) }
+            NavigationLink { MovieDetailView(movie: record.movie).inCinema() } label: { MovieRow(record: record) }
                 .swipeActions {
                     Button("Remove", systemImage: "minus.circle", role: .destructive) {
                         do { try CinemaStore(context: context).set(record.movie, in: collection, false) } catch { errorMessage = error.cinemaMessage }
@@ -181,7 +181,7 @@ struct RouletteView: View {
         BrandForm {
             if let pick {
                 Section("Tonight's movie") {
-                    NavigationLink { MovieDetailView(movie: pick) } label: {
+                    NavigationLink { MovieDetailView(movie: pick).inCinema() } label: {
                         HStack(spacing: 14) {
                             PosterView(movie: pick, width: 90)
                             VStack(alignment: .leading, spacing: 4) {
@@ -215,7 +215,7 @@ struct RouletteView: View {
             Section {
                 if !names.isEmpty {
                     NavigationLink {
-                        GenrePicker(names: names, chosen: $genres)
+                        GenrePicker(names: names, chosen: $genres).inCinema()
                     } label: {
                         LabeledContent("Genres", value: genres.isEmpty ? "Any" : genres.compactMap { names[$0] }.sorted().joined(separator: ", "))
                     }
@@ -280,7 +280,7 @@ private struct GenrePicker: View {
                 HStack {
                     Text(name).foregroundStyle(Color.primary)
                     Spacer()
-                    if chosen.contains(id) { Image(systemName: "checkmark").foregroundStyle(Theme.accent) }
+                    if chosen.contains(id) { Image(systemName: "checkmark").foregroundStyle(.tint) }
                 }
                 .contentShape(Rectangle())
             }
