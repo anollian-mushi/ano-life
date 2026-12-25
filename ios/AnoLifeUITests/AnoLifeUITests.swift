@@ -97,9 +97,9 @@ final class AnoLifeUITests: XCTestCase {
             let field = app.textFields["taskTitle"]
             XCTAssertTrue(field.waitForExistence(timeout: 5))
             type(title, into: field)
-            let chosen = app.textFields["Category"]
-            for _ in 0..<4 where !chosen.isHittable { app.swipeUp() }
-            type(category, into: chosen)
+            // The field is behind the keyboard. A swipe over the whole screen would start on the keys.
+            app.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.5)).press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.15)))
+            type(category, into: app.textFields["Category"])
             app.buttons["Save"].tap()
             XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label CONTAINS %@", title)).firstMatch.waitForExistence(timeout: 5))
         }
