@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.12.0 (being tested)
+## 0.12.0
 
 - Rate every episode of a series: stars, a few words and the day. The season shows your average.
 - Share a movie or series as a cinema ticket, a picture with your stars, your words and the day.

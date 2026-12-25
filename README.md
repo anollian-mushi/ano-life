@@ -15,7 +15,7 @@
 
 ## Status
 
-Version 0.11.0, given out on 2026-12-25, adds writing from the Mac; that part has not been tried with a real Mac and iCloud yet. See [open wishes](docs/ROADMAP.md).
+Version 0.12.0 was given out on 2026-12-25. Writing from the Mac (new in 0.11.0) has not been tried with a real Mac and iCloud yet. See [open wishes](docs/ROADMAP.md).
 
 | Area | State |
 |---|---|

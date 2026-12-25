@@ -7,6 +7,16 @@ What the owner asked for and what is still open. Keep it short, and move finishe
 Reading and writing are built, see [MAC.md](MAC.md). Not tried yet with a real Mac, a real iPhone and iCloud between them. After that, if the owner misses it:
 changing tasks and plans on the Mac, tags and subjects for notes, posters (needs the TMDB key and internet, which the page forbids today).
 
+## Then: books and PDFs
+
+The owner said yes to this on 2026-12-25, after seeing the list of the Android app Lifemino. First pictures, then code.
+
+- Own PDFs: read, highlight, write notes, draw, search. Free classic books inside the app.
+- To decide before building: where the files are kept and how they are backed up (PDFs are large, and a backup is one file of at most 100 MB; the diary's media
+  backup is the example to follow).
+- Rights: author **and** translator, and whoever wrote the introduction and notes, must be long dead. Leave out what cannot be checked.
+- Learned by the other app: marks belong to a paragraph or a part of the page, so a published book file never changes; selections grow to whole words.
+
 ## Small things
 
 - AnoDay: at some hours the soft ring of the sun touches the right edge of the screen.
