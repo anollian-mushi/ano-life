@@ -1,7 +1,7 @@
 # Makes the app file (IPA) for Sideloadly.
 #
 # By hand: GitHub → Actions → "Make IPA" → Run workflow. Step by step in docs/MAKE-AN-IPA.md.
-# By itself: after every push that changes the app, without the tests, which then run in "iOS tests".
+# By itself, while the repository is public: after every push that changes the app, without the tests, which then run in "iOS tests".
 name: Make IPA
 
 on:
@@ -34,6 +34,8 @@ concurrency:
 jobs:
   archive:
     name: Make the IPA
+    # In a private repository GitHub's Macs cost money, so there it only runs when it is started by hand.
+    if: github.event_name != 'push' || !github.event.repository.private
     # Intel Macs have had shorter queues, and the result is the same arm64 app.
     runs-on: macos-26-intel
     timeout-minutes: 45

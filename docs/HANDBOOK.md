@@ -189,6 +189,8 @@ If that does not help:
 
 ## 11. If you want to stop or start again
 
+- **Making the repository private** is a good idea when most work is done. Making app files then uses a small free amount each month: see
+  [If the repository is private](MAKE-AN-IPA.md#if-the-repository-is-private).
 - **The app keeps working** without any more changes, as long as you install it again every 7 days and iOS does not change too much.
 - **With a paid Apple Developer account** the app would last a year instead of 7 days, and real syncing through iCloud would be possible. Nothing in the
   app needs it today.
