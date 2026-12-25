@@ -1,0 +1,1045 @@
+{
+ "format": "com.anodomino.anolife.backup",
+ "version": 10,
+ "createdAt": 819878700,
+ "appVersion": "0.10.0",
+ "settings": {
+  "displayName": "Neema",
+  "appearance": "system",
+  "currency": "TZS",
+  "palette": "domino"
+ },
+ "tasks": [
+  {
+   "id": "00000000-0000-4000-8000-000000000002",
+   "title": "Send the quarterly report",
+   "notes": "",
+   "priority": 2,
+   "isCompleted": false,
+   "dueDate": 819882000,
+   "createdAt": 819104400,
+   "category": "",
+   "reminderAt": 819898200
+  },
+  {
+   "id": "00000000-0000-4000-8000-000000000003",
+   "title": "Buy a birthday gift for Asha",
+   "notes": "",
+   "priority": 1,
+   "isCompleted": false,
+   "dueDate": 819968400,
+   "createdAt": 819104400,
+   "category": ""
+  },
+  {
+   "id": "00000000-0000-4000-8000-000000000004",
+   "title": "Renew the library card",
+   "notes": "",
+   "priority": 1,
+   "isCompleted": false,
+   "dueDate": 819795600,
+   "createdAt": 819104400,
+   "category": ""
+  },
+  {
+   "id": "00000000-0000-4000-8000-000000000005",
+   "title": "Water the garden",
+   "notes": "",
+   "priority": 1,
+   "isCompleted": false,
+   "dueDate": 819882000,
+   "createdAt": 819104400,
+   "category": "",
+   "recurrence": "daily/1"
+  },
+  {
+   "id": "00000000-0000-4000-8000-000000000006",
+   "title": "Book the bus to Iringa",
+   "notes": "",
+   "priority": 1,
+   "isCompleted": false,
+   "dueDate": 820141200,
+   "createdAt": 819104400,
+   "category": ""
+  },
+  {
+   "id": "00000000-0000-4000-8000-000000000007",
+   "title": "Read chapter four",
+   "notes": "",
+   "priority": 1,
+   "isCompleted": false,
+   "createdAt": 819104400,
+   "category": ""
+  },
+  {
+   "id": "00000000-0000-4000-8000-000000000008",
+   "title": "Pay the electricity",
+   "notes": "",
+   "priority": 1,
+   "isCompleted": true,
+   "dueDate": 819882000,
+   "createdAt": 819104400,
+   "category": "",
+   "completedAt": 819867600
+  }
+ ],
+ "activities": [
+  {
+   "id": "00000000-0000-4000-8000-000000000009",
+   "title": "Morning run",
+   "notes": "",
+   "category": "Health",
+   "priority": 1,
+   "start": 819516600,
+   "end": 819519300,
+   "isCompleted": true
+  },
+  {
+   "id": "00000000-0000-4000-8000-000000000010",
+   "title": "Team meeting",
+   "notes": "",
+   "category": "Work",
+   "priority": 1,
+   "start": 819525600,
+   "end": 819529200,
+   "isCompleted": true
+  },
+  {
+   "id": "00000000-0000-4000-8000-000000000011",
+   "title": "Swahili lesson",
+   "notes": "",
+   "category": "Study",
+   "priority": 1,
+   "start": 819640800,
+   "end": 819644400,
+   "isCompleted": true
+  },
+  {
+   "id": "00000000-0000-4000-8000-000000000012",
+   "title": "Choir practice",
+   "notes": "",
+   "category": "Church",
+   "priority": 1,
+   "start": 819732600,
+   "end": 819738000,
+   "isCompleted": true
+  },
+  {
+   "id": "00000000-0000-4000-8000-000000000013",
+   "title": "Dentist",
+   "notes": "",
+   "category": "Health",
+   "priority": 1,
+   "start": 819788400,
+   "end": 819791100,
+   "isCompleted": true
+  },
+  {
+   "id": "00000000-0000-4000-8000-000000000014",
+   "title": "Morning run",
+   "notes": "",
+   "category": "Health",
+   "priority": 1,
+   "start": 819862200,
+   "end": 819864900,
+   "isCompleted": true
+  },
+  {
+   "id": "00000000-0000-4000-8000-000000000015",
+   "title": "Write the report",
+   "notes": "",
+   "category": "Work",
+   "priority": 2,
+   "start": 819871200,
+   "end": 819880200,
+   "isCompleted": false
+  },
+  {
+   "id": "00000000-0000-4000-8000-000000000016",
+   "title": "Lunch with Juma",
+   "notes": "",
+   "category": "Personal",
+   "priority": 1,
+   "start": 819885600,
+   "end": 819889200,
+   "isCompleted": false
+  },
+  {
+   "id": "00000000-0000-4000-8000-000000000017",
+   "title": "Movie night",
+   "notes": "",
+   "category": "Personal",
+   "priority": 1,
+   "start": 819910800,
+   "end": 819918000,
+   "isCompleted": false
+  },
+  {
+   "id": "00000000-0000-4000-8000-000000000018",
+   "title": "Market",
+   "notes": "",
+   "category": "Home",
+   "priority": 1,
+   "start": 819959400,
+   "end": 819963900,
+   "isCompleted": false
+  },
+  {
+   "id": "00000000-0000-4000-8000-000000000019",
+   "title": "Family visit",
+   "notes": "",
+   "category": "Personal",
+   "priority": 1,
+   "start": 819975600,
+   "end": 819986400,
+   "isCompleted": false
+  },
+  {
+   "id": "00000000-0000-4000-8000-000000000020",
+   "title": "Mass",
+   "notes": "",
+   "category": "Church",
+   "priority": 1,
+   "start": 820044000,
+   "end": 820049400,
+   "isCompleted": false
+  },
+  {
+   "id": "00000000-0000-4000-8000-000000000021",
+   "title": "Plan the week",
+   "notes": "",
+   "category": "Home",
+   "priority": 1,
+   "start": 820072800,
+   "end": 820075500,
+   "isCompleted": false
+  }
+ ],
+ "goals": [
+  {
+   "id": "00000000-0000-4000-8000-000000000022",
+   "title": "Read 12 books",
+   "notes": "",
+   "category": "Study",
+   "targetDate": 820400400,
+   "remindsOnTargetDate": false,
+   "milestones": [
+    {
+     "id": "00000000-0000-4000-8000-000000000023",
+     "title": "Book 8",
+     "position": 0,
+     "completedAt": 817290000
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000024",
+     "title": "Book 9",
+     "position": 1,
+     "completedAt": 817290000
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000025",
+     "title": "Book 10",
+     "position": 2,
+     "completedAt": 817290000
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000026",
+     "title": "Book 11",
+     "position": 3,
+     "completedAt": 817290000
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000027",
+     "title": "Book 12",
+     "position": 4
+    }
+   ]
+  },
+  {
+   "id": "00000000-0000-4000-8000-000000000028",
+   "title": "Run ten kilometres",
+   "notes": "",
+   "category": "Health",
+   "targetDate": 825066000,
+   "remindsOnTargetDate": false,
+   "milestones": [
+    {
+     "id": "00000000-0000-4000-8000-000000000029",
+     "title": "3 km",
+     "position": 0,
+     "completedAt": 819018000
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000030",
+     "title": "5 km",
+     "position": 1,
+     "completedAt": 819018000
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000031",
+     "title": "8 km",
+     "position": 2
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000032",
+     "title": "10 km",
+     "position": 3
+    }
+   ]
+  }
+ ],
+ "money": {
+  "transactions": [
+   {
+    "id": "00000000-0000-4000-8000-000000000033",
+    "kind": "opening",
+    "amount": "640000",
+    "currency": "TZS",
+    "category": "",
+    "notes": "Start",
+    "date": 805194000
+   },
+   {
+    "id": "00000000-0000-4000-8000-000000000034",
+    "kind": "income",
+    "amount": "1180000",
+    "currency": "TZS",
+    "category": "Salary",
+    "notes": "",
+    "date": 806922000
+   },
+   {
+    "id": "00000000-0000-4000-8000-000000000035",
+    "kind": "expense",
+    "amount": "348000",
+    "currency": "TZS",
+    "category": "Rent",
+    "notes": "",
+    "date": 806922000
+   },
+   {
+    "id": "00000000-0000-4000-8000-000000000036",
+    "kind": "expense",
+    "amount": "304500",
+    "currency": "TZS",
+    "category": "Food",
+    "notes": "",
+    "date": 806922000
+   },
+   {
+    "id": "00000000-0000-4000-8000-000000000037",
+    "kind": "expense",
+    "amount": "217500",
+    "currency": "TZS",
+    "category": "Transport",
+    "notes": "",
+    "date": 806922000
+   },
+   {
+    "id": "00000000-0000-4000-8000-000000000038",
+    "kind": "income",
+    "amount": "1180000",
+    "currency": "TZS",
+    "category": "Salary",
+    "notes": "",
+    "date": 809514000
+   },
+   {
+    "id": "00000000-0000-4000-8000-000000000039",
+    "kind": "expense",
+    "amount": "376000",
+    "currency": "TZS",
+    "category": "Rent",
+    "notes": "",
+    "date": 809514000
+   },
+   {
+    "id": "00000000-0000-4000-8000-000000000040",
+    "kind": "expense",
+    "amount": "329000",
+    "currency": "TZS",
+    "category": "Food",
+    "notes": "",
+    "date": 809514000
+   },
+   {
+    "id": "00000000-0000-4000-8000-000000000041",
+    "kind": "expense",
+    "amount": "235000",
+    "currency": "TZS",
+    "category": "Transport",
+    "notes": "",
+    "date": 809514000
+   },
+   {
+    "id": "00000000-0000-4000-8000-000000000042",
+    "kind": "income",
+    "amount": "1250000",
+    "currency": "TZS",
+    "category": "Salary",
+    "notes": "",
+    "date": 812106000
+   },
+   {
+    "id": "00000000-0000-4000-8000-000000000043",
+    "kind": "expense",
+    "amount": "304000",
+    "currency": "TZS",
+    "category": "Rent",
+    "notes": "",
+    "date": 812106000
+   },
+   {
+    "id": "00000000-0000-4000-8000-000000000044",
+    "kind": "expense",
+    "amount": "266000",
+    "currency": "TZS",
+    "category": "Food",
+    "notes": "",
+    "date": 812106000
+   },
+   {
+    "id": "00000000-0000-4000-8000-000000000045",
+    "kind": "expense",
+    "amount": "190000",
+    "currency": "TZS",
+    "category": "Transport",
+    "notes": "",
+    "date": 812106000
+   },
+   {
+    "id": "00000000-0000-4000-8000-000000000046",
+    "kind": "income",
+    "amount": "1250000",
+    "currency": "TZS",
+    "category": "Salary",
+    "notes": "",
+    "date": 814698000
+   },
+   {
+    "id": "00000000-0000-4000-8000-000000000047",
+    "kind": "expense",
+    "amount": "362000",
+    "currency": "TZS",
+    "category": "Rent",
+    "notes": "",
+    "date": 814698000
+   },
+   {
+    "id": "00000000-0000-4000-8000-000000000048",
+    "kind": "expense",
+    "amount": "316750",
+    "currency": "TZS",
+    "category": "Food",
+    "notes": "",
+    "date": 814698000
+   },
+   {
+    "id": "00000000-0000-4000-8000-000000000049",
+    "kind": "expense",
+    "amount": "226250",
+    "currency": "TZS",
+    "category": "Transport",
+    "notes": "",
+    "date": 814698000
+   },
+   {
+    "id": "00000000-0000-4000-8000-000000000050",
+    "kind": "income",
+    "amount": "1310000",
+    "currency": "TZS",
+    "category": "Salary",
+    "notes": "",
+    "date": 817290000
+   },
+   {
+    "id": "00000000-0000-4000-8000-000000000051",
+    "kind": "expense",
+    "amount": "404000",
+    "currency": "TZS",
+    "category": "Rent",
+    "notes": "",
+    "date": 817290000
+   },
+   {
+    "id": "00000000-0000-4000-8000-000000000052",
+    "kind": "expense",
+    "amount": "353500",
+    "currency": "TZS",
+    "category": "Food",
+    "notes": "",
+    "date": 817290000
+   },
+   {
+    "id": "00000000-0000-4000-8000-000000000053",
+    "kind": "expense",
+    "amount": "252500",
+    "currency": "TZS",
+    "category": "Transport",
+    "notes": "",
+    "date": 817290000
+   },
+   {
+    "id": "00000000-0000-4000-8000-000000000054",
+    "kind": "income",
+    "amount": "1310000",
+    "currency": "TZS",
+    "category": "Salary",
+    "notes": "December",
+    "date": 818154000
+   },
+   {
+    "id": "00000000-0000-4000-8000-000000000055",
+    "kind": "expense",
+    "amount": "350000",
+    "currency": "TZS",
+    "category": "Rent",
+    "notes": "December",
+    "date": 818240400
+   },
+   {
+    "id": "00000000-0000-4000-8000-000000000056",
+    "kind": "expense",
+    "amount": "186500",
+    "currency": "TZS",
+    "category": "Food",
+    "notes": "Market",
+    "date": 819363600
+   },
+   {
+    "id": "00000000-0000-4000-8000-000000000057",
+    "kind": "expense",
+    "amount": "64000",
+    "currency": "TZS",
+    "category": "Transport",
+    "notes": "Fuel",
+    "date": 819536400
+   },
+   {
+    "id": "00000000-0000-4000-8000-000000000058",
+    "kind": "expense",
+    "amount": "92000",
+    "currency": "TZS",
+    "category": "Gifts",
+    "notes": "Christmas",
+    "date": 819622800
+   },
+   {
+    "id": "00000000-0000-4000-8000-000000000059",
+    "kind": "expense",
+    "amount": "48500",
+    "currency": "TZS",
+    "category": "Food",
+    "notes": "Bakery and fruit",
+    "date": 819795600
+   },
+   {
+    "id": "00000000-0000-4000-8000-000000000060",
+    "kind": "expense",
+    "amount": "35000",
+    "currency": "TZS",
+    "category": "Health",
+    "notes": "Pharmacy",
+    "date": 819795600
+   },
+   {
+    "id": "00000000-0000-4000-8000-000000000061",
+    "kind": "income",
+    "amount": "120000",
+    "currency": "TZS",
+    "category": "Extra work",
+    "notes": "Translation",
+    "date": 819709200
+   }
+  ],
+  "repeating": [
+   {
+    "id": "00000000-0000-4000-8000-000000000062",
+    "kind": "expense",
+    "amount": "45000",
+    "currency": "TZS",
+    "category": "Home",
+    "notes": "Internet",
+    "rule": "monthly/1/28",
+    "nextDate": 820141200,
+    "reminds": true
+   }
+  ],
+  "budgets": [
+   {
+    "id": "00000000-0000-4000-8000-000000000063",
+    "category": "Food",
+    "amount": "300000",
+    "currency": "TZS"
+   },
+   {
+    "id": "00000000-0000-4000-8000-000000000064",
+    "category": "Transport",
+    "amount": "90000",
+    "currency": "TZS"
+   }
+  ],
+  "savings": [
+   {
+    "id": "00000000-0000-4000-8000-000000000065",
+    "title": "New laptop",
+    "target": "1800000",
+    "currency": "TZS",
+    "contributions": [
+     {
+      "id": "00000000-0000-4000-8000-000000000066",
+      "amount": "1080000",
+      "date": 816426000
+     }
+    ]
+   }
+  ],
+  "investments": [
+   {
+    "id": "00000000-0000-4000-8000-000000000067",
+    "name": "Treasury bond",
+    "category": "Bonds",
+    "cost": "400000",
+    "value": "430000",
+    "returns": "18000",
+    "currency": "TZS",
+    "purchasedAt": 811242000,
+    "valuedAt": 819450000,
+    "paidFromBalance": true,
+    "notes": ""
+   }
+  ],
+  "loans": [
+   {
+    "id": "00000000-0000-4000-8000-000000000068",
+    "direction": "lent",
+    "person": "Juma",
+    "amount": "150000",
+    "currency": "TZS",
+    "startedAt": 816426000,
+    "dueAt": 820659600,
+    "interestKind": "yearly",
+    "interestPercent": "12.5",
+    "affectsBalance": true,
+    "remindDaysBefore": 1,
+    "notes": "",
+    "repayments": [
+     {
+      "id": "00000000-0000-4000-8000-000000000069",
+      "amount": "60000",
+      "date": 819018000
+     }
+    ]
+   }
+  ]
+ },
+ "mind": {
+  "subjects": [
+   {
+    "id": "00000000-0000-4000-8000-000000000001",
+    "title": "Biology",
+    "notes": "",
+    "objectives": [],
+    "sessions": [
+     {
+      "id": "00000000-0000-4000-8000-000000000070",
+      "startedAt": 819795600,
+      "minutes": 40,
+      "notes": ""
+     }
+    ]
+   }
+  ],
+  "notes": [
+   {
+    "id": "00000000-0000-4000-8000-000000000071",
+    "title": "How photosynthesis works",
+    "body": "Plants turn light, water and carbon dioxide into sugar and oxygen.\n\nIt happens in the chloroplasts, in two parts. In the light reactions, chlorophyll catches light and splits water. Then the Calvin cycle builds sugar from carbon dioxide, without needing light directly.\n\nTo remember: light makes the energy, the cycle spends it.",
+    "category": "Biology",
+    "tags": "",
+    "isFavourite": true,
+    "createdAt": 819882000,
+    "updatedAt": 819882000,
+    "related": [],
+    "attachments": []
+   },
+   {
+    "id": "00000000-0000-4000-8000-000000000072",
+    "title": "Ideas for the garden",
+    "body": "Beans beside the wall. Move the tomatoes, they need more sun.",
+    "category": "Home",
+    "tags": "",
+    "isFavourite": false,
+    "createdAt": 819709200,
+    "updatedAt": 819709200,
+    "related": [],
+    "attachments": []
+   },
+   {
+    "id": "00000000-0000-4000-8000-000000000073",
+    "title": "What makes a good question",
+    "body": "It is short, it is open, and I do not know the answer yet.",
+    "category": "Work",
+    "tags": "",
+    "isFavourite": false,
+    "createdAt": 819450000,
+    "updatedAt": 819450000,
+    "related": [],
+    "attachments": []
+   },
+   {
+    "id": "00000000-0000-4000-8000-000000000074",
+    "title": "Packing list for Iringa",
+    "body": "Jacket, charger, the book for Asha.",
+    "category": "Travel",
+    "tags": "",
+    "isFavourite": false,
+    "createdAt": 819277200,
+    "updatedAt": 819277200,
+    "related": [],
+    "attachments": []
+   }
+  ],
+  "cards": [
+   {
+    "id": "00000000-0000-4000-8000-000000000075",
+    "front": "Mitochondrion",
+    "back": "The part of a cell that releases energy",
+    "streak": 1,
+    "interval": 1,
+    "ease": 2500,
+    "dueAt": 819842400,
+    "subject": "00000000-0000-4000-8000-000000000001",
+    "reviews": [
+     {
+      "id": "00000000-0000-4000-8000-000000000076",
+      "date": 819795600,
+      "rating": 2
+     }
+    ]
+   },
+   {
+    "id": "00000000-0000-4000-8000-000000000077",
+    "front": "Reluctant",
+    "back": "Not willing at first",
+    "streak": 1,
+    "interval": 1,
+    "ease": 2500,
+    "dueAt": 819842400,
+    "subject": "00000000-0000-4000-8000-000000000001",
+    "reviews": [
+     {
+      "id": "00000000-0000-4000-8000-000000000078",
+      "date": 819795600,
+      "rating": 2
+     }
+    ]
+   },
+   {
+    "id": "00000000-0000-4000-8000-000000000079",
+    "front": "Osmosis",
+    "back": "Water moving through a membrane",
+    "streak": 1,
+    "interval": 1,
+    "ease": 2500,
+    "dueAt": 819842400,
+    "subject": "00000000-0000-4000-8000-000000000001",
+    "reviews": [
+     {
+      "id": "00000000-0000-4000-8000-000000000080",
+      "date": 819795600,
+      "rating": 2
+     }
+    ]
+   }
+  ],
+  "quizzes": [],
+  "triviaAttempts": []
+ },
+ "cinema": {
+  "movies": [
+   {
+    "id": "00000000-0000-4000-8000-000000000081",
+    "tmdbID": -7,
+    "title": "River Street",
+    "year": 2018,
+    "addedAt": 818154000,
+    "isWatchlisted": false,
+    "isFavourite": false,
+    "review": "",
+    "viewings": [],
+    "episodes": [
+     {
+      "season": 1,
+      "number": 1,
+      "date": 819795600
+     },
+     {
+      "season": 1,
+      "number": 2,
+      "date": 819795600
+     },
+     {
+      "season": 1,
+      "number": 3,
+      "date": 819795600
+     },
+     {
+      "season": 2,
+      "number": 1,
+      "date": 819795600
+     },
+     {
+      "season": 2,
+      "number": 2,
+      "date": 819795600
+     },
+     {
+      "season": 2,
+      "number": 3,
+      "date": 819795600
+     },
+     {
+      "season": 2,
+      "number": 4,
+      "date": 819795600
+     }
+    ],
+    "isFinished": false
+   },
+   {
+    "id": "00000000-0000-4000-8000-000000000082",
+    "tmdbID": -9,
+    "title": "The Long Rains",
+    "year": 2023,
+    "addedAt": 818154000,
+    "isWatchlisted": false,
+    "isFavourite": false,
+    "review": "",
+    "viewings": [],
+    "episodes": [
+     {
+      "season": 1,
+      "number": 1,
+      "date": 819363600
+     }
+    ],
+    "isFinished": false
+   },
+   {
+    "id": "00000000-0000-4000-8000-000000000083",
+    "tmdbID": 1,
+    "title": "The Lighthouse Keeper",
+    "year": 2001,
+    "addedAt": 818154000,
+    "isWatchlisted": true,
+    "isFavourite": false,
+    "review": "",
+    "viewings": []
+   },
+   {
+    "id": "00000000-0000-4000-8000-000000000084",
+    "tmdbID": 2,
+    "title": "Two Rivers",
+    "year": 2016,
+    "addedAt": 818154000,
+    "isWatchlisted": true,
+    "isFavourite": false,
+    "review": "",
+    "viewings": []
+   },
+   {
+    "id": "00000000-0000-4000-8000-000000000085",
+    "tmdbID": 3,
+    "title": "Midnight Market",
+    "year": 2022,
+    "addedAt": 818154000,
+    "isWatchlisted": true,
+    "isFavourite": false,
+    "review": "",
+    "viewings": []
+   },
+   {
+    "id": "00000000-0000-4000-8000-000000000086",
+    "tmdbID": 4,
+    "title": "Paper Boats",
+    "year": 2011,
+    "addedAt": 818154000,
+    "isWatchlisted": true,
+    "isFavourite": true,
+    "review": "",
+    "viewings": []
+   },
+   {
+    "id": "00000000-0000-4000-8000-000000000088",
+    "tmdbID": 5,
+    "title": "The Long Road Home",
+    "year": 2009,
+    "addedAt": 818154000,
+    "isWatchlisted": false,
+    "isFavourite": true,
+    "review": "Slow, and worth every minute.",
+    "viewings": [
+     {
+      "id": "00000000-0000-4000-8000-000000000087",
+      "date": 818845200
+     }
+    ],
+    "stars": 5
+   },
+   {
+    "id": "00000000-0000-4000-8000-000000000090",
+    "tmdbID": 6,
+    "title": "Salt and Honey",
+    "year": 2019,
+    "addedAt": 818154000,
+    "isWatchlisted": false,
+    "isFavourite": false,
+    "review": "",
+    "viewings": [
+     {
+      "id": "00000000-0000-4000-8000-000000000089",
+      "date": 817635600
+     }
+    ],
+    "stars": 4
+   },
+   {
+    "id": "00000000-0000-4000-8000-000000000092",
+    "tmdbID": 8,
+    "title": "North of Tomorrow",
+    "year": 2024,
+    "addedAt": 818154000,
+    "isWatchlisted": false,
+    "isFavourite": false,
+    "review": "",
+    "viewings": [
+     {
+      "id": "00000000-0000-4000-8000-000000000091",
+      "date": 816339600
+     }
+    ],
+    "stars": 3
+   }
+  ],
+  "collections": [],
+  "nights": [
+   {
+    "id": "00000000-0000-4000-8000-000000000093",
+    "title": "Movie night",
+    "date": 819910800,
+    "reminds": true,
+    "candidates": []
+   }
+  ]
+ },
+ "faith": {
+  "entries": [
+   {
+    "id": "00000000-0000-4000-8000-000000000094",
+    "kind": "intention",
+    "title": "For the exam of my sister",
+    "text": "",
+    "source": "",
+    "date": 819622800
+   }
+  ],
+  "practices": [
+   {
+    "id": "00000000-0000-4000-8000-000000000095",
+    "title": "Morning prayer",
+    "weekdays": 127,
+    "reminderMinute": 390,
+    "doneDays": [
+     819363600,
+     819450000,
+     819536400,
+     819622800,
+     819709200,
+     819795600,
+     819882000
+    ]
+   },
+   {
+    "id": "00000000-0000-4000-8000-000000000096",
+    "title": "Read a chapter",
+    "weekdays": 127,
+    "reminderMinute": null,
+    "doneDays": [
+     819363600,
+     819450000,
+     819622800,
+     819709200,
+     819882000
+    ]
+   },
+   {
+    "id": "00000000-0000-4000-8000-000000000097",
+    "title": "Rosary",
+    "weekdays": 34,
+    "reminderMinute": 1200,
+    "doneDays": [
+     819363600,
+     819536400,
+     819622800,
+     819795600,
+     819882000
+    ]
+   }
+  ]
+ },
+ "diary": {
+  "entries": [
+   {
+    "id": "00000000-0000-4000-8000-000000000098",
+    "date": 819865200,
+    "text": "The street was quiet and everything smelled of bread. We sat outside before anyone else was awake.",
+    "prompt": "What was the first good thing today?",
+    "mood": 5,
+    "isFavourite": false,
+    "media": [],
+    "place": {
+     "name": "Mbeya",
+     "latitude": 0,
+     "longitude": 0
+    }
+   },
+   {
+    "id": "00000000-0000-4000-8000-000000000099",
+    "date": 819829200,
+    "text": "Finished the last page of the report. Asha called, and we laughed about the goat again.",
+    "prompt": "Which one mattered most?",
+    "mood": 4,
+    "isFavourite": false,
+    "media": []
+   },
+   {
+    "id": "00000000-0000-4000-8000-000000000100",
+    "date": 819652800,
+    "text": "Long day. The rain came just when the washing was dry.",
+    "prompt": "",
+    "mood": 3,
+    "isFavourite": false,
+    "media": []
+   },
+   {
+    "id": "00000000-0000-4000-8000-000000000101",
+    "date": 819573600,
+    "text": "Ran five kilometres without stopping!",
+    "prompt": "What surprised you?",
+    "mood": 5,
+    "isFavourite": true,
+    "media": []
+   },
+   {
+    "id": "00000000-0000-4000-8000-000000000102",
+    "date": 819303600,
+    "text": "Tea with grandmother. She told the story of the river.",
+    "prompt": "Who did you listen to today?",
+    "mood": 4,
+    "isFavourite": false,
+    "media": []
+   }
+  ]
+ }
+}

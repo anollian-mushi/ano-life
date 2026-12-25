@@ -69,7 +69,8 @@ A field that is not in the backup is lost on a new iPhone.
 5. Writing and restoring: `AnoLife/Features/Backup/BackupService.swift` or `BackupService+<Section>.swift`. Both directions.
 6. Tests: `BackupTests` (an older file can still be read) and `BackupServiceTests.testBackupAndRestoreBringEverythingBack` (fill the new field there). Lists must have a
    fixed order, or the comparison fails by chance.
-7. Mention it in [GUIDE.md](GUIDE.md) under "In the backup".
+7. The page for the Mac: raise `NEWEST_FORMAT` in `mac/src/files.js` and show the new thing, see [MAC.md](MAC.md#for-developers).
+8. Mention it in [GUIDE.md](GUIDE.md) under "In the backup".
 
 ## Add a setting
 

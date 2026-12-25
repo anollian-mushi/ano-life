@@ -91,6 +91,10 @@ widget settings. Enter those again on a new iPhone.
 
 Restoring replaces everything in the app. If it was the wrong file, tap **Undo last restore**.
 
+## On your Mac
+
+A page for Google Chrome shows everything from your newest backup on the big screen. Set it up once: [MAC.md](MAC.md).
+
 ## Set up the extras
 
 | | Where |

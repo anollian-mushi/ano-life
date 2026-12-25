@@ -8,13 +8,14 @@
 |---|---|
 | **The owner, using the app** | [Guide](docs/GUIDE.md): use, install, back up, repair |
 | **The owner, looking after the project** | [Handbook](docs/HANDBOOK.md): change things, work with an AI, undo, what to do when |
+| **Looking at your data on the Mac** | [AnoLife on your Mac](docs/MAC.md) |
 | **Looking for the app file** | [Make an IPA](docs/MAKE-AN-IPA.md): one button on GitHub |
 | **An AI assistant** | [AGENTS.md](AGENTS.md): read it completely before you change anything |
 | **A developer** | [AGENTS.md](AGENTS.md), then the [map of the code](docs/CODE-MAP.md) |
 
 ## Status
 
-Version 0.10.0, in daily use by its owner. Next is a companion for the Mac, see [open wishes](docs/ROADMAP.md).
+Version 0.10.0, in daily use by its owner. Next is writing on the Mac, see [open wishes](docs/ROADMAP.md).
 
 | Area | State |
 |---|---|
@@ -30,7 +31,7 @@ Version 0.10.0, in daily use by its owner. Next is a companion for the Mac, see 
 | Backup to iCloud Drive, password, restore; separate media backup | Backup and restore confirmed on an iPhone; media backup not reported yet |
 | AnoAI in the app and its server (`backend/`) | Server runs and answers; use from the app not reported yet |
 | Live syncing through iCloud | Not built: needs the paid Apple Developer Program |
-| Companion for the Mac | Planned |
+| Page for the Mac, reading backups from iCloud Drive | Built and tested with invented data; not tried on a Mac yet |
 
 "In use" means built, covered by tests and on the owner's iPhone.
 
@@ -49,7 +50,7 @@ No Mac? Push, and GitHub builds and tests. See [Building](docs/BUILDING.md).
 
 ## All documents
 
-**For the owner:** [Guide](docs/GUIDE.md) · [Handbook](docs/HANDBOOK.md) · [Make an IPA](docs/MAKE-AN-IPA.md) · [Install with Sideloadly](docs/INSTALLING.md) · [Open wishes](docs/ROADMAP.md) ·
+**For the owner:** [Guide](docs/GUIDE.md) · [Handbook](docs/HANDBOOK.md) · [Make an IPA](docs/MAKE-AN-IPA.md) · [Install with Sideloadly](docs/INSTALLING.md) · [On your Mac](docs/MAC.md) · [Open wishes](docs/ROADMAP.md) ·
 [What is new](CHANGELOG.md)
 
 **For changing the app:** [AGENTS.md](AGENTS.md) · [Map of the code](docs/CODE-MAP.md) · [How to make common changes](docs/HOW-TO.md) · [Lessons](docs/LESSONS.md) · [Testing](docs/TESTING.md) ·

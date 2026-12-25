@@ -2,32 +2,20 @@
 
 What the owner asked for and what is still open. Keep it short, and move finished things to [CHANGELOG.md](../CHANGELOG.md).
 
-## Next: a companion for the Mac
+## Next: writing on the Mac
 
-Agreed on 2026-12-25. The owner has an **Intel Mac**, so the iPhone app itself cannot run there.
-
-- **How data travels:** through the owner's AnoLife folder in **iCloud Drive**. No server, no account, nothing to pay. It is the folder that the app
-  already uses for backups.
-- **What:** everything: plans, tasks, goals, money, notes, flashcards, diary, prayer, movies and series.
-- **Look:** made for a big screen, with a sidebar and wide pages, in the owner's palettes. Not a stretched phone.
-- **Step 1, reading:** open the newest backup, also a locked one, and look at everything, search and see charts.
-- **Step 2, writing:** changes made on the Mac are saved in the folder as small files, and the iPhone takes them over when it is opened. This needs a new
-  version of the app.
-
-State: a first design is in `mac/` (`python3 mac/build.py` makes `mac/build/AnoLife.html`). It shows invented data only and cannot open a backup yet. The search
-field does nothing yet. The owner has to approve the pictures before the rest is built.
+Agreed on 2026-12-25. Reading works, see [MAC.md](MAC.md). Step 2: tasks, plans, notes, diary entries and expenses made on the Mac are saved in the folder as small files, and the
+iPhone takes them over when it is opened. This needs a new version of the app.
 
 To think about before building:
 
 | Question | Known so far |
 |---|---|
-| Reading a folder from a web page | Chrome can (File System Access API). Safari cannot open a folder this way |
-| Locked backups | AES-256-GCM, key from PBKDF2-SHA256 with 600,000 rounds. A browser can do both (WebCrypto) |
-| The same thing changed on both sides | Every record has an `id`; most have `updatedAt`. The rule must be written down and tested before step 2 |
-| How fresh is it? | Only as new as the last backup. The app would have to save one by itself after changes |
-| Diary media | In the folder `AnoLife Media`, locked in pieces, see [DIARY.md](DIARY.md) |
-| TMDB pictures | Not in backups. The page would need the owner's own key, typed on the Mac |
-| Privacy | The page must not send anything anywhere, and must work without internet |
+| The same thing changed on both sides | Every record has an `id`; most have `updatedAt`. The rule must be written down and tested first |
+| How fresh is the Mac? | Only as new as the last backup. The app would have to save one by itself after changes |
+| Password | Files from the Mac must be locked with the same password as the backups |
+| Taking something over twice | Each change needs an identity, and the app must remember which it has taken over |
+| Posters | Need the owner's own TMDB key and a connection to the internet, which the page forbids today |
 
 ## Small things
 

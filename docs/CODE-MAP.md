@@ -136,6 +136,10 @@ Records: `TaskRecord`, `PlannerRecords` (activities, goals), `MoneyRecords`, `Mi
 | `config/ai.php`, `.env.example` | Settings. The real `.env` exists only on the server |
 | `deploy/install.sh` | Installs, updates and removes everything on a server |
 
+## Page for the Mac
+
+`mac/`, see [MAC.md](MAC.md#for-developers).
+
 ## Scripts and workflows
 
 | File | What |
@@ -147,3 +151,4 @@ Records: `TaskRecord`, `PlannerRecords` (activities, goals), `MoneyRecords`, `Mi
 | `.github/workflows/ios-build.yml` | Make IPA |
 | `.github/workflows/ios-test.yml` | iOS tests, and the groups |
 | `.github/workflows/backend-test.yml` | Tests of the server |
+| `.github/workflows/mac-page.yml` | Builds and tests the page for the Mac |

@@ -1,0 +1,26 @@
+# Builds and tests the page for the Mac. Explained in docs/MAC.md. Runs on Linux, which costs little.
+name: Mac page
+
+on:
+  push:
+    branches: [main, develop, 'claude/**']
+    paths: [mac/**, .github/workflows/mac-page.yml, ios/AnoLifeShared/Palette.swift, ios/AnoCore/Sources/AnoCore/QuoteTexts.swift]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  page:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - run: npm install --no-save --prefix mac playwright@1 && npx --prefix mac playwright install --with-deps chromium
+      - run: node mac/tests/test.mjs
+      - uses: actions/upload-artifact@v6
+        with:
+          name: AnoLife-for-Mac
+          path: mac/build/AnoLife.html
+          if-no-files-found: error
+          retention-days: 90
