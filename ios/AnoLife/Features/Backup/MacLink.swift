@@ -53,7 +53,7 @@ struct MacInbox {
         if let note = change.note {
             let store = MindStore(context: context), known = try find(NoteRecord.fetchRequest(), note.id)
             if let known, (known.updatedAt ?? .distantPast) <= change.seen {
-                try store.save(known, title: note.title, body: note.body, category: note.category, tags: note.tags, subject: known.subject, related: known.related ?? [])
+                try store.save(known, title: note.title, body: note.body, category: note.category, tags: note.tags, subject: known.subject, related: Set(known.related))
                 return true
             }
             // Changed on both sides: both stay, and the user decides.
