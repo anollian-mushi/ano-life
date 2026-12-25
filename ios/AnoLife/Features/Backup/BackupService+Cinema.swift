@@ -12,7 +12,7 @@ extension BackupService {
                          review: movie.review, viewings: movie.history.map { .init(id: $0.id ?? UUID(), date: $0.date ?? now) },
                          episodes: movie.isSeries ? episodes(of: movie) : nil, isFinished: movie.isSeries ? movie.isFinished : nil,
                          isPaused: movie.isSeries ? movie.isPaused : nil)
-        }
+        }.sorted { $0.tmdbID < $1.tmdbID }
         let saved = Set(cinema.movies.map(\.id))
         cinema.collections = try context.fetch(CollectionRecord.fetchRequest()).map { item in
             .init(id: item.id ?? UUID(), title: item.title, createdAt: item.createdAt,

@@ -8,6 +8,8 @@ enum LaunchOptions {
         #if DEBUG
         let defaults = UserDefaults.standard
         if let name = defaults.string(forKey: "uiTestStore") {
+            // Lists saved by the test before would hide this one's answers.
+            CinemaCache.clear()
             let url = URL.temporaryDirectory.appending(path: "\(name).sqlite")
             return .file(url)
         }
