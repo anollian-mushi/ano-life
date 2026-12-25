@@ -49,6 +49,7 @@ Mistakes that were made in this project and what is done instead. Read it before
 | A test tapped "More" instead of "Back" | `buttons.firstMatch` | Find buttons by name |
 | A test saw the movies of the test before | Lists are kept in the caches folder | The app clears them when a test starts it |
 | Typing went nowhere | The cursor was not there yet | `type(_:into:)` waits for it |
+| `swipeUp()` did not scroll a form, and strange words appeared | The keyboard was open, so the swipe pressed its keys | Drag from the middle of the form upwards |
 | A push stopped a run that was almost ready | Runs of a branch replace each other | `[skip ci]`, or wait |
 | Could the simulator run on Linux? | There are projects for it (x86Sim, xtool) | Not used: Apple allows its simulator and SDK only on Apple computers, and xtool could not yet build widgets when this was checked in December 2026 |
 
