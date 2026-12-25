@@ -27,6 +27,34 @@ enum BookColors {
     }
 }
 
+/// Changes between places on a page and parts of the page, as `BookMark` keeps them.
+private struct PageSpace {
+    let box: CGRect
+
+    init(_ page: PDFPage) { box = page.bounds(for: .cropBox) }
+
+    var ratio: Double { Double(box.height) / Double(box.width) }
+
+    func part(_ point: CGPoint) -> (x: Double, y: Double) {
+        let x = Double(point.x - box.minX) / Double(box.width)
+        let y = Double(point.y - box.minY) / Double(box.height)
+        return (x, y)
+    }
+
+    func parts(_ rect: CGRect) -> [Double] {
+        let corner = part(rect.origin)
+        let width = Double(rect.width) / Double(box.width)
+        let height = Double(rect.height) / Double(box.height)
+        return [corner.x, corner.y, width, height]
+    }
+
+    func point(_ x: Double, _ y: Double) -> CGPoint {
+        let left = Double(box.minX) + x * Double(box.width)
+        let bottom = Double(box.minY) + y * Double(box.height)
+        return CGPoint(x: left, y: bottom)
+    }
+}
+
 /// Lets the SwiftUI screen talk to the PDF view.
 @MainActor
 final class BookController: ObservableObject {
@@ -64,9 +92,11 @@ final class BookController: ObservableObject {
         guard let document, let selection = view?.currentSelection else { return [] }
         let lines = selection.selectionsByLine()
         return selection.pages.compactMap { page in
-            let own = lines.filter { $0.pages.first == page }, box = page.bounds(for: .cropBox)
-            let shape = own.map { $0.bounds(for: page) }.filter { $0.width > 0 && $0.height > 0 }.flatMap { rect in
-                [(rect.minX - box.minX) / box.width, (rect.minY - box.minY) / box.height, rect.width / box.width, rect.height / box.height].map(Double.init)
+            let own = lines.filter { $0.pages.first == page }, space = PageSpace(page)
+            var shape: [Double] = []
+            for line in own {
+                let rect = line.bounds(for: page)
+                if rect.width > 0 && rect.height > 0 { shape += space.parts(rect) }
             }
             guard BookMark.isValid(shape, for: .highlight) else { return nil }
             let text = own.compactMap(\.string).joined(separator: " ").split(whereSeparator: \.isWhitespace).joined(separator: " ")
@@ -83,12 +113,12 @@ final class BookController: ObservableObject {
 /// Draws one mark. Multiplied with the page, so the words below stay readable.
 private final class MarkAnnotation: PDFAnnotation {
     let mark: BookMark
-    private let box: CGRect
+    private let space: PageSpace
 
     init(_ mark: BookMark, on page: PDFPage) {
         self.mark = mark
-        box = page.bounds(for: .cropBox)
-        super.init(bounds: box, forType: .stamp, withProperties: nil)
+        space = PageSpace(page)
+        super.init(bounds: space.box, forType: .stamp, withProperties: nil)
         isReadOnly = true
     }
 
@@ -103,14 +133,15 @@ private final class MarkAnnotation: PDFAnnotation {
         if mark.kind == .highlight {
             context.setFillColor(color.withAlphaComponent(0.7).cgColor)
             for i in stride(from: 0, to: shape.count - 3, by: 4) {
-                context.fill(CGRect(x: box.minX + shape[i] * box.width, y: box.minY + shape[i + 1] * box.height, width: shape[i + 2] * box.width, height: shape[i + 3] * box.height))
+                let low = space.point(shape[i], shape[i + 1]), high = space.point(shape[i] + shape[i + 2], shape[i + 1] + shape[i + 3])
+                context.fill(CGRect(x: low.x, y: low.y, width: high.x - low.x, height: high.y - low.y))
             }
         } else {
             context.setStrokeColor(color.withAlphaComponent(mark.kind == .marker ? 0.7 : 1).cgColor)
-            context.setLineWidth(mark.lineWidth * box.width)
+            context.setLineWidth(CGFloat(mark.lineWidth) * space.box.width)
             context.setLineCap(.round)
             context.setLineJoin(.round)
-            context.addPath(StrokePath.make(stride(from: 0, to: shape.count - 1, by: 2).map { CGPoint(x: box.minX + shape[$0] * box.width, y: box.minY + shape[$0 + 1] * box.height) }))
+            context.addPath(StrokePath.make(stride(from: 0, to: shape.count - 1, by: 2).map { space.point(shape[$0], shape[$0 + 1]) }))
             context.strokePath()
         }
     }
@@ -233,10 +264,11 @@ struct BookPages: UIViewRepresentable {
         /// The marks under a finger, the newest first.
         private func marks(at point: CGPoint, kinds: [BookMark.Kind]) -> [BookMark] {
             guard let view, let page = view.page(for: point, nearest: false), let index = parent.controller.document?.index(for: page) else { return [] }
-            let box = page.bounds(for: .cropBox), place = view.convert(point, to: page), reach = 10 / (view.scaleFactor * box.width)
+            let space = PageSpace(page), place = space.part(view.convert(point, to: page))
+            let reach = 10 / Double(view.scaleFactor * space.box.width), ratio = space.ratio
             return parent.marks.reversed().filter { mark in
-                mark.page == index && kinds.contains(mark.kind)
-                    && mark.isTouched(x: (place.x - box.minX) / box.width, y: (place.y - box.minY) / box.height, reach: reach, ratio: box.height / box.width)
+                guard mark.page == index, kinds.contains(mark.kind) else { return false }
+                return mark.isTouched(x: place.x, y: place.y, reach: reach, ratio: ratio)
             }
         }
 
@@ -301,9 +333,10 @@ final class DrawingCanvas: UIView {
         guard let scroll = pdf?.subviews.compactMap({ $0 as? UIScrollView }).first else { return }
         let move = recognizer.translation(in: self), inset = scroll.adjustedContentInset
         recognizer.setTranslation(.zero, in: self)
-        let x = min(max(scroll.contentOffset.x - move.x, -inset.left), max(-inset.left, scroll.contentSize.width + inset.right - scroll.bounds.width))
-        let y = min(max(scroll.contentOffset.y - move.y, -inset.top), max(-inset.top, scroll.contentSize.height + inset.bottom - scroll.bounds.height))
-        scroll.contentOffset = CGPoint(x: x, y: y)
+        let right = max(-inset.left, scroll.contentSize.width + inset.right - scroll.bounds.width)
+        let bottom = max(-inset.top, scroll.contentSize.height + inset.bottom - scroll.bounds.height)
+        let x = max(-inset.left, scroll.contentOffset.x - move.x), y = max(-inset.top, scroll.contentOffset.y - move.y)
+        scroll.contentOffset = CGPoint(x: min(x, right), y: min(y, bottom))
     }
 
     override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
@@ -333,11 +366,12 @@ final class DrawingCanvas: UIView {
         guard let finger, touches.contains(finger) else { return }
         defer { stop() }
         guard let kind, let page, let pdf, let document = pdf.document else { return }
-        let box = page.bounds(for: .cropBox)
-        let shape = points.flatMap { point -> [Double] in
+        let space = PageSpace(page)
+        var shape: [Double] = []
+        for point in points {
             // What goes over the edge stays on the page where it began.
-            let place = pdf.convert(point, to: page)
-            return [Double((place.x - box.minX) / box.width), Double((place.y - box.minY) / box.height)].map { min(1, max(0, $0)) }
+            let place = space.part(pdf.convert(point, to: page))
+            shape += [min(1, max(0, place.x)), min(1, max(0, place.y))]
         }
         guard BookMark.isValid(shape, for: kind) else { return }
         finished(BookMark(kind: kind, page: document.index(for: page), color: color, shape: BookMark.rounded(shape)))
@@ -353,7 +387,7 @@ final class DrawingCanvas: UIView {
     private func show() {
         guard let kind, let page, let pdf else { return }
         line.strokeColor = BookColors.color(kind, color).withAlphaComponent(kind == .marker ? 0.5 : 1).cgColor
-        line.lineWidth = BookMark(kind: kind, page: 0).lineWidth * page.bounds(for: .cropBox).width * pdf.scaleFactor
+        line.lineWidth = CGFloat(BookMark(kind: kind, page: 0).lineWidth) * page.bounds(for: .cropBox).width * pdf.scaleFactor
         line.path = StrokePath.make(points)
     }
 }
