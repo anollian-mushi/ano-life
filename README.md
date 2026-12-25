@@ -4,7 +4,7 @@
 
 ## Status
 
-Version 0.9.0, in use by its owner before 1.0. The web companion (Milestone 9) is postponed.
+Version 0.9.1, in use by its owner before 1.0. The web companion (Milestone 9) is postponed.
 
 | Area | State |
 |---|---|
