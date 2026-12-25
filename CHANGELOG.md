@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.10.0 (unreleased)
+## 0.10.0
 
 - TV series in AnoCinema: search finds movies, series and people; watchlist, rating, review, favourites, collections and movie
   nights as for movies.
