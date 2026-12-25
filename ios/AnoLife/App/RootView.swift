@@ -56,7 +56,23 @@ struct RootView: View {
         }
         .onChange(of: scenePhase, initial: true) {
             if scenePhase == .active { services.becameActive() }
+            if scenePhase == .background { services.wentToBackground() }
         }
+        .overlay(alignment: .top) {
+            if let news = services.macNews {
+                Label(news, systemImage: "laptopcomputer").font(.subheadline.weight(.semibold))
+                    .foregroundStyle(.white).padding(.horizontal, 20).frame(minHeight: 46)
+                    .background(Color(rgb: Palette.navy), in: Capsule()).shadow(color: .black.opacity(0.3), radius: 12, y: 5)
+                    .padding(.top, 6)
+                    .transition(.move(edge: .top).combined(with: .opacity))
+                    .task {
+                        AccessibilityNotification.Announcement(news).post()
+                        try? await Task.sleep(for: .seconds(4))
+                        services.macNews = nil
+                    }
+            }
+        }
+        .animation(.snappy, value: services.macNews)
         .onOpenURL { url in
             if url.host() == "day" { selection = .day }
             if url.host() == "money" { selection = .money }

@@ -28,6 +28,9 @@ enum SettingsKey {
     static let defaultDiaryReminderTime = 21 * 60
     static let diaryReminderOffered = "diaryReminderOffered"
     static let lastMediaBackup = "lastMediaBackup"
+    static let macLink = "macLink"
+    static let macChangesTaken = "macChangesTaken"
+    static let macSnapshotMark = "macSnapshotMark"
     static let assistantEnabled = "assistantEnabled"
     static let assistantProvider = "assistantProvider"
     static let assistantModel = "assistantModel"

@@ -40,11 +40,11 @@ def write(name, files, ending):
     print(f"build/{name}, {len(page) / 1e6:.1f} MB")
 
 
-parts = ["palette.js", "art.js", "files.js", "data.js", "app.js", "start.js"]
+parts = ["palette.js", "art.js", "files.js", "data.js", "app.js", "write.js", "start.js"]
 write("AnoLife.html", parts, "start();")
 if "--demo" in sys.argv:
     write("AnoLife-Demo.html", parts + ["demo.js"], """
 const query = new URLSearchParams(location.search), now = new Date(query.get('now') || Date.now());
-Object.assign(state, { now, doc: check(demoDocument(now)), section: query.get('s') || 'home', tab: query.get('tab') || 'notes', query: query.get('q') || '', movie: query.get('movie') });
+const base = check(demoDocument(now)); Object.assign(state, { now, base, doc: base, linked: query.has('linked'), section: query.get('s') || 'home', tab: query.get('tab') || 'notes', query: query.get('q') || '', movie: query.get('movie') });
 state.doc.settings.appearance = query.has('dark') ? 'dark' : 'light'; if (query.has('p')) state.doc.settings.palette = query.get('p');
-render();""")
+render(); if (query.has('new')) writeDialog(query.get('new') || undefined);""")

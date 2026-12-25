@@ -93,7 +93,7 @@ Restoring replaces everything in the app. If it was the wrong file, tap **Undo l
 
 ## On your Mac
 
-A page for Google Chrome shows everything from your newest backup on the big screen. Set it up once: [MAC.md](MAC.md).
+A page for Google Chrome shows everything from your newest backup on the big screen, and you can write there too. Set it up once: [MAC.md](MAC.md).
 
 ## Set up the extras
 

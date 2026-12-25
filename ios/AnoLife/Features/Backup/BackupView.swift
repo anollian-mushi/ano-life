@@ -51,6 +51,7 @@ struct BackupView: View {
                     LabeledContent("Password", value: hasPassword ? "On" : "Off")
                 }
                 NavigationLink("Photos and voice notes") { MediaBackupView() }
+                NavigationLink("Your Mac") { MacLinkView() }
             } footer: {
                 Text("The backup above holds all your words and figures. The diary's photos, videos and voice notes are backed up separately, so it stays small.")
             }

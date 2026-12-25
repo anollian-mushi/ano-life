@@ -1,8 +1,13 @@
 # Changelog
 
-## Not in the app yet
+## 0.11.0 (being tested)
 
-- AnoLife on the Mac: a page that opens the newest backup from iCloud Drive and shows and searches everything.
+- Write on the Mac: tasks, plans, notes, diary entries, expenses and income. AnoLife takes them over when you open it on the iPhone. Off until you switch it on
+  in Backup and restore → Your Mac.
+
+## Beside the app
+
+- AnoLife on the Mac: a page that shows and searches everything from the newest backup in iCloud Drive.
 - Make IPA: one button on GitHub that builds the app file, checks what is inside and runs the tests.
 - Documents for the owner and for AI assistants: AGENTS.md, handbook, map of the code, recipes, lessons, testing, open wishes.
 

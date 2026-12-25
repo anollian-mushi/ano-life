@@ -537,6 +537,10 @@ final class AnoLifeUITests: XCTestCase {
         XCTAssertTrue(app.buttons["Back up now"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.buttons["Restore from a backup"].exists)
         attachScreenshot(app, "backup")
+        app.buttons["Your Mac"].tap()
+        XCTAssertTrue(app.switches["Write from my Mac"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.switches["Write from my Mac"].isEnabled, "It needs a folder first")
+        attachScreenshot(app, "your-mac")
     }
 
     private func lookAtEverySection(_ palette: String, _ theme: String) {

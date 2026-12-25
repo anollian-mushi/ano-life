@@ -77,7 +77,7 @@ Each folder in `AnoLife/Features/` has views, and a **store** that does all writ
 | `Faith` | AnoFaith | `FaithStore` | `FaithView` |
 | `Assistant` | AnoAI | `AssistantService` | `AssistantView` |
 | `Weather` | Weather | `WeatherStore` | `WeatherView` |
-| `Backup` | Backup and restore | `BackupService`, `MediaBackup`, `BackupLock` | `BackupView` |
+| `Backup` | Backup and restore, taking over what was written on the Mac | `BackupService`, `MediaBackup`, `BackupLock`, `MacInbox`, `MacLink` | `BackupView`, `MacLinkView` |
 | `Reminders` | Permission and settings | | `ReminderSettingsView` |
 | `Settings` | Settings | | `SettingsView`, `PaletteView`, `WidgetStatusView` |
 

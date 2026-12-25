@@ -2,20 +2,10 @@
 
 What the owner asked for and what is still open. Keep it short, and move finished things to [CHANGELOG.md](../CHANGELOG.md).
 
-## Next: writing on the Mac
+## Next: the first real try on the Mac
 
-Agreed on 2026-12-25. Reading works, see [MAC.md](MAC.md). Step 2: tasks, plans, notes, diary entries and expenses made on the Mac are saved in the folder as small files, and the
-iPhone takes them over when it is opened. This needs a new version of the app.
-
-To think about before building:
-
-| Question | Known so far |
-|---|---|
-| The same thing changed on both sides | Every record has an `id`; most have `updatedAt`. The rule must be written down and tested first |
-| How fresh is the Mac? | Only as new as the last backup. The app would have to save one by itself after changes |
-| Password | Files from the Mac must be locked with the same password as the backups |
-| Taking something over twice | Each change needs an identity, and the app must remember which it has taken over |
-| Posters | Need the owner's own TMDB key and a connection to the internet, which the page forbids today |
+Reading and writing are built, see [MAC.md](MAC.md). Not tried yet with a real Mac, a real iPhone and iCloud between them. After that, if the owner misses it:
+changing tasks and plans on the Mac, tags and subjects for notes, posters (needs the TMDB key and internet, which the page forbids today).
 
 ## Small things
 
