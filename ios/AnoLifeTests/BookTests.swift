@@ -50,6 +50,15 @@ final class BookTests: XCTestCase {
         XCTAssertEqual(try controller.container.viewContext.count(for: BookMarkRecord.fetchRequest()), 0)
     }
 
+    func testTheFirstPageIsTheCover() async throws {
+        let book = try add(), file = files.url(try XCTUnwrap(book.fileName))
+        let loaded = await BookCovers.image(file), cover = try XCTUnwrap(loaded)
+        XCTAssertEqual(cover.size.width / cover.size.height, 0.75, accuracy: 0.02, "The shape of the page")
+        XCTAssertNotNil(BookCovers.inMemory(file))
+        let missing = await BookCovers.image(directory.appending(path: "nothing.pdf"))
+        XCTAssertNil(missing)
+    }
+
     func testRefusesWhatCannotBeRead() throws {
         let text = directory.appending(path: "no.pdf")
         try Data("not a pdf".utf8).write(to: text)
