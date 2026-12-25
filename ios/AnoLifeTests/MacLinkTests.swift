@@ -73,12 +73,14 @@ final class MacLinkTests: XCTestCase {
     }
 
     func testANoteChangedOnBothSidesIsKeptTwice() throws {
-        let record = try MindStore(context: context).save(nil, title: "Garden", body: "phone", category: "", tags: "", subject: nil, related: []), id = try XCTUnwrap(record.id)
+        let store = MindStore(context: context), linked = try store.save(nil, title: "Seeds", body: "", category: "", tags: "", subject: nil, related: [])
+        let record = try store.save(nil, title: "Garden", body: "phone", category: "", tags: "", subject: nil, related: [linked]), id = try XCTUnwrap(record.id)
         XCTAssertTrue(try inbox.take(MacChange(id: UUID(), at: Date(), seen: Date(), note: note(id, "mac"))))
         XCTAssertEqual(record.body, "mac")
+        XCTAssertEqual(record.related, [linked], "Links to other notes stay")
         XCTAssertTrue(try inbox.take(MacChange(id: UUID(), at: Date(), seen: Date(timeIntervalSinceNow: -3600), note: note(id, "older mac"))))
         XCTAssertEqual(record.body, "mac")
-        XCTAssertEqual(Set(try all(NoteRecord.fetchRequest()).map(\.title)), ["Garden", "Garden (from your Mac)"])
+        XCTAssertEqual(Set(try all(NoteRecord.fetchRequest()).map(\.title)), ["Seeds", "Garden", "Garden (from your Mac)"])
     }
 
     func testLockedChangesNeedThePassword() throws {
