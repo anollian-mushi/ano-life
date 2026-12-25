@@ -31,6 +31,13 @@ when you tap **Record**.
 **AnoMind.** The card at the top is the next flashcard. After you turn it over, say how well you knew it: Again, Hard, Good or Easy. That decides when it comes back. **Discover** has
 ready packs, trivia, the article of the day and import of Anki decks. Also here: notes, subjects and quizzes.
 
+**Books (in AnoMind).** Your own PDFs. **Add a PDF** copies one from Files or iCloud Drive.
+- *Read:* hold your finger on a word, pull the handles, and choose a colour, **Note** or **Copy**. Tap a highlight to write a note or delete it.
+- *Marker and Pen:* draw with one finger, also on scanned pages. Scroll with two fingers. *Eraser:* touch a mark to delete it.
+- At the top: search, **My marks** and the bookmark.
+- The PDFs are in the backup **Photos, voice notes and PDFs**, not in the normal one. Your marks are in the normal one.
+
+
 **AnoCinema.** One search finds movies, series and people.
 - *Movies:* Watchlist, Watched, Favourite, stars and a review. Behind **•••**: collections and movie nights.
 - *Series:* the page says which episode is next. Tap **Watched**, or open a season and tick episodes. If you skip some, it asks whether you saw them. Tap the name of an episode to give it stars and write a few words. **Continue watching** on the

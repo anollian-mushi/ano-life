@@ -32,7 +32,8 @@ Switch it on once, on the iPhone: AnoLife → Settings → Backup and restore �
 ## Good to know
 
 - **Search everything:** ⌘F, or the field at the left.
-- **Photos and voice notes** of the diary appear when you have also made a media backup (Backup and restore → Photos and voice notes) in the same folder.
+- **Photos and voice notes** of the diary appear when you have also made a media backup (Backup and restore → Photos, voice notes and PDFs) in the same folder.
+- **Books:** the page shows your PDFs' names, how far you are, and your marks. It does not open the PDFs themselves.
 - **Posters** are not shown, because they are not in your backup. Movies have a coloured card with their name.
 - **Colours** follow your iPhone: the palette, and light or dark. With "System" the Mac decides.
 - **Safari** cannot open folders. There you can only open a single backup file each time.

@@ -192,9 +192,31 @@ private final class MediaUnlocker {
     }
 }
 
+/// The files of one part of the app that belong into the media backup.
+struct MediaSet: Sendable {
+    let files: DiaryFiles
+    let names: [String]
+
+    var missing: Int { names.filter { !files.has($0) }.count }
+
+    /// Does the same for every set and counts everything together.
+    static func each(_ sets: [MediaSet], _ report: @escaping @Sendable (MediaBackup.Progress) -> Void,
+                     _ work: (MediaBackup, [String], @escaping @Sendable (MediaBackup.Progress) -> Void) throws -> MediaBackup.Result) throws -> MediaBackup.Result {
+        let total = sets.reduce(0) { $0 + $1.names.count }
+        var all = MediaBackup.Result(), before = 0
+        for set in sets {
+            let start = before
+            let result = try work(MediaBackup(files: set.files), set.names) { report(.init(done: start + $0.done, total: total)) }
+            (all.copied, all.alreadyThere, all.missing) = (all.copied + result.copied, all.alreadyThere + result.alreadyThere, all.missing + result.missing)
+            before += set.names.count
+        }
+        return all
+    }
+}
+
 struct MediaBackupView: View {
     @Environment(\.managedObjectContext) private var context
-    @State private var names: [String] = []
+    @State private var sets: [MediaSet] = []
     @State private var size: Int64 = 0
     @State private var progress: MediaBackup.Progress?
     @State private var message: String?
@@ -207,18 +229,19 @@ struct MediaBackupView: View {
     @AppStorage(SettingsKey.lastMediaBackup) private var last = 0.0
 
     var body: some View {
-        let missing = names.filter { !DiaryFiles().has($0) }.count
+        let missing = sets.reduce(0) { $0 + $1.missing }, isEmpty = sets.allSatisfy(\.names.isEmpty)
         BrandForm {
             Section {
-                LabeledContent("In your diary", value: "\(names.count)")
+                LabeledContent("In your diary", value: "\(sets.first?.names.count ?? 0)")
+                LabeledContent("Books", value: "\(sets.last?.names.count ?? 0)")
                 LabeledContent("Size") { Text(size, format: .byteCount(style: .file)) }
                 if last > 0 { LabeledContent("Last backup") { Text(Date(timeIntervalSinceReferenceDate: last), format: .dateTime) } }
             }
             Section {
-                Button("Back up photos and voice notes", systemImage: "arrow.up.doc") {
+                Button("Back up these files", systemImage: "arrow.up.doc") {
                     if folderName == nil { isChoosingFolder = true } else { save() }
                 }
-                .disabled(names.isEmpty)
+                .disabled(isEmpty)
                 .fileImporter(isPresented: $isChoosingFolder, allowedContentTypes: [.folder]) { result in
                     do {
                         try BackupFolder().choose(result.get())
@@ -242,7 +265,7 @@ struct MediaBackupView: View {
             if let progress { Section { ProgressView(value: Double(progress.done), total: Double(max(1, progress.total))) { Text("\(progress.done) of \(progress.total)") } } }
             if let message { Section { Text(message) } }
         }
-        .navigationTitle("Photos and voice notes")
+        .navigationTitle("Photos, voice notes and PDFs")
         .navigationBarTitleDisplayMode(.inline)
         .disabled(progress != nil)
         .task { await load() }
@@ -255,13 +278,17 @@ struct MediaBackupView: View {
 
     private func load() async {
         let found = ((try? context.fetch(DiaryMediaRecord.fetchRequest())) ?? []).compactMap(\.fileName)
-        names = found
-        size = await Task.detached { DiaryFiles().size(found) }.value
+        let books = ((try? context.fetch(BookRecord.fetchRequest())) ?? []).compactMap(\.fileName)
+        let all = [MediaSet(files: DiaryFiles(), names: found), MediaSet(files: .books, names: books)]
+        sets = all
+        size = await Task.detached { all.reduce(0) { $0 + $1.files.size($1.names) } }.value
     }
 
     private func save() {
-        run { names, report in
-            let result = try BackupFolder().use { try MediaBackup().save(names, to: $0, password: BackupPassword.current, progress: report) }
+        run { sets, report in
+            let result = try BackupFolder().use { folder in
+                try MediaSet.each(sets, report) { try $0.save($1, to: folder, password: BackupPassword.current, progress: $2) }
+            }
             return "\(result.copied) copied, \(result.alreadyThere) already there." + (result.missing > 0 ? " \(result.missing) are not on this iPhone and could not be copied." : "")
         } finished: {
             last = Date().timeIntervalSinceReferenceDate
@@ -270,21 +297,21 @@ struct MediaBackupView: View {
 
     private func restore(with password: String?) {
         guard let source else { return }
-        run { names, report in
+        run { sets, report in
             let scoped = source.startAccessingSecurityScopedResource()
             defer { if scoped { source.stopAccessingSecurityScopedResource() } }
-            let result = try MediaBackup().restore(names, from: source, password: password, progress: report)
+            let result = try MediaSet.each(sets, report) { try $0.restore($1, from: source, password: password, progress: $2) }
             return "\(result.copied) brought back." + (result.missing > 0 ? " \(result.missing) were not in this folder." : "")
         } finished: {}
     }
 
-    private func run(_ work: @escaping @Sendable ([String], @escaping @Sendable (MediaBackup.Progress) -> Void) throws -> String, finished: @escaping () -> Void) {
-        let names = names
-        (progress, message) = (.init(done: 0, total: names.count), nil)
+    private func run(_ work: @escaping @Sendable ([MediaSet], @escaping @Sendable (MediaBackup.Progress) -> Void) throws -> String, finished: @escaping () -> Void) {
+        let sets = sets
+        (progress, message) = (.init(done: 0, total: sets.reduce(0) { $0 + $1.names.count }), nil)
         Task {
             do {
                 message = try await Task.detached {
-                    try work(names) { step in Task { @MainActor in if progress != nil { progress = step } } }
+                    try work(sets) { step in Task { @MainActor in if progress != nil { progress = step } } }
                 }.value
                 finished()
             } catch MediaBackup.MediaError.wrongPassword {

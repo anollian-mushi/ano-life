@@ -36,7 +36,7 @@ jobs:
           # each with about ten minutes of tests.
           GROUPS_LIST: |
             core: AnoLifeTests
-            screens-1: testDarkModeInEveryPalette testLendingMoney testPlanningAnActivityAndAGoal
+            screens-1: testDarkModeInEveryPalette testLendingMoney testPlanningAnActivityAndAGoal testReadingAndMarkingABook
             screens-2: testLightModeInEveryPalette testWritingANoteAndReviewingACard testRecordingAnExpense testTaskSurvivesRestart
             screens-3: testOpeningAnoDayAgainAndAgain testTickingAndUntickingATask testReminderAsksForPermissionAfterExplaining testSwitchingThemes testEveryTabOpens testHidingAQuoteAndJoiningCategories
             screens-4: testRatingAMovieAndVotingOnANight testFollowingASeries testChoosingATownForWeather testPrayerPracticeAndIntention testAskingAnoAI testWritingInTheDiary testAddingALearningPack testBackupScreenOpens

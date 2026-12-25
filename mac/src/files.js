@@ -1,5 +1,5 @@
 // Opening backups. Nothing leaves this Mac: the page has no permission to contact the internet.
-const FORMAT = 'com.anodomino.anolife.backup', NEWEST_FORMAT = 11, MEDIA_FOLDER = 'AnoLife Media', LINK_FOLDER = 'AnoLife Mac', FROM_PHONE = 'From iPhone.json', CHANGE_FORMAT = 'com.anodomino.anolife.mac-change';
+const FORMAT = 'com.anodomino.anolife.backup', NEWEST_FORMAT = 12, MEDIA_FOLDER = 'AnoLife Media', LINK_FOLDER = 'AnoLife Mac', FROM_PHONE = 'From iPhone.json', CHANGE_FORMAT = 'com.anodomino.anolife.mac-change';
 class Problem extends Error { constructor(kind, message) { super(message); this.kind = kind; } }
 
 // A small store of this browser, for the chosen folder and, if wanted, the password in a form that cannot be read out.

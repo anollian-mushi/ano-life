@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.13.0 (being tested)
+
+- Books in AnoMind: add your own PDFs, go on where you stopped, search, highlight in four colours, write notes, draw with marker and pen, bookmark pages.
+- My marks: everything you highlighted or wrote in a book, and one tap makes a note of it.
+- The backup of photos and voice notes now also holds your PDFs. Your marks are in the normal backup (format 12). The page for the Mac must be replaced.
+
 ## 0.12.0
 
 - Rate every episode of a series: stars, a few words and the day. The season shows your average.

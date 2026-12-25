@@ -75,6 +75,7 @@ struct MindView: View {
             }
             TileGrid {
                 LinkTile(title: "Diary", symbol: "book.closed") { DiaryView() }
+                LinkTile(title: "Books", symbol: "book") { ShelfView() }
                 LinkTile(title: "Notes", symbol: "note.text") { NoteListView() }
                 LinkTile(title: "Flashcards", symbol: "rectangle.on.rectangle") { CardListView() }
                 LinkTile(title: "Discover", symbol: "sparkle.magnifyingglass") { DiscoverView() }

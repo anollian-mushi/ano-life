@@ -1,8 +1,8 @@
 {
  "format": "com.anodomino.anolife.backup",
- "version": 11,
+ "version": 12,
  "createdAt": 819878700,
- "appVersion": "0.12.0",
+ "appVersion": "0.13.0",
  "settings": {
   "displayName": "Neema",
   "appearance": "system",
@@ -759,10 +759,73 @@
   "quizzes": [],
   "triviaAttempts": []
  },
+ "library": {
+  "books": [
+   {
+    "id": "00000000-0000-4000-8000-000000000081",
+    "title": "Biology, chapter 3",
+    "addedAt": 818845200,
+    "openedAt": 819864000,
+    "page": 40,
+    "pageCount": 212,
+    "marks": [
+     {
+      "id": "00000000-0000-4000-8000-000000000082",
+      "kind": "highlight",
+      "page": 40,
+      "color": 0,
+      "shape": [
+       0.1,
+       0.7,
+       0.8,
+       0.02
+      ],
+      "text": "Cells do not keep large amounts of it; they make it again and again.",
+      "note": "Learn this for the exam",
+      "createdAt": 819795600
+     },
+     {
+      "id": "00000000-0000-4000-8000-000000000083",
+      "kind": "pen",
+      "page": 40,
+      "color": 0,
+      "shape": [
+       0.2,
+       0.3,
+       0.4,
+       0.35
+      ],
+      "text": "",
+      "note": "",
+      "createdAt": 819795600
+     },
+     {
+      "id": "00000000-0000-4000-8000-000000000084",
+      "kind": "bookmark",
+      "page": 57,
+      "color": 0,
+      "shape": [],
+      "text": "",
+      "note": "",
+      "createdAt": 819795600
+     }
+    ]
+   },
+   {
+    "id": "00000000-0000-4000-8000-000000000085",
+    "title": "Swahili grammar",
+    "addedAt": 817290000,
+    "openedAt": 819622800,
+    "page": 60,
+    "pageCount": 98,
+    "marks": []
+   }
+  ]
+ },
  "cinema": {
   "movies": [
    {
-    "id": "00000000-0000-4000-8000-000000000081",
+    "id": "00000000-0000-4000-8000-000000000086",
     "tmdbID": -7,
     "title": "River Street",
     "year": 2018,
@@ -815,7 +878,7 @@
     "isFinished": false
    },
    {
-    "id": "00000000-0000-4000-8000-000000000082",
+    "id": "00000000-0000-4000-8000-000000000087",
     "tmdbID": -9,
     "title": "The Long Rains",
     "year": 2023,
@@ -834,7 +897,7 @@
     "isFinished": false
    },
    {
-    "id": "00000000-0000-4000-8000-000000000083",
+    "id": "00000000-0000-4000-8000-000000000088",
     "tmdbID": 1,
     "title": "The Lighthouse Keeper",
     "year": 2001,
@@ -845,7 +908,7 @@
     "viewings": []
    },
    {
-    "id": "00000000-0000-4000-8000-000000000084",
+    "id": "00000000-0000-4000-8000-000000000089",
     "tmdbID": 2,
     "title": "Two Rivers",
     "year": 2016,
@@ -856,7 +919,7 @@
     "viewings": []
    },
    {
-    "id": "00000000-0000-4000-8000-000000000085",
+    "id": "00000000-0000-4000-8000-000000000090",
     "tmdbID": 3,
     "title": "Midnight Market",
     "year": 2022,
@@ -867,7 +930,7 @@
     "viewings": []
    },
    {
-    "id": "00000000-0000-4000-8000-000000000086",
+    "id": "00000000-0000-4000-8000-000000000091",
     "tmdbID": 4,
     "title": "Paper Boats",
     "year": 2011,
@@ -878,7 +941,7 @@
     "viewings": []
    },
    {
-    "id": "00000000-0000-4000-8000-000000000088",
+    "id": "00000000-0000-4000-8000-000000000093",
     "tmdbID": 5,
     "title": "The Long Road Home",
     "year": 2009,
@@ -888,14 +951,14 @@
     "review": "Slow, and worth every minute.",
     "viewings": [
      {
-      "id": "00000000-0000-4000-8000-000000000087",
+      "id": "00000000-0000-4000-8000-000000000092",
       "date": 818845200
      }
     ],
     "stars": 5
    },
    {
-    "id": "00000000-0000-4000-8000-000000000090",
+    "id": "00000000-0000-4000-8000-000000000095",
     "tmdbID": 6,
     "title": "Salt and Honey",
     "year": 2019,
@@ -905,14 +968,14 @@
     "review": "",
     "viewings": [
      {
-      "id": "00000000-0000-4000-8000-000000000089",
+      "id": "00000000-0000-4000-8000-000000000094",
       "date": 817635600
      }
     ],
     "stars": 4
    },
    {
-    "id": "00000000-0000-4000-8000-000000000092",
+    "id": "00000000-0000-4000-8000-000000000097",
     "tmdbID": 8,
     "title": "North of Tomorrow",
     "year": 2024,
@@ -922,7 +985,7 @@
     "review": "",
     "viewings": [
      {
-      "id": "00000000-0000-4000-8000-000000000091",
+      "id": "00000000-0000-4000-8000-000000000096",
       "date": 816339600
      }
     ],
@@ -932,7 +995,7 @@
   "collections": [],
   "nights": [
    {
-    "id": "00000000-0000-4000-8000-000000000093",
+    "id": "00000000-0000-4000-8000-000000000098",
     "title": "Movie night",
     "date": 819910800,
     "reminds": true,
@@ -943,7 +1006,7 @@
  "faith": {
   "entries": [
    {
-    "id": "00000000-0000-4000-8000-000000000094",
+    "id": "00000000-0000-4000-8000-000000000099",
     "kind": "intention",
     "title": "For the exam of my sister",
     "text": "",
@@ -953,7 +1016,7 @@
   ],
   "practices": [
    {
-    "id": "00000000-0000-4000-8000-000000000095",
+    "id": "00000000-0000-4000-8000-000000000100",
     "title": "Morning prayer",
     "weekdays": 127,
     "reminderMinute": 390,
@@ -968,7 +1031,7 @@
     ]
    },
    {
-    "id": "00000000-0000-4000-8000-000000000096",
+    "id": "00000000-0000-4000-8000-000000000101",
     "title": "Read a chapter",
     "weekdays": 127,
     "reminderMinute": null,
@@ -981,7 +1044,7 @@
     ]
    },
    {
-    "id": "00000000-0000-4000-8000-000000000097",
+    "id": "00000000-0000-4000-8000-000000000102",
     "title": "Rosary",
     "weekdays": 34,
     "reminderMinute": 1200,
@@ -998,7 +1061,7 @@
  "diary": {
   "entries": [
    {
-    "id": "00000000-0000-4000-8000-000000000098",
+    "id": "00000000-0000-4000-8000-000000000103",
     "date": 819865200,
     "text": "The street was quiet and everything smelled of bread. We sat outside before anyone else was awake.",
     "prompt": "What was the first good thing today?",
@@ -1012,7 +1075,7 @@
     }
    },
    {
-    "id": "00000000-0000-4000-8000-000000000099",
+    "id": "00000000-0000-4000-8000-000000000104",
     "date": 819829200,
     "text": "Finished the last page of the report. Asha called, and we laughed about the goat again.",
     "prompt": "Which one mattered most?",
@@ -1021,7 +1084,7 @@
     "media": []
    },
    {
-    "id": "00000000-0000-4000-8000-000000000100",
+    "id": "00000000-0000-4000-8000-000000000105",
     "date": 819652800,
     "text": "Long day. The rain came just when the washing was dry.",
     "prompt": "",
@@ -1030,7 +1093,7 @@
     "media": []
    },
    {
-    "id": "00000000-0000-4000-8000-000000000101",
+    "id": "00000000-0000-4000-8000-000000000106",
     "date": 819573600,
     "text": "Ran five kilometres without stopping!",
     "prompt": "What surprised you?",
@@ -1039,7 +1102,7 @@
     "media": []
    },
    {
-    "id": "00000000-0000-4000-8000-000000000102",
+    "id": "00000000-0000-4000-8000-000000000107",
     "date": 819303600,
     "text": "Tea with grandmother. She told the story of the river.",
     "prompt": "Who did you listen to today?",
