@@ -115,6 +115,7 @@ final class AnoLifeUITests: XCTestCase {
         attachScreenshot(app, "book-eraser")
         app.buttons["Pen"].tap()
         XCTAssertFalse(app.buttons["Undo"].isEnabled, "Both strokes are gone")
+        attachScreenshot(app, "book-erased")
 
         app.buttons["My marks"].tap()
         XCTAssertTrue(app.buttons["Make a note of all marks"].waitForExistence(timeout: 5))
