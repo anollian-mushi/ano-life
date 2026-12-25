@@ -242,6 +242,11 @@ final class AnoLifeUITests: XCTestCase {
         app.launchEnvironment = ["uiTestAnswers": String(decoding: try JSONEncoder().encode(nothing), as: UTF8.self)]
         app.launch()
         app.buttons["tab-AnoCinema"].tap()
+        app.buttons["AnoCinema settings"].tap()
+        XCTAssertTrue(app.staticTexts["Privacy"].waitForExistence(timeout: 5))
+        app.swipeUp()
+        attachScreenshot(app, "cinema-settings")
+        app.navigationBars.buttons["Back"].tap()
         let field = app.searchFields.firstMatch
         XCTAssertTrue(field.waitForExistence(timeout: 10))
         field.tap()

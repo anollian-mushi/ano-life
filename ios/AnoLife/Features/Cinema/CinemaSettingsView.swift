@@ -49,6 +49,7 @@ struct CinemaSettingsView: View {
             }
             Section { TMDBNotice() }
         }
+        .onAppear { hasKey = TMDBKey.current != nil }
         .navigationTitle("AnoCinema settings")
         .navigationBarTitleDisplayMode(.inline)
         .confirmationDialog("Remove the key?", isPresented: $isRemoving, titleVisibility: .visible) {
