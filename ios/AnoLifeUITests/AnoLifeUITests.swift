@@ -111,7 +111,10 @@ final class AnoLifeUITests: XCTestCase {
         draw(CGVector(dx: 0.15, dy: 0.4), CGVector(dx: 0.8, dy: 0.4))
         attachScreenshot(app, "book-draw")
         app.buttons["Eraser"].tap()
+        for y in [0.4, 0.475] { app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: y)).tap() }
         attachScreenshot(app, "book-eraser")
+        app.buttons["Pen"].tap()
+        XCTAssertFalse(app.buttons["Undo"].isEnabled, "Both strokes are gone")
 
         app.buttons["My marks"].tap()
         XCTAssertTrue(app.buttons["Make a note of all marks"].waitForExistence(timeout: 5))
