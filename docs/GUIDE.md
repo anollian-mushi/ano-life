@@ -1,12 +1,47 @@
 # AnoLife: your guide
 
-Everything you need to install, update, protect and repair AnoLife. Written for version 0.8.0.
+Everything you need to use, install, update, protect and repair AnoLife. Written for version 0.10.0.
+
+To change the app itself or to make a new app file, see [your handbook](HANDBOOK.md).
 
 ## The three rules
 
 1. **Never delete AnoLife to fix or update it.** Deleting the app deletes your data.
 2. **Always install with the same Apple ID.** With another one, iOS adds a second, empty AnoLife.
 3. **Make a backup every week,** and before every update.
+
+## How to use each part
+
+The bar at the bottom has five tabs. Settings are behind the gear on Home. The sparkle button opens AnoAI everywhere.
+
+**Home.** A word for the day and your prayers are at the top. Below are four quick buttons: diary, note, task, expense. Then come cards with today, tasks, goals, money
+and more. Hide or move the cards in Settings → Home screen.
+
+**AnoDay.** Tap a day in the week, or the big weekday for a calendar. Swipe the week for another one.
+- *Plan* shows activities and tasks in the order of the clock. **+** adds an activity.
+- *Tasks* shows everything that is open. **+** adds a task, with a day, a reminder, a category and repetition. Swipe a task to delete it.
+- *Goals* have milestones that you tick off.
+
+**AnoFunds.** The big **+** adds an expense or income. The large number is what you have, from what you recorded, not from your bank. The arrows beside the month show
+other months. The tiles open transactions, budgets, loans, savings goals, repeating payments, investments, reports and the simulator. A repeating payment is recorded only
+when you tap **Record**.
+
+**AnoMind.** The card at the top is the next flashcard. After you turn it over, say how well you knew it: Again, Hard, Good or Easy. That decides when it comes back. **Discover** has
+ready packs, trivia, the article of the day and import of Anki decks. Also here: notes, subjects and quizzes.
+
+**AnoCinema.** One search finds movies, series and people.
+- *Movies:* Watchlist, Watched, Favourite, stars and a review. Behind **•••**: collections and movie nights.
+- *Series:* the page says which episode is next. Tap **Watched**, or open a season and tick episodes. If you skip some, it asks whether you saw them. **Continue watching** on the
+  first page shows where you stopped. To put a series aside: ••• → Stop watching for now.
+- *Roulette* chooses a movie for you. *Movie nights* let friends vote on one iPhone, with a reminder one hour before.
+
+**AnoDiary.** Write from Home, read in AnoMind → Diary. One line, a photo or a voice note is enough. It opens with Face ID. If you want, it asks one question each evening, only on days
+without an entry.
+
+**AnoFaith.** Practices with days and a reminder, intentions, journal, reflections and reading. Hold a practice to delete it.
+
+**AnoAI.** Choose what you want help with, then ask. It sees only what you attach, and you can read that before you send it. The conversation is gone when you close it; answers can be saved as
+notes.
 
 ## Install or update
 
@@ -38,7 +73,7 @@ backup is a new file, so older ones stay.
 - **After a backup,** open the Files app and look for the file. AnoLife cannot see whether iCloud has finished
   uploading it.
 
-**In the backup:** tasks, plans, goals, money, loans, notes, flashcards, movies, AnoFaith, the words of
+**In the backup:** tasks, plans, goals, money, loans, notes, flashcards, movies, series with their episodes, AnoFaith, the words of
 your diary, your name, theme, colours, currency and Home layout.
 
 **The diary's photos, videos and voice notes have their own backup:** Settings → Backup and restore → **Photos and
@@ -60,7 +95,8 @@ Restoring replaces everything in the app. If it was the wrong file, tap **Undo l
 
 | | Where |
 |---|---|
-| Movies | AnoCinema → sliders icon → enter your TMDB key. Rate at least 3 movies to get suggestions |
+| Movies and series | AnoCinema → sliders icon → enter your TMDB key. Rate at least 3 to get suggestions |
+| Your own window | Settings → **Your name**. The stained glass on Home is made from its letters |
 | Weather | Home → **Weather** beside the greeting → choose your town |
 | Prayer | Top of Home. Tap a practice to tick it, or **AnoFaith** to open everything. Switch it off in Settings → AnoFaith |
 | Colours | Settings → **Colours** for the set, and Light, Dark or System above it |
@@ -116,6 +152,9 @@ Never send your AI keys or access code to anyone.
 | Widget says "Open AnoLife to set up this widget" | Open AnoLife once. If it stays, Sideloadly removed the widget's access; look at Settings → Widgets |
 | No reminders | Settings → Reminders in AnoLife, then iPhone Settings → Notifications → AnoLife |
 | No movies | Check the internet, then the TMDB key in AnoCinema's settings |
+| A movie or series is not found | Try its original title. TMDB has most, but not everything |
+| Widgets look old after an update | Open AnoLife once and wait a minute. If needed, remove the widget and add it again |
+| The diary does not open | It needs Face ID, Touch ID or the iPhone's passcode. Try the passcode |
 | AnoAI "did not accept the access code" | Make a new code on the VPS and enter it again |
 | AnoAI "can't be reached" | Open the health address above in Safari. If that fails too, the VPS or its firewall is the problem |
 | "Your data could not be opened" | Do not delete the app. Your data has been left untouched. Ask for help and say what you did just before |

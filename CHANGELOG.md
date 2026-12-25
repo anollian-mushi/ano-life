@@ -1,5 +1,10 @@
 # Changelog
 
+## Not in the app yet
+
+- Make IPA: one button on GitHub that builds the app file, checks what is inside and runs the tests.
+- Documents for the owner and for AI assistants: AGENTS.md, handbook, map of the code, recipes, lessons, testing, open wishes.
+
 ## 0.10.0
 
 - TV series in AnoCinema: search finds movies, series and people; watchlist, rating, review, favourites, collections and movie
