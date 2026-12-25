@@ -83,20 +83,18 @@ struct TicketView: View {
         .shadow(color: Color(rgb: 0x1E000F).opacity(0.45), radius: 15, y: 12)
     }
 
+    /// Without words the stars are larger, and the genres fill the place.
     private var opinion: some View {
         VStack(alignment: .leading, spacing: 14) {
             if let stars = ticket.stars {
-                HStack(spacing: 8) {
+                let size: CGFloat = ticket.words.isEmpty ? 54 : 36
+                HStack(spacing: size / 4) {
                     ForEach(1...5, id: \.self) { Image(systemName: "star.fill").foregroundStyle($0 <= stars ? Color(rgb: 0xC98412) : Self.ink.opacity(0.16)) }
-                    if let average = ticket.average { Text(average).font(.system(size: 19, weight: .semibold)).padding(.leading, 6) }
                 }
-                .font(.system(size: 36))
+                .font(.system(size: size))
+                if let average = ticket.average { Text(average).font(.system(size: 20, weight: .semibold)) }
             }
-            if !ticket.words.isEmpty {
-                Text(ticket.words).font(.custom("GrenzeGotisch-Medium", fixedSize: 34)).minimumScaleFactor(0.5).truncationMode(.tail)
-            } else if ticket.stars == nil {
-                Text(ticket.genres).font(.custom("GrenzeGotisch-Medium", fixedSize: 34))
-            }
+            Text(ticket.words.isEmpty ? ticket.genres : ticket.words).font(.custom("GrenzeGotisch-Medium", fixedSize: 34)).minimumScaleFactor(0.5).truncationMode(.tail)
         }
         .foregroundStyle(Self.ink)
         .frame(maxWidth: .infinity, maxHeight: Self.size.height - 342 - Self.stub - 20, alignment: .topLeading)

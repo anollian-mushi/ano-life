@@ -34,7 +34,7 @@ Where to find what. Paths are under `ios/`. When you add, move or delete a file,
 | `MovieTaste.swift` | Suggestions from the owner's own ratings, and votes on a movie night |
 | `Diary.swift` | Moods, the questions of the diary, its evening reminder |
 | `Faith.swift` | Practices and their days |
-| `Quotes.swift`, `QuoteTexts.swift` | Quote of the day, and all quotations |
+| `Quotes.swift`, `QuoteTexts.swift` | Quote of the day, and all quotations. Hiding them: `HiddenQuotes.swift`, `QuoteMenu.swift` |
 | `Weather.swift` | Open-Meteo |
 | `Assistant.swift` | What is sent to AnoAI's server and how its answers are read |
 | `Backup.swift`, `Backup<Section>.swift` | The format of backup files, version by version |
@@ -66,13 +66,13 @@ Each folder in `AnoLife/Features/` has views, and a **store** that does all writ
 | Folder | Section | Store | Main view |
 |---|---|---|---|
 | `Dashboard` | Home | | `DashboardView`, top in `Faith/FaithView.swift` (`HomeHeader`) |
-| `Planner` | AnoDay, plan | `ActivityStore` | `MyDayView`, `PlanView` |
+| `Planner` | AnoDay, plan | `ActivityStore`, `CategoryStore` | `MyDayView`, `PlanView`, `CategoriesView` |
 | `Tasks` | AnoDay, tasks | `TaskStore` | `TaskListView` |
 | `Goals` | AnoDay, goals | `GoalStore` | `GoalListView` |
 | `Finance` | AnoFunds | `MoneyStore` | `MoneyView` |
 | `Mind` | AnoMind | `MindStore` | `MindView` |
 | `Mind/Discover` | Packs, trivia, article, import | `DiscoverStore` | `DiscoverView` |
-| `Cinema` | AnoCinema | `CinemaStore` | `CinemaView`; one movie or series: `MovieDetailView`, `SeriesViews` |
+| `Cinema` | AnoCinema | `CinemaStore` | `CinemaView`; one movie or series: `MovieDetailView`, `SeriesViews`, `EpisodeSheet`; the picture to share: `ShareTicket` |
 | `Diary` | AnoDiary | `DiaryStore`, files in `DiaryFiles` | `DiaryView`, `DiaryEditorView` |
 | `Faith` | AnoFaith | `FaithStore` | `FaithView` |
 | `Assistant` | AnoAI | `AssistantService` | `AssistantView` |
