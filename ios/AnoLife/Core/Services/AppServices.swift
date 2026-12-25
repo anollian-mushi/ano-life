@@ -1,5 +1,6 @@
 import AnoCore
 import CoreData
+import UIKit
 import UserNotifications
 import WidgetKit
 
@@ -9,6 +10,11 @@ final class AppServices: NSObject, ObservableObject {
     /// Set when a notification or widget asks for AnoDay.
     @Published var wantsMyDay = false
     @Published var wantsDiary = false
+    /// Shown for a moment after something came from the Mac.
+    @Published var macNews: String?
+    @Published private(set) var macLinkMessage: String?
+    @Published private(set) var macLinkDate: Date?
+    @Published private(set) var isTalkingToMac = false
 
     private let context: NSManagedObjectContext
     private let exchange: WidgetExchange?
@@ -44,6 +50,77 @@ final class AppServices: NSObject, ObservableObject {
         recordWidgetCompletions()
         // iOS settings may have changed meanwhile, so reminders are scheduled again.
         refresh(reschedulingReminders: true)
+        Task { await syncWithMac() }
+    }
+
+    func wentToBackground() {
+        guard defaults.bool(forKey: SettingsKey.macLink) else { return }
+        // iOS gives a few seconds more to finish.
+        var time = UIBackgroundTaskIdentifier.invalid
+        let finish = {
+            UIApplication.shared.endBackgroundTask(time)
+            time = .invalid
+        }
+        time = UIApplication.shared.beginBackgroundTask(expirationHandler: finish)
+        Task {
+            while isTalkingToMac { try? await Task.sleep(for: .milliseconds(100)) }
+            await syncWithMac()
+            finish()
+        }
+    }
+
+    // MARK: The Mac
+
+    /// Takes over what was written on the Mac, and gives it the newest state. Does nothing unless switched on.
+    func syncWithMac(folder: BackupFolder = BackupFolder(), password: String? = BackupPassword.current) async {
+        guard defaults.bool(forKey: SettingsKey.macLink), !isTalkingToMac else { return }
+        isTalkingToMac = true
+        defer { isTalkingToMac = false }
+        let link = MacLink(password: password)
+        do {
+            let found = try await Task.detached { try folder.use { try link.look(in: $0) } }.value
+            let inbox = MacInbox(context: context, defaults: defaults)
+            var done: [String] = [], refused = found.unusable, count = 0
+            for (name, change) in found.changes {
+                do {
+                    if try inbox.take(change) { count += 1 }
+                    done.append(name)
+                } catch {
+                    refused.append(name)
+                }
+            }
+            let document = try BackupService(context: context, defaults: defaults).makeDocument(), last = defaults.string(forKey: SettingsKey.macSnapshotMark)
+            // The new state goes out before the changes are removed, so on the Mac nothing disappears in between.
+            let mark = try await Task.detached { [done, refused] in
+                try folder.use { url in
+                    let mark = try link.share(document, in: url, last: last)
+                    link.remove(done, in: url)
+                    link.setAside(refused, in: url)
+                    return mark
+                }
+            }.value
+            if let mark { defaults.set(mark, forKey: SettingsKey.macSnapshotMark) }
+            macLinkDate = Date()
+            macLinkMessage = Self.describe(count: count, refused: refused.count, found: found)
+            if count > 0 { macNews = count == 1 ? "1 thing from your Mac" : "\(count) things from your Mac" }
+        } catch {
+            macLinkMessage = "The backup folder can't be opened. Choose it again on the page before this one."
+        }
+    }
+
+    private static func describe(count: Int, refused: Int, found: MacLink.Found) -> String? {
+        var lines = count > 0 ? [count == 1 ? "1 thing was taken over." : "\(count) things were taken over."] : []
+        if found.waiting > 0 { lines.append("Something is still on its way through iCloud. Look again in a minute.") }
+        if found.locked > 0 { lines.append("Something was written on the Mac with another password. Open the page there again and type your backup password.") }
+        if refused > 0 { lines.append("Something could not be used. It stays in the folder “\(MacLink.folderName)”, and its name begins with “\(MacLink.refusedPrefix)”.") }
+        return lines.isEmpty ? nil : lines.joined(separator: " ")
+    }
+
+    /// Nothing of the user's stays in the folder when the link is switched off, apart from the normal backups.
+    func stopSharingWithMac(folder: BackupFolder = BackupFolder()) async {
+        defaults.removeObject(forKey: SettingsKey.macSnapshotMark)
+        (macLinkMessage, macLinkDate) = (nil, nil)
+        await Task.detached { try? folder.use { MacLink().removeSnapshot(in: $0) } }.value
     }
 
     /// Moves completions tapped in widgets into the database.

@@ -22,12 +22,15 @@ enum BackupLock {
     }
 
     static func unlock(_ file: LockedBackup, password: String) throws -> BackupDocument {
-        let key = try key(password: password, salt: file.salt, rounds: file.rounds)
+        try BackupDocument.decode(open(file, key: key(password: password, salt: file.salt, rounds: file.rounds)))
+    }
+
+    static func open(_ file: LockedBackup, key: SymmetricKey) throws -> Data {
         guard let box = try? AES.GCM.SealedBox(combined: file.sealed), let data = try? AES.GCM.open(box, using: key) else {
             // A changed file and a wrong password look the same.
             throw LockError.wrongPassword
         }
-        return try BackupDocument.decode(data)
+        return data
     }
 
     static func key(password: String, salt: Data, rounds: Int) throws -> SymmetricKey {

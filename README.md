@@ -15,7 +15,7 @@
 
 ## Status
 
-Version 0.10.0, in daily use by its owner. Next is writing on the Mac, see [open wishes](docs/ROADMAP.md).
+Version 0.10.0 is in daily use by its owner. Version 0.11.0, with writing from the Mac, is being tested. See [open wishes](docs/ROADMAP.md).
 
 | Area | State |
 |---|---|
@@ -31,7 +31,7 @@ Version 0.10.0, in daily use by its owner. Next is writing on the Mac, see [open
 | Backup to iCloud Drive, password, restore; separate media backup | Backup and restore confirmed on an iPhone; media backup not reported yet |
 | AnoAI in the app and its server (`backend/`) | Server runs and answers; use from the app not reported yet |
 | Live syncing through iCloud | Not built: needs the paid Apple Developer Program |
-| Page for the Mac, reading backups from iCloud Drive | Built and tested with invented data; not tried on a Mac yet |
+| Page for the Mac: reads everything, writes tasks, plans, notes, diary, expenses and income | Built and tested with invented data; not tried on a Mac yet |
 
 "In use" means built, covered by tests and on the owner's iPhone.
 
