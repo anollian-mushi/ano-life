@@ -58,7 +58,8 @@ jobs:
   build:
     needs: plan
     runs-on: macos-26-intel
-    timeout-minutes: 40
+    # Usually 6 minutes, but a slow Mac was not ready after 40.
+    timeout-minutes: 70
     env:
       DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
     steps:
