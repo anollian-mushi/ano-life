@@ -41,7 +41,7 @@ const stars = n => h('span.stars', { role: 'img', 'aria-label': `${n} of 5 stars
 
 const VIEWS = {
   home({ doc, now }) {
-    const quote = quoteOfTheDay(now), code = doc.settings.currency || 'TZS', r = moneyReport(doc, code, now), items = dayItems(doc, now), hour = now.getHours(), name = doc.settings.displayName;
+    const quote = quoteOfTheDay(now, QUOTES, doc.settings.hiddenQuotes), code = doc.settings.currency || 'TZS', r = moneyReport(doc, code, now), items = dayItems(doc, now), hour = now.getHours(), name = doc.settings.displayName;
     const hello = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening', practices = doc.faith.practices.filter(p => p.weekdays >> now.getDay() & 1), entry = [...doc.diary.entries].sort(by(e => e.date, true))[0];
     const going = doc.cinema.movies.filter(isGoingOn).sort(by(lastSeen, true)), due = dueCards(doc, now), left = items.filter(i => !i.done).length, last = r.months.at(-1), late = doc.tasks.filter(t => !t.isCompleted && t.dueDate != null && startOfDay(toDate(t.dueDate)) < startOfDay(now));
     return [hero('home', 430, h('div.hello', {}, h('b', {}, name ? `${hello}, ${name}` : hello), h('span', {}, longDay(now))), h('blockquote', { class: quote[0].length > 150 ? 'long' : null }, quote[0]), h('cite', {}, quote[1]),
@@ -124,7 +124,7 @@ const VIEWS = {
           h('p.quiet', {}, `${plural(all.length, 'moment')} kept`), h('button.more', { on: { click: () => set({ diaryAll: !state.diaryAll, limit: 60 }) } }, state.diaryAll ? 'Show one month' : 'Show all of them')))];
   },
   faith({ doc, now }) {
-    const verse = quoteOfTheDay(now, SCRIPTURE), p = state.palette, names = { intention: 'Intentions', journal: 'Journal', reflection: 'Reflections', reading: 'Reading' };
+    const verse = quoteOfTheDay(now, SCRIPTURE, doc.settings.hiddenQuotes), p = state.palette, names = { intention: 'Intentions', journal: 'Journal', reflection: 'Reflections', reading: 'Reading' };
     return [hero('faith', 430, h('blockquote', { class: verse[0].length > 150 ? 'long' : null }, verse[0]), h('cite', {}, verse[1])), h('div.faith', {}, h('section', {}, title('My practices'), doc.faith.practices.length ? null : quiet('No practices yet.'), doc.faith.practices.map(x => h('div.practice', {}, h('b', {}, x.title), h('small', {}, [x.weekdays === 127 ? 'Every day' : ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].filter((_, i) => x.weekdays >> i & 1).join(', '), x.reminderMinute != null && `${String(Math.floor(x.reminderMinute / 60)).padStart(2, '0')}:${String(x.reminderMinute % 60).padStart(2, '0')}`].filter(Boolean).join(', ')),
           h('div.windows', { role: 'img', 'aria-label': `Done on ${[-6, -5, -4, -3, -2, -1, 0].filter(n => x.doneDays.some(v => sameDay(toDate(v), addDays(now, n)))).length} of the last 7 days` }, [-6, -5, -4, -3, -2, -1, 0].map((n, i) => { const d = addDays(now, n), done = x.doneDays.some(v => sameDay(toDate(v), d)); return h('span', {}, h('i', { style: { background: done ? hex(p.glass[[1, 4, 5, 8, 2, 6, 10][i]]) : null } }), h('small', {}, fmt(d, { weekday: 'narrow' }))); })))),
         quiet('Douay-Rheims Bible. It does not replace the Church’s own prayer books and calendar.')),
@@ -134,7 +134,7 @@ const VIEWS = {
 function movieDialog(m) {
   const seasons = {}; for (const e of m.episodes || []) (seasons[e.season] ||= []).push(e.number);
   return h('dialog', { 'aria-label': m.title, on: { close: () => set({ movie: null }), click: e => e.target.tagName === 'DIALOG' && e.target.close() } }, h('div.sheet', {}, poster(m), h('div', {}, h('h2', {}, m.title), h('small', {}, [isSeries(m) ? 'Series' : 'Movie', m.year].filter(Boolean).join(', ')), m.stars ? stars(m.stars) : null, paragraphs(m.review || ''),
-    Object.entries(seasons).sort((a, b) => a[0] - b[0]).map(([s, l]) => h('p', {}, h('b', {}, s === '0' ? 'Specials' : `Season ${s}`), ' ', l.sort((a, b) => a - b).join(', '))), m.viewings.length ? h('p', {}, h('b', {}, 'Watched '), [...m.viewings].sort(by(v => v.date, true)).map(v => shortDay(toDate(v.date))).join(', ')) : null, h('small', {}, [m.isWatchlisted && 'On your watchlist', m.isFavourite && 'Favourite', m.isPaused && 'Paused'].filter(Boolean).join(', '))), button('Close', 'close', e => e.target.closest('dialog').close())));
+    Object.entries(seasons).sort((a, b) => a[0] - b[0]).map(([s, l]) => h('p', {}, h('b', {}, s === '0' ? 'Specials' : `Season ${s}`), ' ', l.sort((a, b) => a - b).join(', '))), (m.episodes || []).filter(e => e.stars || e.note).sort((a, b) => a.season - b.season || a.number - b.number).map(e => h('p.rated', {}, h('b', {}, e.season ? `Season ${e.season}, episode ${e.number}` : `Special ${e.number}`), e.stars ? stars(e.stars) : null, e.note ? h('span', {}, e.note) : null)), m.viewings.length ? h('p', {}, h('b', {}, 'Watched '), [...m.viewings].sort(by(v => v.date, true)).map(v => shortDay(toDate(v.date))).join(', ')) : null, h('small', {}, [m.isWatchlisted && 'On your watchlist', m.isFavourite && 'Favourite', m.isPaused && 'Paused'].filter(Boolean).join(', '))), button('Close', 'close', e => e.target.closest('dialog').close())));
 }
 function searchView() {
   const found = searchAll(state.doc, state.query);

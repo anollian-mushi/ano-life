@@ -38,6 +38,8 @@ struct SettingsView: View {
                 NavigationLink("Home screen") { DashboardSettingsView() }
                 NavigationLink("Reminders") { ReminderSettingsView() }
                 NavigationLink("Widgets") { WidgetStatusView() }
+                NavigationLink("Categories") { CategoriesView() }
+                NavigationLink("Hidden quotes") { HiddenQuotesView() }
                 NavigationLink("Weather") { WeatherView() }
                 NavigationLink("AnoCinema") { CinemaSettingsView() }
                 NavigationLink("AnoFaith") { FaithSettingsView() }

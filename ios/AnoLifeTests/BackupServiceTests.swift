@@ -72,6 +72,7 @@ final class BackupServiceTests: XCTestCase {
         try cinema.set(film, in: cinema.save(nil, title: "Classics"), true)
         let show = Movie(id: -7, title: "Seven, the series", releaseDate: "2018-01-01")
         try cinema.setEpisodes(show, [EpisodeKey(1, 1), EpisodeKey(1, 2)], true)
+        try cinema.setOpinion(show, EpisodeKey(1, 2), stars: 5, note: "The best", on: Date())
         try cinema.setPaused(show, true)
         let night = try cinema.save(nil, title: "Friday", date: Date(), reminds: true)
         try cinema.add(film, to: night)
@@ -83,6 +84,7 @@ final class BackupServiceTests: XCTestCase {
         try faith.toggle(practice, on: Date())
         defaults.set(false, forKey: SettingsKey.faithEnabled)
         defaults.set("zanzibar", forKey: SettingsKey.palette)
+        defaults.set(HiddenQuotes(["One", "Two"]).storedValue, forKey: SettingsKey.hiddenQuotes)
         let diary = DiaryStore(context: context, files: DiaryFiles(directory: directory.appending(path: "diary")))
         let photo = DiaryAttachment(id: UUID(), kind: .photo, fileExtension: "jpg")
         let entry = try diary.save(nil, .init(text: "A good day", prompt: "How was it?", mood: .good, place: .init(name: "Dodoma", latitude: -6.2, longitude: 35.7), media: [photo]))
@@ -103,6 +105,8 @@ final class BackupServiceTests: XCTestCase {
         try diary.delete(entry)
         defaults.set(true, forKey: SettingsKey.faithEnabled)
         defaults.set("Other", forKey: SettingsKey.displayName)
+        defaults.removeObject(forKey: SettingsKey.hiddenQuotes)
+        try cinema.setEpisodes(show, [EpisodeKey(1, 2)], false)
 
         try service.restore(BackupFile.read(file))
 
@@ -110,6 +114,8 @@ final class BackupServiceTests: XCTestCase {
         XCTAssertEqual(Set(restored.tasks.map(\.id)), Set(original.tasks.map(\.id)))
         for task in original.tasks { XCTAssertTrue(restored.tasks.contains(task)) }
         XCTAssertEqual(restored.settings, original.settings)
+        XCTAssertEqual(original.settings.hiddenQuotes, ["One", "Two"])
+        XCTAssertEqual(original.cinema.movies.first?.episodes?.compactMap(\.stars), [5])
         XCTAssertEqual(restored.activities, original.activities)
         XCTAssertEqual(restored.goals, original.goals)
         XCTAssertEqual(restored.money.transactions, original.money.transactions)

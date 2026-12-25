@@ -12,8 +12,8 @@ function demoDocument(now) {
   const months = [[-150, 1180000, 870000], [-120, 1180000, 940000], [-90, 1250000, 760000], [-60, 1250000, 905000], [-30, 1310000, 1010000]];
   const subject = id();
   return {
-    format: 'com.anodomino.anolife.backup', version: 10, createdAt: now.getTime() / 1000 - 978307200 - 900, appVersion: '0.10.0',
-    settings: { displayName: 'Neema', appearance: 'system', currency: 'TZS', palette: 'domino' },
+    format: 'com.anodomino.anolife.backup', version: 11, createdAt: now.getTime() / 1000 - 978307200 - 900, appVersion: '0.12.0',
+    settings: { displayName: 'Neema', appearance: 'system', currency: 'TZS', palette: 'domino', hiddenQuotes: [quoteOfTheDay(addDays(now, 1))[0]] },
     tasks: [task('Send the quarterly report', 0, { priority: 2, reminderAt: at(0, 16, 30) }), task('Buy a birthday gift for Asha', 1), task('Renew the library card', -1), task('Water the garden', 0, { recurrence: 'daily/1' }),
       task('Book the bus to Iringa', 3), task('Read chapter four', null), task('Pay the electricity', 0, { isCompleted: true, completedAt: at(0, 8) })],
     activities: [act('Morning run', -4, 6, 30, 45, 'Health'), act('Team meeting', -4, 9, 0, 60, 'Work'), act('Swahili lesson', -3, 17, 0, 60, 'Study'), act('Choir practice', -2, 18, 30, 90, 'Church'), act('Dentist', -1, 10, 0, 45, 'Health'),
@@ -32,7 +32,7 @@ function demoDocument(now) {
         note('Ideas for the garden', 'Beans beside the wall. Move the tomatoes, they need more sun.', 'Home', -2), note('What makes a good question', 'It is short, it is open, and I do not know the answer yet.', 'Work', -5), note('Packing list for Iringa', 'Jacket, charger, the book for Asha.', 'Travel', -7)],
       cards: ['Mitochondrion|The part of a cell that releases energy', 'Reluctant|Not willing at first', 'Osmosis|Water moving through a membrane'].map(x => ({ id: id(), front: x.split('|')[0], back: x.split('|')[1], streak: 1, interval: 1, ease: 2500, dueAt: at(0, 1), subject, reviews: [{ id: id(), date: at(-1), rating: 2 }] })),
       quizzes: [], triviaAttempts: [] },
-    cinema: { movies: [movie(-7, 'River Street', 2018, { episodes: [[1, 1], [1, 2], [1, 3], [2, 1], [2, 2], [2, 3], [2, 4]].map(([season, number]) => ({ season, number, date: at(-1) })), isFinished: false }),
+    cinema: { movies: [movie(-7, 'River Street', 2018, { episodes: [[1, 1], [1, 2], [1, 3], [2, 1], [2, 2], [2, 3], [2, 4]].map(([season, number]) => ({ season, number, date: at(-1), ...(season === 2 && number < 4 ? { stars: number === 2 ? 5 : 4 } : {}), ...(season === 2 && number === 2 ? { note: 'The best one yet' } : {}) })), isFinished: false }),
         movie(-9, 'The Long Rains', 2023, { episodes: [{ season: 1, number: 1, date: at(-6) }], isFinished: false }), movie(1, 'The Lighthouse Keeper', 2001, { isWatchlisted: true }), movie(2, 'Two Rivers', 2016, { isWatchlisted: true }),
         movie(3, 'Midnight Market', 2022, { isWatchlisted: true }), movie(4, 'Paper Boats', 2011, { isWatchlisted: true, isFavourite: true }), movie(5, 'The Long Road Home', 2009, { stars: 5, isFavourite: true, viewings: [{ id: id(), date: at(-12) }], review: 'Slow, and worth every minute.' }),
         movie(6, 'Salt and Honey', 2019, { stars: 4, viewings: [{ id: id(), date: at(-26) }] }), movie(8, 'North of Tomorrow', 2024, { stars: 3, viewings: [{ id: id(), date: at(-41) }] })],

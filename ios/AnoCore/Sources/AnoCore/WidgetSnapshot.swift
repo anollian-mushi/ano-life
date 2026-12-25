@@ -146,9 +146,12 @@ public struct WidgetSnapshot: Codable, Equatable, Sendable {
     public var diaryDays: [Date]?
     /// The chosen set of colours.
     public var palette: String?
+    public var hiddenQuotes: [String]?
 
     public init(openTasks: [Item], completions: [Date], events: [Event]? = nil, finance: Finance? = nil, learning: Learning? = nil,
-                cinema: Cinema? = nil, reminders: [Reminder]? = nil, weather: WeatherReport? = nil, diaryDays: [Date]? = nil, palette: String? = nil) {
+                cinema: Cinema? = nil, reminders: [Reminder]? = nil, weather: WeatherReport? = nil, diaryDays: [Date]? = nil, palette: String? = nil,
+                hiddenQuotes: [String]? = nil) {
+        self.hiddenQuotes = hiddenQuotes
         self.diaryDays = diaryDays
         self.palette = palette
         self.reminders = reminders

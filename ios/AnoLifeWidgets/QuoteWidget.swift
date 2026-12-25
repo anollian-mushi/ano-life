@@ -60,7 +60,8 @@ private struct QuoteWidgetContent: View {
 
     var body: some View {
         let isOnLockScreen = family == .accessoryRectangular
-        QuoteWidgetView(quote: .ofTheDay(entry.topic, on: entry.date, maximumLength: isOnLockScreen ? Quote.lockScreenLength : family == .systemSmall ? Quote.smallWidgetLength : .max),
+        QuoteWidgetView(quote: .ofTheDay(entry.topic, on: entry.date, maximumLength: isOnLockScreen ? Quote.lockScreenLength : family == .systemSmall ? Quote.smallWidgetLength : .max,
+                                         hiding: Set(SharedContainer.exchange?.snapshot()?.hiddenQuotes ?? [])),
                         isOnLockScreen: isOnLockScreen, isLarge: family == .systemMedium)
     }
 }

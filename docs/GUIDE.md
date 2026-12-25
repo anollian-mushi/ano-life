@@ -16,10 +16,12 @@ The bar at the bottom has five tabs. Settings are behind the gear on Home. The s
 
 **Home.** A word for the day and your prayers are at the top. Below are four quick buttons: diary, note, task, expense. Then come cards with today, tasks, goals, money
 and more. Hide or move the cards in Settings → Home screen.
+Hold your finger on the quote to share it, copy it or never see it again. **Settings → Hidden quotes** brings it back.
 
 **AnoDay.** Tap a day in the week, or the big weekday for a calendar. Swipe the week for another one.
 - *Plan* shows activities and tasks in the order of the clock. **+** adds an activity.
 - *Tasks* shows everything that is open. **+** adds a task, with a day, a reminder, a category and repetition. Swipe a task to delete it.
+- *Categories:* **Settings → Categories** changes a name everywhere at once. With the name of another category, the two become one.
 - *Goals* have milestones that you tick off.
 
 **AnoFunds.** The big **+** adds an expense or income. The large number is what you have, from what you recorded, not from your bank. The arrows beside the month show
@@ -31,8 +33,9 @@ ready packs, trivia, the article of the day and import of Anki decks. Also here:
 
 **AnoCinema.** One search finds movies, series and people.
 - *Movies:* Watchlist, Watched, Favourite, stars and a review. Behind **•••**: collections and movie nights.
-- *Series:* the page says which episode is next. Tap **Watched**, or open a season and tick episodes. If you skip some, it asks whether you saw them. **Continue watching** on the
+- *Series:* the page says which episode is next. Tap **Watched**, or open a season and tick episodes. If you skip some, it asks whether you saw them. Tap the name of an episode to give it stars and write a few words. **Continue watching** on the
   first page shows where you stopped. To put a series aside: ••• → Stop watching for now.
+- *Share:* on the page of a movie or series, **… → Share a ticket** makes a picture with your stars, your words and the day. You choose what is on it.
 - *Roulette* chooses a movie for you. *Movie nights* let friends vote on one iPhone, with a reminder one hour before.
 
 **AnoDiary.** Write from Home, read in AnoMind → Diary. One line, a photo or a voice note is enough. It opens with Face ID. If you want, it asks one question each evening, only on days

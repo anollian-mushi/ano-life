@@ -84,4 +84,24 @@ final class PlannerStoreTests: XCTestCase {
         try store.delete(goal)
         XCTAssertEqual(try context.count(for: NSFetchRequest<MilestoneRecord>(entityName: "MilestoneRecord")), 0)
     }
+
+    func testRenamingAndJoiningCategories() throws {
+        let tasks = TaskStore(context: context), categories = CategoryStore(context: context)
+        let task = try tasks.create(TaskDraft(title: "Paint", category: "House")), changed = task.updatedAt
+        try tasks.create(TaskDraft(title: "Sweep", category: "Home"))
+        let plan = try ActivityStore(context: context).create(ActivityDraft(title: "Repair", start: Date(), end: Date(), category: "House"))
+        let goal = try GoalStore(context: context).create(GoalDraft(title: "Garden", category: "House"))
+        try tasks.create(TaskDraft(title: "None"))
+        XCTAssertEqual(try categories.all().map(\.name), ["Home", "House"])
+        XCTAssertEqual(try categories.all().map(\.count), [1, 3])
+
+        try categories.rename("House", to: " Building ")
+        XCTAssertEqual([task.category, plan.category, goal.category], ["Building", "Building", "Building"])
+        XCTAssertEqual(task.updatedAt, changed)
+        try categories.rename("Building", to: "Home")
+        XCTAssertEqual(try categories.all().map(\.name), ["Home"])
+        XCTAssertEqual(try categories.all().map(\.count), [4])
+        try categories.rename("Nothing", to: "Home")
+        XCTAssertEqual(try categories.all().map(\.count), [4])
+    }
 }

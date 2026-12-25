@@ -113,6 +113,14 @@ final class BackupTests: XCTestCase {
         document = sample()
         document.diary.entries[0].mood = 6
         assertDecode(try document.encoded(), throws: .damaged)
+        var show = BackupDocument.Cinema.Movie(id: UUID(), tmdbID: -5, title: "Show", year: nil, addedAt: nil, isWatchlisted: false, isFavourite: false, stars: nil,
+                                               review: "", viewings: [], episodes: [.init(season: 1, number: 1, date: nil, stars: 5, note: "Good")])
+        document = sample()
+        document.cinema.movies.append(show)
+        XCTAssertEqual(try BackupDocument.decode(document.encoded()).cinema.movies.last?.episodes, show.episodes)
+        show.episodes?[0].stars = 6
+        document.cinema.movies[document.cinema.movies.count - 1] = show
+        assertDecode(try document.encoded(), throws: .damaged)
         XCTAssertEqual(try BackupDocument.decode(edited { $0["version"] = 8; $0["diary"] = nil }).diary, .init(), "A 0.8 backup")
         XCTAssertEqual(try BackupDocument.decode(edited { $0["version"] = 7; $0["faith"] = nil }).faith, .init(), "A 0.7 backup")
         task.priority = 7

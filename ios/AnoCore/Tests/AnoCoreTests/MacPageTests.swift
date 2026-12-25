@@ -47,7 +47,7 @@ final class MacPageTests: XCTestCase {
         XCTAssertEqual(LearningStats.streak(learned, now: now, calendar: calendar), expected.streak)
         for (offset, text) in expected.quotes {
             let day = try XCTUnwrap(calendar.date(byAdding: .day, value: try XCTUnwrap(Int(offset)), to: now))
-            XCTAssertEqual(Quote.ofTheDay(.all, on: day, calendar: calendar).text, text)
+            XCTAssertEqual(Quote.ofTheDay(.all, on: day, hiding: Set(document.settings.hiddenQuotes ?? []), calendar: calendar).text, text)
         }
     }
 }

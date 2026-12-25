@@ -17,7 +17,7 @@ const now = new Date(NOW), doc = JSON.parse(JSON.stringify(world.demoDocument(no
 await test('the money rules give what AnoCore gives', () => {
   const r = world.moneyReport(doc, 'TZS', now), amount = u => String(u / 10000);
   const expected = { now: now.getTime() / 1000 - 978307200, balance: amount(r.balance), netWorth: amount(r.netWorth), setAside: amount(r.setAside), income: amount(r.months[5].income), spent: amount(r.months[5].spent), categories: r.categories.map(([n, u]) => [n, amount(u)]),
-    interest: r.loans.map(l => amount(l.interest)), streak: world.streak(doc, now), quotes: Object.fromEntries([-400, -1, 0, 1, 700].map(n => [n, world.quoteOfTheDay(world.addDays(now, n))[0]])) };
+    interest: r.loans.map(l => amount(l.interest)), streak: world.streak(doc, now), quotes: Object.fromEntries([-400, -1, 0, 1, 700].map(n => [n, world.quoteOfTheDay(world.addDays(now, n), undefined, doc.settings.hiddenQuotes)[0]])) };
   const text = JSON.stringify(expected, null, 1) + '\n', demo = JSON.stringify(doc, null, 1) + '\n';
   if (process.argv.includes('--write')) { writeFileSync(`${here}expected.json`, text); writeFileSync(`${here}demo.json`, demo); }
   assert.equal(readFileSync(`${here}expected.json`, 'utf8'), text); assert.equal(readFileSync(`${here}demo.json`, 'utf8'), demo);

@@ -38,7 +38,7 @@ jobs:
             core: AnoLifeTests
             screens-1: testDarkModeInEveryPalette testLendingMoney testPlanningAnActivityAndAGoal
             screens-2: testLightModeInEveryPalette testWritingANoteAndReviewingACard testRecordingAnExpense testTaskSurvivesRestart
-            screens-3: testOpeningAnoDayAgainAndAgain testTickingAndUntickingATask testReminderAsksForPermissionAfterExplaining testSwitchingThemes testEveryTabOpens
+            screens-3: testOpeningAnoDayAgainAndAgain testTickingAndUntickingATask testReminderAsksForPermissionAfterExplaining testSwitchingThemes testEveryTabOpens testHidingAQuoteAndJoiningCategories
             screens-4: testRatingAMovieAndVotingOnANight testFollowingASeries testChoosingATownForWeather testPrayerPracticeAndIntention testAskingAnoAI testWritingInTheDiary testAddingALearningPack testBackupScreenOpens
         run: |
           only=$(grep -oE '\[test: [A-Za-z0-9 -]+\]' <<<"$MESSAGE" | head -1 | sed -E 's/\[test: |\]//g' || true)

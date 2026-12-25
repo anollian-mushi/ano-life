@@ -11,7 +11,8 @@ public struct BackupDocument: Codable, Equatable, Sendable {
     /// 3: adds categories, repetition, activities, goals and the Home layout.
     /// 4: adds AnoFunds. 5: adds AnoMind. 6: adds loans. 7: adds AnoCinema. 8: adds AnoFaith.
     /// 9: adds AnoDiary, without its photos and recordings. 10: adds TV series and their episodes to AnoCinema.
-    public static let currentVersion = 10
+    /// 11: adds stars and notes to episodes, and the quotations the user does not want to see.
+    public static let currentVersion = 11
     public static let maximumFileSize = 100 * 1024 * 1024
 
     public struct Settings: Codable, Equatable, Sendable {
@@ -22,8 +23,11 @@ public struct BackupDocument: Codable, Equatable, Sendable {
         public var currency: String?
         /// Whether AnoFaith is switched on.
         public var faith: Bool?
+        public var hiddenQuotes: [String]?
 
-        public init(displayName: String, appearance: String, dashboard: String? = nil, currency: String? = nil, faith: Bool? = nil, palette: String? = nil) {
+        public init(displayName: String, appearance: String, dashboard: String? = nil, currency: String? = nil, faith: Bool? = nil, palette: String? = nil,
+                    hiddenQuotes: [String]? = nil) {
+            self.hiddenQuotes = hiddenQuotes
             self.palette = palette
             self.faith = faith
             self.currency = currency

@@ -53,7 +53,7 @@ final class PersistenceTests: XCTestCase {
 
     /// Opens databases made by 0.1.0 and 0.2, as on the owner's iPhone.
     func testUpgradingFromOlderVersionsKeepsTheData() throws {
-        for (index, model) in ["AnoLife", "AnoLife 2", "AnoLife 3", "AnoLife 4", "AnoLife 5", "AnoLife 6", "AnoLife 7", "AnoLife 8", "AnoLife 9"].enumerated() {
+        for (index, model) in ["AnoLife", "AnoLife 2", "AnoLife 3", "AnoLife 4", "AnoLife 5", "AnoLife 6", "AnoLife 7", "AnoLife 8", "AnoLife 9", "AnoLife 10"].enumerated() {
             try upgrade(from: model, at: directory.appending(path: "old-\(index).sqlite"))
         }
     }
@@ -63,7 +63,7 @@ final class PersistenceTests: XCTestCase {
         let oldModel = try XCTUnwrap(NSManagedObjectModel(contentsOf: modelURL.appending(path: "\(model).mom")))
         // Keeps this second model from competing for the TaskRecord class.
         for entity in oldModel.entities { entity.managedObjectClassName = "NSManagedObject" }
-        XCTAssertNil(oldModel.entitiesByName["EpisodeRecord"])
+        XCTAssertNil(oldModel.entitiesByName["EpisodeRecord"]?.attributesByName["stars"])
 
         let coordinator = NSPersistentStoreCoordinator(managedObjectModel: oldModel)
         let oldStore = try coordinator.addPersistentStore(type: .sqlite, at: storeURL)
@@ -78,6 +78,12 @@ final class PersistenceTests: XCTestCase {
             let film = NSEntityDescription.insertNewObject(forEntityName: "MovieRecord", into: context)
             film.setValue(Int64(7), forKey: "tmdbID")
             film.setValue(Int16(4), forKey: "stars")
+            if oldModel.entitiesByName["EpisodeRecord"] != nil {
+                let episode = NSEntityDescription.insertNewObject(forEntityName: "EpisodeRecord", into: context)
+                episode.setValue(Int32(2), forKey: "season")
+                episode.setValue(Int32(3), forKey: "number")
+                episode.setValue(film, forKey: "movie")
+            }
         }
         try context.save()
         try coordinator.remove(oldStore)
@@ -92,7 +98,10 @@ final class PersistenceTests: XCTestCase {
         XCTAssertNil(tasks.first?.recurrenceRule)
         if oldModel.entitiesByName["MovieRecord"] != nil {
             let film = try XCTUnwrap(upgraded.fetch(MovieRecord.fetchRequest()).first)
-            XCTAssertEqual([Int(film.tmdbID), Int(film.stars), film.episodes?.count ?? 0], [7, 4, 0])
+            let hadEpisodes = oldModel.entitiesByName["EpisodeRecord"] != nil
+            XCTAssertEqual([Int(film.tmdbID), Int(film.stars)], [7, 4])
+            XCTAssertEqual(film.watchedEpisodes, hadEpisodes ? [EpisodeKey(2, 3)] : [])
+            XCTAssertFalse((film.episodes ?? []).contains { $0.hasOpinion })
             XCTAssertFalse(film.isSeries || film.isFinished || film.isPaused)
         }
     }

@@ -294,7 +294,8 @@ final class AppServices: NSObject, ObservableObject {
             cinema: try CinemaStore(context: context).widgetFigures(now: now),
             reminders: try widgetReminders(now),
             weather: WeatherStore.saved?.trimmed(from: now),
-            diaryDays: try diaryDays(), palette: defaults.string(forKey: SettingsKey.palette))
+            diaryDays: try diaryDays(), palette: defaults.string(forKey: SettingsKey.palette),
+            hiddenQuotes: HiddenQuotes(defaults.string(forKey: SettingsKey.hiddenQuotes)).texts)
     }
 }
 

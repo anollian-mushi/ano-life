@@ -43,7 +43,8 @@ struct BackupService {
                             dashboard: defaults.string(forKey: SettingsKey.dashboard),
                             currency: defaults.string(forKey: SettingsKey.currency),
                             faith: defaults.object(forKey: SettingsKey.faithEnabled) as? Bool,
-                            palette: defaults.string(forKey: SettingsKey.palette)),
+                            palette: defaults.string(forKey: SettingsKey.palette),
+                            hiddenQuotes: HiddenQuotes(defaults.string(forKey: SettingsKey.hiddenQuotes)).texts),
             tasks: tasks, activities: activities, goals: goals, money: try makeMoney(now: now), mind: try makeMind(now: now),
             cinema: try makeCinema(now: now), faith: try makeFaith(now: now),
             diary: try makeDiary(now: now))
@@ -129,6 +130,8 @@ struct BackupService {
         if let palette = document.settings.palette { defaults.set(palette, forKey: SettingsKey.palette) }
         if let dashboard = document.settings.dashboard { defaults.set(dashboard, forKey: SettingsKey.dashboard) }
         if let currency = document.settings.currency { defaults.set(currency, forKey: SettingsKey.currency) }
+        // An older backup does not know about them, so they stay hidden.
+        if let hidden = document.settings.hiddenQuotes { defaults.set(HiddenQuotes(hidden).storedValue, forKey: SettingsKey.hiddenQuotes) }
         if let faith = document.settings.faith { defaults.set(faith, forKey: SettingsKey.faithEnabled) }
         return safetyCopy
     }

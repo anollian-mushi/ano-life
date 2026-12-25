@@ -39,6 +39,8 @@ struct TaskListView: View {
             BarItem { filterMenu }
         }
         .taskEditor($editor)
+        // The category can get another name in Settings.
+        .onChange(of: Set(tasks.map(\.category))) { _, names in if let chosen = filter.category, !names.contains(chosen) { filter.category = nil } }
         .errorAlert($errorMessage)
     }
 

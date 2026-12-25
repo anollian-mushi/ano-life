@@ -39,6 +39,35 @@ final class FaithTests: XCTestCase {
         XCTAssertEqual(plan(Practice(id: id, title: "Fast"), date(24)), [])
     }
 
+    func testHiddenQuotes() {
+        func day(_ offset: Int) -> Date { calendar.date(byAdding: .day, value: offset, to: date(24))! }
+        func quote(_ offset: Int, _ hidden: Set<String> = []) -> String { Quote.ofTheDay(.all, on: day(offset), hiding: hidden, calendar: calendar).text }
+        let gone = quote(0), other = quote(0, [gone])
+        XCTAssertNotEqual(other, gone)
+        XCTAssertEqual((1...60).map { quote($0) }, (1...60).map { quote($0, [gone]) }, "Other days stay the same")
+        XCTAssertFalse((-60...60).map { quote($0) }.contains(other), "Not one from these weeks")
+        XCTAssertFalse([gone, other].contains(quote(0, [gone, other])))
+        XCTAssertEqual(quote(0, Set(Quote.all(.all).map(\.text))), gone, "Never empty")
+
+        var hidden = HiddenQuotes(nil)
+        hidden.hide("One")
+        hidden.hide("Two")
+        hidden.hide("One")
+        XCTAssertEqual(HiddenQuotes(hidden.storedValue).texts, ["Two", "One"])
+        hidden.show("Two")
+        XCTAssertEqual(hidden.set, ["One"])
+        XCTAssertFalse(Quote.all(.all).contains { $0.text.contains("\n") }, "They are stored line by line")
+    }
+
+    func testCategoryNamesAndAverages() {
+        let all = ["Home", "House", "Study"]
+        XCTAssertEqual(CategoryNames.existing(" home ", among: all, renaming: "House"), "Home")
+        XCTAssertNil(CategoryNames.existing("home", among: all, renaming: "Home"), "Only the capital changes")
+        XCTAssertNil(CategoryNames.existing("Garden", among: all, renaming: "House"))
+        XCTAssertNil(StarRating.average([0, 0]))
+        XCTAssertEqual(StarRating.average([4, 5, 0, 4]) ?? 0, 13.0 / 3, accuracy: 0.0001)
+    }
+
     func testQuotes() {
         for topic in Quote.Topic.allCases {
             let all = Quote.all(topic)

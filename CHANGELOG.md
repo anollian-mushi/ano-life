@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.12.0 (being tested)
+
+- Rate every episode of a series: stars, a few words and the day. The season shows your average.
+- Share a movie or series as a cinema ticket, a picture with your stars, your words and the day.
+- Hold a quote to share it, copy it or never see it again. Settings → Hidden quotes brings it back.
+- Give a category another name everywhere at once, or join two: Settings → Categories.
+- Backup format 11; older backups can still be restored. The page for the Mac must be replaced with the new one.
+
 ## 0.11.0
 
 - Write on the Mac: tasks, plans, notes, diary entries, expenses and income. AnoLife takes them over when you open it on the iPhone. Off until you switch it on

@@ -37,6 +37,7 @@ enum SettingsKey {
     static let assistantFallback = "assistantFallback"
     static let weatherPlace = "weatherPlace"
     static let hidesPlots = "hidesPlots"
+    static let hiddenQuotes = "hiddenQuotes"
     static let sessionSubject = "sessionSubject"
     static let sessionStart = "sessionStart"
     static let showsMoneyInWidgets = "showsMoneyInWidgets"

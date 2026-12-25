@@ -103,6 +103,8 @@ struct StarsLabel: View {
 /// Five large stars. Tapping the current rating removes it.
 struct StarsPicker: View {
     let stars: Int
+    /// Points; nil for the size in a list.
+    var size: CGFloat?
     let choose: (Int?) -> Void
 
     var body: some View {
@@ -111,7 +113,7 @@ struct StarsPicker: View {
                 Button {
                     choose(value == stars ? nil : value)
                 } label: {
-                    Image(systemName: value <= stars ? "star.fill" : "star").font(.title2)
+                    Image(systemName: value <= stars ? "star.fill" : "star").font(size.map { .system(size: $0) } ?? .title2)
                         .frame(maxWidth: .infinity, minHeight: 44).contentShape(Rectangle())
                 }
                 .buttonStyle(.borderless)

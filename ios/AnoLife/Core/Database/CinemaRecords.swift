@@ -73,9 +73,16 @@ final class EpisodeRecord: NSManagedObject, Identifiable {
     @NSManaged var season: Int32
     @NSManaged var number: Int32
     @NSManaged var date: Date?
+    /// One to five; zero without a rating.
+    @NSManaged var stars: Int16
+    @NSManaged var note: String
     @NSManaged var movie: MovieRecord?
 
+    @nonobjc class func fetchRequest() -> NSFetchRequest<EpisodeRecord> { NSFetchRequest(entityName: "EpisodeRecord") }
+
     var key: EpisodeKey { EpisodeKey(Int(season), Int(number)) }
+    /// Would be lost by unticking it.
+    var hasOpinion: Bool { stars > 0 || !note.isEmpty }
 }
 
 @objc(ViewingRecord)

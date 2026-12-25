@@ -78,6 +78,60 @@ final class AnoLifeUITests: XCTestCase {
         XCTAssertTrue(app.buttons["Water the plants"].waitForExistence(timeout: 5), "Missing on AnoDay")
     }
 
+    func testHidingAQuoteAndJoiningCategories() {
+        let app = launch()
+        let quote = app.descendants(matching: .any)["quote"].firstMatch
+        XCTAssertTrue(quote.waitForExistence(timeout: 10))
+        let first = quote.label
+        quote.press(forDuration: 1.3)
+        let hide = app.buttons["Never show it again"]
+        XCTAssertTrue(hide.waitForExistence(timeout: 5))
+        attachScreenshot(app, "quote-menu")
+        hide.tap()
+        let changed = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label != %@", first), object: quote)
+        XCTAssertEqual(XCTWaiter.wait(for: [changed], timeout: 5), .completed, "Another quote takes its place")
+
+        openTasks(app)
+        for (title, category) in [("Paint the door", "Home"), ("Call the bank", "Work")] {
+            app.buttons["Add task"].tap()
+            let field = app.textFields["taskTitle"]
+            XCTAssertTrue(field.waitForExistence(timeout: 5))
+            type(title, into: field)
+            let choose = app.buttons["Choose a category"]
+            for _ in 0..<4 where !choose.isHittable { app.swipeUp() }
+            choose.tap()
+            app.buttons[category].firstMatch.tap()
+            app.buttons["Save"].tap()
+            XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label CONTAINS %@", title)).firstMatch.waitForExistence(timeout: 5))
+        }
+
+        app.buttons["tab-Home"].tap()
+        app.buttons["Settings"].tap()
+        let categories = app.buttons["Categories"]
+        for _ in 0..<4 where !categories.isHittable { app.swipeUp() }
+        categories.tap()
+        let work = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Work'")).firstMatch
+        XCTAssertTrue(work.waitForExistence(timeout: 5))
+        attachScreenshot(app, "categories")
+        work.tap()
+        let name = app.alerts.textFields.firstMatch
+        XCTAssertTrue(name.waitForExistence(timeout: 5))
+        name.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 4) + "home")
+        app.alerts.buttons["Save"].tap()
+        let join = app.alerts.buttons["Join them"]
+        XCTAssertTrue(join.waitForExistence(timeout: 5), "It asks before two become one")
+        attachScreenshot(app, "categories-join")
+        join.tap()
+        XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Home' AND label CONTAINS '2 things'")).firstMatch.waitForExistence(timeout: 5))
+
+        app.navigationBars.buttons["Back"].tap()
+        app.buttons["Hidden quotes"].tap()
+        XCTAssertTrue(app.buttons["Show it again"].waitForExistence(timeout: 5))
+        attachScreenshot(app, "hidden-quotes")
+        app.buttons["Show it again"].tap()
+        XCTAssertTrue(app.staticTexts["No hidden quotes. To hide one, hold your finger on it on Home."].waitForExistence(timeout: 5))
+    }
+
     func testReminderAsksForPermissionAfterExplaining() {
         let app = launch()
         openTasks(app)
@@ -289,8 +343,37 @@ final class AnoLifeUITests: XCTestCase {
         XCTAssertTrue(app.buttons["Mark Season 2, episode 1 as not done"].waitForExistence(timeout: 5))
         attachScreenshot(app, "season")
 
-        // Back past the series and out of the search.
+        func rate(_ stars: String, _ note: String?) {
+            app.buttons.matching(NSPredicate(format: "label BEGINSWITH '2. Chapter 2'")).firstMatch.tap()
+            XCTAssertTrue(app.buttons[stars].waitForExistence(timeout: 5))
+            app.buttons[stars].tap()
+            if let note {
+                type(note, into: app.descendants(matching: .any)["episodeNote"].firstMatch)
+                attachScreenshot(app, "episode")
+            }
+            app.buttons["Done"].firstMatch.tap()
+            let rated = app.buttons.matching(NSPredicate(format: "label BEGINSWITH '2. Chapter 2' AND label CONTAINS %@", "\(stars.prefix(1)) of 5 stars")).firstMatch
+            XCTAssertTrue(rated.waitForExistence(timeout: 5), "The stars are under the episode")
+        }
+        rate("4 stars", nil)
+        app.buttons["Mark Season 2, episode 2 as not done"].tap()
+        let lose = app.buttons["Untick and delete my rating"]
+        XCTAssertTrue(lose.waitForExistence(timeout: 5), "It asks before a rating is lost")
+        lose.tap()
+        XCTAssertTrue(second.waitForExistence(timeout: 5))
+        rate("5 stars", "The best one yet")
+        XCTAssertTrue(app.buttons["Mark Season 2, episode 2 as not done"].exists, "Rating it ticks it")
+        attachScreenshot(app, "season-rated")
+
         app.navigationBars.buttons["Back"].tap()
+        app.buttons["More"].firstMatch.tap()
+        app.buttons["Share a ticket"].tap()
+        XCTAssertTrue(app.buttons["Share the picture"].waitForExistence(timeout: 15))
+        attachScreenshot(app, "ticket")
+        app.buttons["Close"].firstMatch.tap()
+        XCTAssertTrue(app.buttons["Share the picture"].waitForNonExistence(timeout: 5))
+
+        // Back past the series and out of the search.
         app.navigationBars.buttons["Back"].tap()
         app.buttons["tab-Home"].tap()
         app.terminate()
