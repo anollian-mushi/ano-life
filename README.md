@@ -15,7 +15,7 @@
 
 ## Status
 
-Version 0.12.0 was given out on 2026-12-25. Writing from the Mac (new in 0.11.0) has not been tried with a real Mac and iCloud yet. See [open wishes](docs/ROADMAP.md).
+Version 0.13.0 (Books) was made on 2026-12-25 in the "Make IPA" run 51839009328; look there whether all its tests passed. Writing from the Mac (new in 0.11.0) has not been tried with a real Mac and iCloud yet. See [open wishes](docs/ROADMAP.md).
 
 | Area | State |
 |---|---|
