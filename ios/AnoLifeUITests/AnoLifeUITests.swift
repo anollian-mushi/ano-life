@@ -123,8 +123,10 @@ final class AnoLifeUITests: XCTestCase {
         join.tap()
         XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Home' AND label CONTAINS '2 things'")).firstMatch.waitForExistence(timeout: 5))
 
-        app.navigationBars.buttons["Back"].tap()
-        app.buttons["Hidden quotes"].tap()
+        app.navigationBars.buttons.firstMatch.tap()
+        let hiddenQuotes = app.buttons["Hidden quotes"]
+        XCTAssertTrue(hiddenQuotes.waitForExistence(timeout: 5))
+        hiddenQuotes.tap()
         XCTAssertTrue(app.buttons["Show it again"].waitForExistence(timeout: 5))
         attachScreenshot(app, "hidden-quotes")
         app.buttons["Show it again"].tap()
