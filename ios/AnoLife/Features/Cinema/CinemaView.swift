@@ -99,6 +99,8 @@ struct CinemaView: View {
             CinemaHero(movie: top.movie, reason: top.reason) { await load() }
         } else if let first = feed.trending.first {
             CinemaHero(movie: first, reason: "Trending this week") { await load() }
+        } else if let first = feed.trendingSeries.first {
+            CinemaHero(movie: first, reason: "Series of the week") { await load() }
         } else {
             VStack(spacing: 8) {
                 Text("What shall we watch?").font(.brand(24, relativeTo: .title))
@@ -115,7 +117,10 @@ struct CinemaView: View {
                     LinearGradient(colors: [.clear, Color(rgb: palette.cinema[2])], startPoint: .center, endPoint: .bottom)
                 }
                 .clipped()
+                .reachingTheTop(Color(rgb: palette.cinema[2]))
+                .accessibilityHidden(true)
             }
+            .shadingTheBar()
         }
     }
 
