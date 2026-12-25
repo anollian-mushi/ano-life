@@ -34,6 +34,8 @@ final class AnoLifeUITests: XCTestCase {
             let arrived = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == %@", text), object: field)
             if XCTWaiter.wait(for: [arrived], timeout: 5) == .completed { return }
             let typed = field.value as? String ?? ""
+            // On a very slow machine the answer comes after the waiting has ended.
+            if typed == text { return }
             let entered = typed == field.placeholderValue ? 0 : typed.count
             field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: entered))
         }
