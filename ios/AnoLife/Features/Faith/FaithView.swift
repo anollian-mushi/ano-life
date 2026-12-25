@@ -34,13 +34,14 @@ struct FaithView: View {
     @Environment(\.managedObjectContext) private var context
     @FetchRequest(sortDescriptors: [SortDescriptor(\.createdAt)], animation: .snappy) private var practices: FetchedResults<PracticeRecord>
     @FetchRequest(sortDescriptors: []) private var entries: FetchedResults<FaithEntryRecord>
+    @AppStorage(SettingsKey.hiddenQuotes) private var hiddenQuotes = ""
     @State private var editing: PracticeRecord?
     @State private var isAdding = false
     @State private var errorMessage: String?
 
     var body: some View {
         TimelineView(.everyMinute) { timeline in
-            let verse = Quote.ofTheDay(.scripture, on: timeline.date)
+            let verse = Quote.ofTheDay(.scripture, on: timeline.date, hiding: HiddenQuotes(hiddenQuotes).set)
             SectionPage(section: .faith, title: "AnoFaith") {
                 VStack(spacing: 10) {
                     Text(verse.text).font(.motto(verse.text.count > 150 ? 25 : 32)).fixedSize(horizontal: false, vertical: true)
@@ -48,8 +49,9 @@ struct FaithView: View {
                 }
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: .infinity)
-                .padding(.top, 330)
                 .accessibilityElement(children: .combine)
+                .quoteMenu(verse)
+                .padding(.top, 330)
             } content: {
                 Panel("My practices", footer: practices.isEmpty
                     ? "Prayers and daily goals of your own, such as a morning prayer or reading a chapter."
@@ -238,10 +240,11 @@ struct HomeHeader: View {
     @FetchRequest(sortDescriptors: [SortDescriptor(\.createdAt)]) private var practices: FetchedResults<PracticeRecord>
     /// Refreshes the header when a practice is ticked.
     @FetchRequest(sortDescriptors: []) private var days: FetchedResults<PracticeDayRecord>
+    @AppStorage(SettingsKey.hiddenQuotes) private var hiddenQuotes = ""
     @State private var errorMessage: String?
 
     var body: some View {
-        let quote = Quote.ofTheDay(showsPrayer ? .all : .everyday, on: now)
+        let quote = Quote.ofTheDay(showsPrayer ? .all : .everyday, on: now, hiding: HiddenQuotes(hiddenQuotes).set)
         VStack(alignment: .leading, spacing: 0) {
             HStack {
                 Spacer()
@@ -251,8 +254,9 @@ struct HomeHeader: View {
                 Text(quote.text).font(.motto(quote.text.count > 150 ? 25 : 33)).fixedSize(horizontal: false, vertical: true)
                 Text(quote.source).font(.footnote.weight(.semibold)).foregroundStyle(Color(rgb: 0xFFD98A))
             }
-            .padding(.top, 96)
             .accessibilityElement(children: .combine)
+            .quoteMenu(quote)
+            .padding(.top, 96)
             if showsPrayer { prayers.padding(.top, 16) }
         }
         .sensoryFeedback(.impact(weight: .light), trigger: days.count)

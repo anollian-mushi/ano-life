@@ -1,5 +1,6 @@
 import AnoCore
 import CoreData
+import SwiftUI
 import XCTest
 @testable import AnoLife
 
@@ -107,6 +108,45 @@ final class CinemaTests: XCTestCase {
     private func show(_ aired: EpisodeKey, ended: Bool = false) -> MovieDetails {
         MovieDetails(movie: Movie(id: -1, title: "Show", genreIDs: [35]), series: SeriesInfo(
             seasons: [.init(number: 1, name: "Season 1", episodeCount: 2), .init(number: 2, name: "Season 2", episodeCount: 3)], hasEnded: ended, lastAired: aired))
+    }
+
+    func testRatingAnEpisode() throws {
+        let details = show(EpisodeKey(2, 1)), movie = details.movie, day = Date(timeIntervalSinceNow: -86_400)
+        try store.setOpinion(movie, EpisodeKey(1, 2), stars: 5, note: "  Loved the ending ", on: day, details: details)
+        let record = try XCTUnwrap(store.record(for: -1)), episode = try XCTUnwrap(record.episodes?.first)
+        XCTAssertEqual(record.watchedEpisodes, [EpisodeKey(1, 2)], "Rating it ticks it")
+        XCTAssertEqual([episode.note, "\(episode.stars)"], ["Loved the ending", "5"])
+        XCTAssertEqual(episode.date, day)
+
+        try store.setEpisodes(movie, [EpisodeKey(1, 1), EpisodeKey(1, 2)], true)
+        XCTAssertEqual(episode.stars, 5, "Ticking the season keeps ratings and days")
+        XCTAssertEqual(episode.date, day)
+        XCTAssertEqual(record.episodes?.count, 2)
+
+        let ticket = Ticket(movie: movie, record: record)
+        XCTAssertEqual(ticket.stars, 5, "Without a rating of the series, the average of its episodes")
+        XCTAssertEqual(ticket.average?.hasSuffix("from 1 episode"), true)
+        try store.setStars(movie, 3)
+        XCTAssertEqual(Ticket(movie: movie, record: record).stars, 3)
+        XCTAssertNil(Ticket(movie: movie, record: record).average)
+
+        try store.setOpinion(movie, EpisodeKey(1, 2), stars: nil, note: "", on: day)
+        XCTAssertFalse(episode.hasOpinion)
+        XCTAssertTrue(record.watchedEpisodes.contains(EpisodeKey(1, 2)), "Taking the stars away does not untick it")
+    }
+
+    @MainActor
+    func testTheTicketBecomesAPicture() throws {
+        var ticket = Ticket(movie: Movie(id: 1, title: "A Very Long Title That Goes On and On Without an End", releaseDate: "2001-01-01"), record: nil)
+        (ticket.stars, ticket.words) = (4, String(repeating: "Many words. ", count: 80))
+        let renderer = ImageRenderer(content: TicketView(ticket: ticket, poster: nil))
+        renderer.scale = 2
+        let image = try XCTUnwrap(renderer.uiImage?.cgImage)
+        XCTAssertEqual([image.width, image.height], [1080, 1350])
+        let picture = XCTAttachment(image: UIImage(cgImage: image))
+        picture.name = "ticket-long"
+        picture.lifetime = .keepAlways
+        add(picture)
     }
 
     func testFollowingASeries() throws {

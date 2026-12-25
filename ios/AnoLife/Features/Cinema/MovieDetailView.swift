@@ -14,6 +14,7 @@ struct MovieDetailView: View {
     @State private var showsPlot = false
     @State private var isReviewing = false
     @State private var isDating = false
+    @State private var isSharing = false
     @State private var isTickingAll = false
     @State private var isForgetting = false
     @State private var newCollection: String?
@@ -86,6 +87,7 @@ struct MovieDetailView: View {
             DateSheet { date in perform { try $0.addViewing(shown, on: date, details: known) } }
                 .cinemaSheet()
         }
+        .sheet(isPresented: $isSharing) { ShareTicketView(movie: shown, ticket: Ticket(movie: shown, record: record)).darkCinemaSheet() }
         .alert("New collection", isPresented: $newCollection.isPresent()) {
             TextField("Name", text: Binding(get: { newCollection ?? "" }, set: { newCollection = $0 }))
             Button("Cancel", role: .cancel) {}
@@ -100,7 +102,7 @@ struct MovieDetailView: View {
         .confirmationDialog("Untick every episode?", isPresented: $isForgetting, titleVisibility: .visible) {
             Button("Untick all", role: .destructive) { perform { try $0.setEpisodes(shown, Array(record?.watchedEpisodes ?? []), false, details: known) } }
         } message: {
-            Text("Your rating and review stay.")
+            Text((record?.episodes ?? []).contains { $0.hasOpinion } ? "The stars and words you gave to episodes are deleted. Your rating and review of the series stay." : "Your rating and review stay.")
         }
         .errorAlert($errorMessage)
     }
@@ -196,7 +198,8 @@ struct MovieDetailView: View {
                 }
                 Button("Untick every episode", systemImage: "arrow.uturn.backward", role: .destructive) { isForgetting = true }
             }
-            if let url = TMDB.webPage(movie.id) { ShareLink(item: url, subject: Text(shown.title), message: Text(shown.title)) }
+            Button("Share a ticket", systemImage: "ticket") { isSharing = true }
+            if let url = TMDB.webPage(movie.id) { ShareLink("Share the link", item: url, subject: Text(shown.title), message: Text(shown.title)) }
         } label: {
             BarIcon("More", "ellipsis", .cinema)
         }

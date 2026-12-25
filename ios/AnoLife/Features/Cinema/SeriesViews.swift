@@ -101,9 +101,11 @@ struct SeasonView: View {
 
     @Environment(\.managedObjectContext) private var context
     @FetchRequest private var records: FetchedResults<MovieRecord>
-    @AppStorage(SettingsKey.hidesPlots) private var hidesPlots = false
+    /// Of their own, because a changed rating does not change the series' record.
+    @FetchRequest private var ticked: FetchedResults<EpisodeRecord>
     @State private var episodes: [Episode] = []
-    @State private var opened: EpisodeKey?
+    @State private var opened: Episode?
+    @State private var losing: [EpisodeKey]?
     @State private var message: String?
     @State private var asking: (key: EpisodeKey, skipped: [EpisodeKey])?
     @State private var errorMessage: String?
@@ -111,6 +113,7 @@ struct SeasonView: View {
     init(movie: Movie, details: MovieDetails, season: SeriesInfo.Season) {
         (self.movie, self.details, self.season) = (movie, details, season)
         _records = FetchRequest(sortDescriptors: [], predicate: NSPredicate(format: "tmdbID == %lld", Int64(movie.id)))
+        _ticked = FetchRequest(sortDescriptors: [], predicate: NSPredicate(format: "movie.tmdbID == %lld AND season == %d", Int64(movie.id), season.number))
     }
 
     /// Without internet the numbers are enough to tick.
@@ -122,17 +125,21 @@ struct SeasonView: View {
         let watched = records.first?.watchedEpisodes ?? [], today = TMDB.day(Date(), in: .current)
         let limit = episodes.isEmpty ? details.series?.airedCount(season) ?? 0 : .max
         let aired = shown.prefix(limit).filter { $0.hasAired(on: today) }.map(\.key), hasAll = !aired.isEmpty && aired.allSatisfy(watched.contains)
+        let mine = Dictionary(ticked.map { ($0.key, $0) }, uniquingKeysWith: { first, _ in first })
         BrandList {
+            if let average = StarRating.average(ticked.map { Int($0.stars) }) {
+                Section { summary(average, rated: ticked.filter { $0.stars > 0 }.count, of: max(aired.count, ticked.count)) }
+            }
             if !aired.isEmpty {
                 Section {
                     Button(hasAll ? "Untick the whole season" : "I've watched the whole season", systemImage: hasAll ? "arrow.uturn.backward" : "checkmark.circle") {
-                        perform { try $0.setEpisodes(movie, aired, !hasAll, details: details) }
+                        if hasAll { untick(aired) } else { perform { try $0.setEpisodes(movie, aired, true, details: details) } }
                     }
                 }
             }
             Section {
                 ForEach(shown) { episode in
-                    row(episode, isWatched: watched.contains(episode.key), hasAired: aired.contains(episode.key))
+                    row(episode, mine: mine[episode.key], isWatched: watched.contains(episode.key), hasAired: aired.contains(episode.key))
                 }
             } footer: {
                 if let message { Text(message) }
@@ -144,8 +151,37 @@ struct SeasonView: View {
             Button("Yes, all of them") { perform { try $0.setEpisodes(movie, question.skipped + [question.key], true, details: details) } }
             Button("No, only this one") { perform { try $0.setEpisodes(movie, [question.key], true, details: details) } }
         }
+        .confirmationDialog("Untick it?", isPresented: $losing.isPresent(), titleVisibility: .visible, presenting: losing) { keys in
+            Button("Untick and delete my rating", role: .destructive) { perform { try $0.setEpisodes(movie, keys, false, details: details) } }
+        } message: { keys in
+            Text(keys.count == 1 ? "Your stars and words for this episode are deleted too." : "Your stars and words for these episodes are deleted too.")
+        }
+        .sheet(item: $opened) { episode in
+            let record = ticked.first { $0.key == episode.key }
+            EpisodeSheet(episode: episode, hasAired: aired.contains(episode.key),
+                         opinion: record.map { .init(stars: $0.stars > 0 ? Int($0.stars) : nil, note: $0.note, date: $0.date ?? Date()) }) { opinion in
+                perform { try $0.setOpinion(movie, episode.key, stars: opinion.stars, note: opinion.note, on: opinion.date, details: details) }
+            }
+            .darkCinemaSheet()
+        }
         .errorAlert($errorMessage)
         .task { await load() }
+    }
+
+    private func summary(_ average: Double, rated: Int, of total: Int) -> some View {
+        HStack {
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Your season so far").font(.footnote).foregroundStyle(Color.secondary)
+                Text(average, format: .number.precision(.fractionLength(1))).font(.brand(32, relativeTo: .title))
+            }
+            Spacer()
+            VStack(alignment: .trailing, spacing: 6) {
+                StarsLabel(stars: Int(average.rounded())).font(.title3)
+                Text("\(rated) of \(total) episodes rated").font(.footnote).foregroundStyle(Color.secondary)
+            }
+        }
+        .padding(.vertical, 4)
+        .accessibilityElement(children: .combine)
     }
 
     private var askingTitle: String {
@@ -153,22 +189,28 @@ struct SeasonView: View {
         return count == 1 ? "Did you see the episode before it too?" : "Did you see the \(count) episodes before it too?"
     }
 
-    private func row(_ episode: Episode, isWatched: Bool, hasAired: Bool) -> some View {
-        HStack(alignment: .top, spacing: 0) {
-            Button { opened = opened == episode.key ? nil : episode.key } label: {
+    private func row(_ episode: Episode, mine: EpisodeRecord?, isWatched: Bool, hasAired: Bool) -> some View {
+        HStack(alignment: .center, spacing: 0) {
+            Button { opened = episode } label: {
                 VStack(alignment: .leading, spacing: 3) {
-                    Text("\(episode.key.number). \(episode.title.isEmpty ? "Episode \(episode.key.number)" : episode.title)").foregroundStyle(Color.primary)
+                    Text("\(episode.key.number). \(episode.title.isEmpty ? "Episode \(episode.key.number)" : episode.title)").fontWeight(.medium).foregroundStyle(Color.primary)
                     let parts = [MovieFormat.date(episode.airDate), episode.runtime.map(MovieFormat.minutes)].compactMap { $0 }
                     if !parts.isEmpty { Text(parts.joined(separator: ", ")).font(.footnote).foregroundStyle(Color.secondary) }
-                    if opened == episode.key && !episode.overview.isEmpty { Text(episode.overview).font(.footnote).padding(.top, 4) }
-                    // What happens in an episode that was not seen is a spoiler.
-                    if opened != episode.key && !episode.overview.isEmpty && !hidesPlots { Text("What happens").font(.footnote).foregroundStyle(.tint) }
+                    if let mine, mine.hasOpinion {
+                        HStack(spacing: 8) {
+                            if mine.stars > 0 { StarsLabel(stars: Int(mine.stars)) }
+                            if !mine.note.isEmpty { Text(mine.note).foregroundStyle(Color.primary.opacity(0.85)).lineLimit(1) }
+                        }
+                        .font(.footnote).padding(.top, 3)
+                    } else if isWatched {
+                        Text("Rate it").font(.footnote.weight(.semibold)).foregroundStyle(.tint)
+                    }
                 }
                 .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.borderless)
-            .disabled(episode.overview.isEmpty)
+            .accessibilityHint("Opens your rating")
             if hasAired {
                 TickButton(title: episode.key.title, isCompleted: isWatched) { toggle(episode.key, isWatched) }.padding(.trailing, -12)
             } else {
@@ -178,12 +220,18 @@ struct SeasonView: View {
         .opacity(hasAired ? 1 : 0.6)
     }
 
+    /// Asks first when a rating would be lost.
+    private func untick(_ keys: [EpisodeKey]) {
+        if ticked.contains(where: { keys.contains($0.key) && $0.hasOpinion }) { losing = keys } else { perform { try $0.setEpisodes(movie, keys, false, details: details) } }
+    }
+
     private func toggle(_ key: EpisodeKey, _ isWatched: Bool) {
-        if !isWatched, let info = details.series {
+        if isWatched { return untick([key]) }
+        if let info = details.series {
             let skipped = SeriesProgress(info, watched: records.first?.watchedEpisodes ?? []).skipped(before: key)
             if !skipped.isEmpty { return asking = (key, skipped) }
         }
-        perform { try $0.setEpisodes(movie, [key], !isWatched, details: details) }
+        perform { try $0.setEpisodes(movie, [key], true, details: details) }
     }
 
     private func load() async {

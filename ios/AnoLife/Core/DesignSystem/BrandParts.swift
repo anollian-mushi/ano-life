@@ -602,7 +602,22 @@ private struct CinemaSheet: ViewModifier {
     }
 }
 
+/// A sheet without forms, dark like AnoCinema itself.
+private struct DarkCinemaSheet: ViewModifier {
+    @Environment(\.palette) private var palette
+
+    func body(content: Content) -> some View {
+        content
+            .foregroundStyle(.white)
+            .tint(Theme.highlight)
+            .environment(\.isInCinema, true)
+            .environment(\.colorScheme, .dark)
+            .presentationBackground(Color(rgb: palette.cinema[2]))
+    }
+}
+
 extension View {
     func inCinema() -> some View { modifier(InCinema()) }
     func cinemaSheet() -> some View { modifier(CinemaSheet()) }
+    func darkCinemaSheet() -> some View { modifier(DarkCinemaSheet()) }
 }

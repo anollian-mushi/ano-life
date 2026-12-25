@@ -63,7 +63,11 @@ const isGoingOn = m => isSeries(m) && (m.episodes || []).length > 0 && !m.isFini
 const lastSeen = m => Math.max(0, ...(m.episodes || []).map(e => e.date || 0), ...m.viewings.map(v => v.date));
 const furthest = m => [...(m.episodes || [])].filter(e => e.season > 0).sort((a, b) => a.season - b.season || a.number - b.number).at(-1);
 const nextEpisode = m => { const last = furthest(m); return last ? `After season ${last.season}, episode ${last.number}` : ''; };
-function quoteOfTheDay(now, list = QUOTES) { const day = daysBetween(new Date(2026, 0, 1), now); return list[((day % list.length) + list.length) % list.length]; }
+/** Only the days of hidden quotations get another one, from half the list further on, as in Quotes.swift. */
+function quoteOfTheDay(now, list = QUOTES, hidden = []) {
+  const n = list.length, day = daysBetween(new Date(2026, 0, 1), now), i = ((day % n) + n) % n, gone = new Set(hidden); if (!gone.has(list[i][0])) return list[i];
+  for (let k = 0; k < n; k++) { const other = list[(i + Math.floor(n / 2) + k) % n]; if (!gone.has(other[0])) return other; } return list[i];
+}
 
 /** Everything that contains all the words. */
 function searchAll(doc, text) {

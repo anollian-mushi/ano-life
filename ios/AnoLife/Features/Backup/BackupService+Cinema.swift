@@ -30,8 +30,11 @@ extension BackupService {
     }
 
     private func episodes(of series: MovieRecord) -> [BackupDocument.Cinema.Episode] {
-        Dictionary((series.episodes ?? []).map { ($0.key, $0.date) }, uniquingKeysWith: { first, _ in first })
-            .sorted { $0.key < $1.key }.map { .init(season: $0.key.season, number: $0.key.number, date: $0.value) }
+        Dictionary((series.episodes ?? []).map { ($0.key, $0) }, uniquingKeysWith: { first, _ in first })
+            .sorted { $0.key < $1.key }.map { key, episode in
+                .init(season: key.season, number: key.number, date: episode.date, stars: episode.stars > 0 ? Int(episode.stars) : nil,
+                      note: episode.note.isEmpty ? nil : episode.note)
+            }
     }
 
     /// Deletes and inserts without saving; the caller saves everything at once.
@@ -61,6 +64,8 @@ extension BackupService {
                 episode.season = Int32(clamping: part.season)
                 episode.number = Int32(clamping: part.number)
                 episode.date = part.date
+                episode.stars = Int16(clamping: part.stars ?? 0)
+                episode.note = part.note ?? ""
                 episode.movie = movie
             }
             for part in saved.viewings {

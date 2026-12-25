@@ -17,12 +17,16 @@ public struct Quote: Equatable, Sendable {
 
     /// One for each calendar day. The list is used up before any comes back.
     /// `maximumLength` leaves out quotations that do not fit a small space.
-    public static func ofTheDay(_ topic: Topic, on date: Date, maximumLength: Int = .max, calendar: Calendar = .current) -> Quote {
+    /// - Parameter hidden: texts the user does not want to see. Only their own days get another one, from half the list
+    ///   further on, so that all other days stay as they are and tomorrow's does not come today.
+    public static func ofTheDay(_ topic: Topic, on date: Date, maximumLength: Int = .max, hiding hidden: Set<String> = [], calendar: Calendar = .current) -> Quote {
         let list = all(topic).filter { $0.text.count <= maximumLength }
         // Counted from a fixed day in the user's calendar, so it changes at local midnight.
         let start = calendar.date(from: DateComponents(year: 2026, month: 1, day: 1)) ?? .distantPast
         let day = calendar.dateComponents([.day], from: start, to: calendar.startOfDay(for: date)).day ?? 0
-        return list[((day % list.count) + list.count) % list.count]
+        let index = ((day % list.count) + list.count) % list.count
+        guard hidden.contains(list[index].text) else { return list[index] }
+        return (0..<list.count).lazy.map { list[(index + list.count / 2 + $0) % list.count] }.first { !hidden.contains($0.text) } ?? list[index]
     }
 
     public static func all(_ topic: Topic) -> [Quote] {

@@ -15,7 +15,12 @@ extension BackupDocument {
             public var season: Int
             public var number: Int
             public var date: Date?
-            public init(season: Int, number: Int, date: Date?) { (self.season, self.number, self.date) = (season, number, date) }
+            /// Added in version 11, as is the note.
+            public var stars: Int?
+            public var note: String?
+            public init(season: Int, number: Int, date: Date?, stars: Int? = nil, note: String? = nil) {
+                (self.season, self.number, self.date, self.stars, self.note) = (season, number, date, stars, note)
+            }
         }
 
         public struct Movie: Codable, Equatable, Sendable {
@@ -87,7 +92,7 @@ extension BackupDocument {
             return unique(movies.map(\.id)) && unique(movies.map(\.tmdbID)) && unique(collections.map(\.id)) && unique(nights.map(\.id))
                 && (collections.flatMap(\.movies) + nights.flatMap(\.candidates).map(\.movie)).allSatisfy(known.contains)
                 && movies.allSatisfy { movie in unique((movie.episodes ?? []).map { EpisodeKey($0.season, $0.number) }) }
-                && movies.compactMap(\.stars).allSatisfy((1...5).contains)
+                && (movies.compactMap(\.stars) + movies.flatMap { $0.episodes ?? [] }.compactMap(\.stars)).allSatisfy((1...5).contains)
                 && nights.flatMap(\.candidates).allSatisfy { $0.votes >= 0 }
                 && nights.allSatisfy { night in night.winner.map { id in night.candidates.contains { $0.id == id } } ?? true }
         }

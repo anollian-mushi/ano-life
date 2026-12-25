@@ -79,14 +79,7 @@ struct CinemaStore {
             var all = record.episodes ?? []
             if value {
                 let known = Set(all.map(\.key))
-                for key in Set(keys).subtracting(known) {
-                    let episode = EpisodeRecord(context: context)
-                    episode.id = UUID()
-                    episode.season = Int32(clamping: key.season)
-                    episode.number = Int32(clamping: key.number)
-                    episode.date = date
-                    all.insert(episode)
-                }
+                for key in Set(keys).subtracting(known) { all.insert(makeEpisode(key, on: date)) }
                 (record.isWatchlisted, record.isPaused) = (false, false)
             } else {
                 let removed = all.filter { Set(keys).contains($0.key) }
@@ -96,6 +89,26 @@ struct CinemaStore {
             }
             record.episodes = all
             updateFinished(record)
+        }
+    }
+
+    private func makeEpisode(_ key: EpisodeKey, on date: Date) -> EpisodeRecord {
+        let episode = EpisodeRecord(context: context)
+        episode.id = UUID()
+        episode.season = Int32(clamping: key.season)
+        episode.number = Int32(clamping: key.number)
+        episode.date = date
+        return episode
+    }
+
+    /// What the user thinks of one episode. Whoever has an opinion has seen it, so it is ticked too.
+    func setOpinion(_ movie: Movie, _ key: EpisodeKey, stars: Int?, note: String, on date: Date, details: MovieDetails? = nil) throws {
+        if try record(for: movie.id)?.watchedEpisodes.contains(key) != true { try setEpisodes(movie, [key], true, on: date, details: details) }
+        try change(movie, details) { record in
+            guard let episode = (record.episodes ?? []).first(where: { $0.key == key }) else { return }
+            episode.stars = Int16(min(5, max(0, stars ?? 0)))
+            episode.note = note.trimmingCharacters(in: .whitespacesAndNewlines)
+            episode.date = date
         }
     }
 

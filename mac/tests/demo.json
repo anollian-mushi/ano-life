@@ -1,13 +1,16 @@
 {
  "format": "com.anodomino.anolife.backup",
- "version": 10,
+ "version": 11,
  "createdAt": 819878700,
- "appVersion": "0.10.0",
+ "appVersion": "0.12.0",
  "settings": {
   "displayName": "Neema",
   "appearance": "system",
   "currency": "TZS",
-  "palette": "domino"
+  "palette": "domino",
+  "hiddenQuotes": [
+   "God is charity: and he that abideth in charity abideth in God, and God in him."
+  ]
  },
  "tasks": [
   {
@@ -787,17 +790,21 @@
      {
       "season": 2,
       "number": 1,
-      "date": 819795600
+      "date": 819795600,
+      "stars": 4
      },
      {
       "season": 2,
       "number": 2,
-      "date": 819795600
+      "date": 819795600,
+      "stars": 5,
+      "note": "The best one yet"
      },
      {
       "season": 2,
       "number": 3,
-      "date": 819795600
+      "date": 819795600,
+      "stars": 4
      },
      {
       "season": 2,
