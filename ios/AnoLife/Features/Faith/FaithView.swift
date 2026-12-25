@@ -77,6 +77,7 @@ struct FaithView: View {
                     .font(.footnote).foregroundStyle(Color.secondary).padding(.horizontal, 4)
             }
         }
+        .brandBack(.faith)
         .sheet(isPresented: $isAdding) { PracticeEditorView(practice: nil) }
         .sheet(item: $editing) { PracticeEditorView(practice: $0) }
         .errorAlert($errorMessage)

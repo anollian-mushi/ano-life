@@ -318,7 +318,9 @@ final class AnoLifeUITests: XCTestCase {
         XCTAssertTrue(app.buttons["Mark For my family as not done"].waitForExistence(timeout: 5))
         attachScreenshot(app, "intentions")
         app.navigationBars.buttons.firstMatch.tap()
-        app.navigationBars.buttons.firstMatch.tap()
+        XCTAssertTrue(app.buttons["Add practice"].waitForExistence(timeout: 5))
+        // Swiping from the edge must still go back.
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.001, dy: 0.5)).press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)))
         XCTAssertTrue(app.buttons["Mark Morning prayer as not done"].waitForExistence(timeout: 5), "Ticked on Home too")
         attachScreenshot(app, "home-prayer")
     }

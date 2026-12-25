@@ -66,7 +66,8 @@ struct Palette: Identifiable, Equatable, Sendable {
         var deep = self
         deep.isDeep = true
         deep.ink = funds[0]
-        deep.funds = zip(funds, [0.86, 0.76, 0.93]).map { Self.mix($0, Self.night, $1) }
+        // Navy in every set. The warm colours mixed with the night turned brown.
+        deep.funds = [0x1C1558, 0x2A2078, 0x130E43]
         deep.day = zip(day, [0.55, 0.5, 0.3]).map { Self.mix($0, Self.night, $1) }
         deep.mind = mind.map { Self.mix($0, Self.night, 0.5) }
         deep.diary = diary.map { Self.mix($0, Self.night, 0.45) }

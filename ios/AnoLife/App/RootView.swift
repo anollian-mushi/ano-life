@@ -67,7 +67,7 @@ struct RootView: View {
         }
         .sheet(isPresented: $services.wantsDiary) {
             NavigationStack {
-                DiaryView().toolbar { ToolbarItem(placement: .cancellationAction) { Button("Done") { services.wantsDiary = false } } }
+                DiaryView(isPushed: false).toolbar { ToolbarItem(placement: .cancellationAction) { Button("Done") { services.wantsDiary = false } } }
             }
         }
         .onChange(of: services.wantsMyDay, initial: true) {

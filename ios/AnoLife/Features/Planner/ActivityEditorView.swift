@@ -93,11 +93,12 @@ struct ActivityEditorView: View {
     }
 
     /// The next full hour today, or nine in the morning on another day.
-    private static func defaultStart(on day: Date) -> Date {
-        let calendar = Calendar.current
-        if calendar.isDateInToday(day),
-           let next = calendar.nextDate(after: Date(), matching: DateComponents(minute: 0), matchingPolicy: .nextTime) {
-            return next
+    /// The next full hour today, or nine on another day. In the last hour of today it is the present moment,
+    /// because the next full hour would be tomorrow.
+    static func defaultStart(on day: Date, now: Date = Date(), calendar: Calendar = .current) -> Date {
+        if calendar.isDate(day, inSameDayAs: now),
+           let next = calendar.nextDate(after: now, matching: DateComponents(minute: 0), matchingPolicy: .nextTime) {
+            return calendar.isDate(next, inSameDayAs: now) ? next : calendar.dateInterval(of: .minute, for: now)?.start ?? now
         }
         return calendar.date(bySettingHour: 9, minute: 0, second: 0, of: day) ?? day
     }
