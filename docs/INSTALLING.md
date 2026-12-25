@@ -1,9 +1,9 @@
 # Installing on an iPhone with Sideloadly
 
-The IPA from CI is unsigned. Sideloadly signs it with your own Apple ID while installing.
+How to get the file: [MAKE-AN-IPA.md](MAKE-AN-IPA.md). It is not signed yet. Sideloadly signs it with your own Apple ID while installing.
 You need a computer (Windows or Mac), a cable, and iOS 17 or later.
 
-1. Unzip the download from GitHub Actions to get `AnoLife-unsigned.ipa`.
+1. Open the zip file from GitHub. Inside is the IPA, for example `AnoLife-0.10.0-build46.ipa`.
 2. Connect the iPhone, unlock it, and tap **Trust** if asked.
 3. In Sideloadly, choose the IPA and your iPhone, enter your Apple ID, and press **Start**.
 4. First time only, on the iPhone:

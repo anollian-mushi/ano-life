@@ -1,5 +1,7 @@
 # Building
 
+For developers. With one button on GitHub: [MAKE-AN-IPA.md](MAKE-AN-IPA.md). Tests: [TESTING.md](TESTING.md).
+
 ## Requirements
 
 Xcode 16 or later (project format 77). CI uses Xcode 26.6 on `macos-26`.
@@ -19,26 +21,18 @@ Xcode 16 or later (project format 77). CI uses Xcode 26.6 on `macos-26`.
 
 ## Unsigned builds
 
-`AnoLife-unsigned.ipa` **cannot be installed as it is.** Sign it with Sideloadly
+The IPA **cannot be installed as it is.** Sign it with Sideloadly
 ([INSTALLING.md](INSTALLING.md)) or run the app from Xcode. The build attaches an ad hoc
-signature only so that signing tools can see the App Group. Signed releases are Milestone 10.
+signature only so that signing tools can see the App Group. `scripts/check-ipa.py` looks into the finished file.
 
 ## UI test storage
 
 Debug builds accept `-uiTestStore <name>` and use a temporary database, so UI tests do
 not touch real tasks. Release builds ignore it. Settings such as theme are shared.
 
-## Which tests run
+## Not on a Mac
 
-Every push runs all groups of `ios-test.yml`, unless the last commit message names some, for example
-`[test: core screens-2]`. Use that only while working: a version is given out only after a full run.
-A new UI test must be added to a group there.
-
-## Troubleshooting CI
-
-Tests run on a simulated iPhone 12, the owner's model. To check another size, change `DEVICE`
-in `ios-test.yml`. The layout was last checked on an iPhone SE (4.7-inch) for Milestone 1.
-Pictures of the screens are in the `screenshots` artifact.
-
-Download the `test-results` artifact and open the `.xcresult` in Xcode; `test.log` has
-the full compiler output.
+- Rules: `swift test --package-path ios/AnoCore` works on Linux with Swift 6.
+- Other files: `swiftc -frontend -parse File.swift` finds mistakes in the grammar. Types are only checked on a Mac, so push and let GitHub build.
+- Tests run on a simulated iPhone 12, the owner's model. To check another size, change `DEVICE` in `ios-test.yml`. The layout was last checked on an iPhone SE (4.7-inch)
+  for Milestone 1.
