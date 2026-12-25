@@ -14,6 +14,8 @@ struct MovieDetailView: View {
     @State private var showsPlot = false
     @State private var isReviewing = false
     @State private var isDating = false
+    @State private var isTickingAll = false
+    @State private var isForgetting = false
     @State private var newCollection: String?
     @State private var errorMessage: String?
 
@@ -31,6 +33,9 @@ struct MovieDetailView: View {
         BrandList {
             header.listRowInsets(EdgeInsets()).listRowBackground(Color.clear)
             Section { actions }
+            if let known, let info = known.series {
+                SeriesSections(movie: shown, details: known, info: info, record: record) { action in perform(action) }
+            }
             Section {
                 StarsPicker(stars: Int(record?.stars ?? 0)) { stars in perform { try $0.setStars(shown, stars, details: known) } }
             } header: {
@@ -89,7 +94,22 @@ struct MovieDetailView: View {
                 perform { try $0.set(shown, in: $0.save(nil, title: name), true, details: known) }
             }
         }
+        .confirmationDialog("Have you seen every episode so far?", isPresented: $isTickingAll, titleVisibility: .visible) {
+            Button("Yes, tick them all") { perform { try $0.addViewing(shown, on: Date(), details: known) } }
+        }
+        .confirmationDialog("Untick every episode?", isPresented: $isForgetting, titleVisibility: .visible) {
+            Button("Untick all", role: .destructive) { perform { try $0.setEpisodes(shown, Array(record?.watchedEpisodes ?? []), false, details: known) } }
+        } message: {
+            Text("Your rating and review stay.")
+        }
         .errorAlert($errorMessage)
+    }
+
+    private var length: String? {
+        guard shown.isSeries else { return nil }
+        guard let info = known?.series else { return "TV series" }
+        let seasons = info.regularSeasons.count
+        return seasons == 1 ? "1 season" : "\(seasons) seasons"
     }
 
     private var header: some View {
@@ -99,10 +119,10 @@ struct MovieDetailView: View {
                 PosterView(movie: shown, width: 110)
                 VStack(alignment: .leading, spacing: 6) {
                     Text(shown.title).font(.title2.bold())
-                    Text([MovieFormat.date(shown.releaseDate) ?? shown.year.map { "\($0)" }, known?.runtime.map(MovieFormat.minutes)]
+                    Text([MovieFormat.date(shown.releaseDate) ?? shown.year.map { "\($0)" }, known?.runtime.map(MovieFormat.minutes), length]
                         .compactMap { $0 }.joined(separator: " · "))
                         .foregroundStyle(Color.secondary)
-                    let names = CinemaCache.genres.load() ?? [:]
+                    let names = CinemaCache.genreNames
                     Text(shown.genreIDs.compactMap { names[$0] }.joined(separator: ", ")).font(.footnote).foregroundStyle(Color.secondary)
                     if shown.scoreCount > 0 {
                         Label("\(shown.score.formatted(.number.precision(.fractionLength(1)))) on TMDB", systemImage: "chart.bar.fill")
@@ -123,8 +143,14 @@ struct MovieDetailView: View {
             action(isListed ? "On watchlist" : "Watchlist", isListed ? "bookmark.fill" : "bookmark", isOn: isListed) {
                 perform { try $0.setWatchlisted(shown, !isListed, details: known) }
             }
-            action(isWatched ? "Watched again" : "Watched", isWatched ? "eye.fill" : "eye", isOn: isWatched) {
-                perform { try $0.addViewing(shown, on: Date(), details: known) }
+            if shown.isSeries {
+                action(isWatched ? "Watched" : "Watched all", isWatched ? "eye.fill" : "eye", isOn: isWatched) {
+                    if !isWatched { isTickingAll = true }
+                }
+            } else {
+                action(isWatched ? "Watched again" : "Watched", isWatched ? "eye.fill" : "eye", isOn: isWatched) {
+                    perform { try $0.addViewing(shown, on: Date(), details: known) }
+                }
             }
             action("Favourite", isFavourite ? "heart.fill" : "heart", isOn: isFavourite) {
                 perform { try $0.setFavourite(shown, !isFavourite, details: known) }
@@ -162,6 +188,14 @@ struct MovieDetailView: View {
                     }
                 }
             }
+            if let record, record.isSeries, record.isStarted {
+                if !record.isFinished {
+                    Button(record.isPaused ? "Go on with it" : "Stop watching for now", systemImage: record.isPaused ? "play" : "pause") {
+                        perform { try $0.setPaused(shown, !record.isPaused) }
+                    }
+                }
+                Button("Untick every episode", systemImage: "arrow.uturn.backward", role: .destructive) { isForgetting = true }
+            }
             if let url = TMDB.webPage(movie.id) { ShareLink(item: url, subject: Text(shown.title), message: Text(shown.title)) }
         } label: {
             BarIcon("More", "ellipsis", .cinema)
@@ -170,6 +204,11 @@ struct MovieDetailView: View {
 
     @ViewBuilder
     private func credits(_ details: MovieDetails) -> some View {
+        if let creators = details.series?.creators, !creators.isEmpty {
+            Section("Created by") {
+                ForEach(creators) { person in NavigationLink(person.name) { PersonView(person: person).inCinema() } }
+            }
+        }
         if !details.directors.isEmpty {
             Section(details.directors.count == 1 ? "Director" : "Directors") {
                 ForEach(details.directors) { person in NavigationLink(person.name) { PersonView(person: person).inCinema() } }
@@ -190,8 +229,9 @@ struct MovieDetailView: View {
     }
 
     private func load() async {
-        // The saved copy is good enough for a week.
-        if details == nil, let record, let at = record.detailsAt, let saved = record.details, abs(at.timeIntervalSinceNow) < 7 * 86_400 {
+        // The saved copy is good enough for a week, or a day when new episodes can come.
+        let days = movie.isSeries ? 1.0 : 7
+        if details == nil, let record, let at = record.detailsAt, let saved = record.details, abs(at.timeIntervalSinceNow) < days * 86_400 {
             details = saved
             return
         }

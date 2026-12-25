@@ -54,8 +54,14 @@ struct CinemaStore {
         try change(movie, details) { $0.review = text.trimmingCharacters(in: .whitespacesAndNewlines) }
     }
 
-    /// A watched movie no longer waits on the watchlist.
+    enum StoreError: Error { case seasonsUnknown }
+
+    /// A watched movie no longer waits on the watchlist. For a series, everything shown so far is ticked.
     func addViewing(_ movie: Movie, on date: Date, details: MovieDetails? = nil) throws {
+        if movie.isSeries {
+            guard let info = try (details ?? record(for: movie.id)?.details)?.series else { throw StoreError.seasonsUnknown }
+            return try setEpisodes(movie, info.aired, true, on: date, details: details)
+        }
         try change(movie, details) { record in
             let viewing = ViewingRecord(context: context)
             viewing.id = UUID()
@@ -63,6 +69,41 @@ struct CinemaStore {
             viewing.movie = record
             record.isWatchlisted = false
         }
+    }
+
+    // MARK: Series
+
+    /// Ticks or unticks episodes. Starting a series takes it off the watchlist, and takes a paused one up again.
+    func setEpisodes(_ movie: Movie, _ keys: [EpisodeKey], _ value: Bool, on date: Date = Date(), details: MovieDetails? = nil) throws {
+        try change(movie, details) { record in
+            var all = record.episodes ?? []
+            if value {
+                let known = Set(all.map(\.key))
+                for key in Set(keys).subtracting(known) {
+                    let episode = EpisodeRecord(context: context)
+                    episode.id = UUID()
+                    episode.season = Int32(clamping: key.season)
+                    episode.number = Int32(clamping: key.number)
+                    episode.date = date
+                    all.insert(episode)
+                }
+                (record.isWatchlisted, record.isPaused) = (false, false)
+            } else {
+                let removed = all.filter { Set(keys).contains($0.key) }
+                all.subtract(removed)
+                record.episodes = all
+                removed.forEach(context.delete)
+            }
+            record.episodes = all
+            updateFinished(record)
+        }
+    }
+
+    func setPaused(_ movie: Movie, _ value: Bool) throws { try change(movie, nil) { $0.isPaused = value } }
+
+    /// Without TMDB's list of seasons nothing can be said, so the last answer stays.
+    private func updateFinished(_ record: MovieRecord) {
+        if !record.isStarted { record.isFinished = false } else if let progress = record.progress { record.isFinished = progress.isFinished }
     }
 
     func delete(_ viewing: ViewingRecord) throws {
@@ -183,6 +224,8 @@ struct CinemaStore {
         record.details = details
         record.title = details.movie.title
         if let year = details.movie.year { record.year = Int16(clamping: year) }
+        // A new episode brings a finished series back.
+        if record.isSeries { updateFinished(record) }
         try context.saveOrRollback()
     }
 
@@ -194,10 +237,15 @@ struct CinemaStore {
         if context.hasChanges { try context.saveOrRollback() }
     }
 
-    /// Movies whose information is missing or a month old, oldest first.
+    /// Movies whose information is missing or a month old, oldest first. Series that may get new episodes are asked for
+    /// every other day.
     func needingDetails(now: Date = Date()) throws -> [Int] {
         try context.fetch(MovieRecord.fetchRequest())
-            .filter { now.timeIntervalSince($0.detailsAt ?? .distantPast) > 30 * 86_400 }
+            .filter { record in
+                let age = now.timeIntervalSince(record.detailsAt ?? .distantPast)
+                guard record.isSeries, age > 2 * 86_400, age < 30 * 86_400 else { return age > 30 * 86_400 }
+                return record.isStarted && !record.isPaused && record.details?.series?.hasEnded == false
+            }
             .sorted { ($0.detailsAt ?? .distantPast) < ($1.detailsAt ?? .distantPast) }
             .map { Int($0.tmdbID) }
     }
@@ -209,7 +257,7 @@ struct CinemaStore {
         let records = try context.fetch(MovieRecord.fetchRequest())
         let seen = records.filter(\.tellsTaste)
         let taste = MovieTaste(seen.compactMap(\.seen))
-        let waiting = records.filter { $0.isWatchlisted && !$0.isWatched }.compactMap { $0.details.map(MovieTaste.Candidate.init) }
+        let waiting = records.filter { $0.isWatchlisted && !$0.isWatched && !$0.isStarted }.compactMap { $0.details.map(MovieTaste.Candidate.init) }
         return taste.suggestions(from: waiting + online, excluding: Set(seen.map { Int($0.tmdbID) }), genreNames: genreNames, limit: limit)
     }
 
@@ -220,7 +268,7 @@ struct CinemaStore {
     /// One movie for Home and the widget. It changes daily among the best five, and falls back to
     /// the watchlist while there are too few ratings.
     func featured(on date: Date = Date()) throws -> (title: String, reason: String)? {
-        let names = CinemaCache.genres.load() ?? [:], online = CinemaCache.candidates.load() ?? []
+        let names = CinemaCache.genreNames, online = CinemaCache.candidates.load() ?? []
         let day = Calendar.current.ordinality(of: .day, in: .era, for: date) ?? 0
         let best = try suggestions(online: online, genreNames: names, limit: 5)
         if !best.isEmpty {

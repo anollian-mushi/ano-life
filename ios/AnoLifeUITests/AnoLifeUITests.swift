@@ -227,7 +227,9 @@ final class AnoLifeUITests: XCTestCase {
         let titles = ["The Lighthouse Keeper", "Two Rivers", "Midnight Market", "Paper Boats", "The Long Road Home"]
         let page = #"{"total_pages":1,"results":["# + titles.enumerated().map { movie($0.offset + 1, $0.element, 18) }.joined(separator: ",") + "]}"
         var answers = ["/3/genre/movie/list": #"{"genres":[{"id":18,"name":"Drama"},{"id":35,"name":"Comedy"}]}"#]
-        for path in ["trending/movie/week", "movie/popular", "discover/movie", "search/movie"] { answers["/3/\(path)"] = page }
+        answers["/3/genre/tv/list"] = #"{"genres":[{"id":35,"name":"Comedy"}]}"#
+        for path in ["trending/movie/week", "movie/popular", "discover/movie", "search/multi"] { answers["/3/\(path)"] = page }
+        for path in ["trending/tv/week", "discover/tv"] { answers["/3/\(path)"] = #"{"results":[]}"# }
         for (index, title) in titles.enumerated() {
             answers["/3/movie/\(index + 1)"] = movie(index + 1, title, 18).dropLast()
                 + #","runtime":104,"tagline":"Some journeys take a lifetime.","credits":{"cast":[{"id":50,"name":"Neema Example","character":"Rehema"}],"crew":[{"id":60,"name":"Juma Example","job":"Director"}]}}"#
@@ -235,11 +237,22 @@ final class AnoLifeUITests: XCTestCase {
         return (try? JSONEncoder().encode(answers)).map { String(decoding: $0, as: UTF8.self) } ?? ""
     }()
 
-    func testSearchingForASeries() throws {
+    func testFollowingASeries() throws {
         let app = XCUIApplication()
         app.launchArguments = ["-uiTestStore", storeName]
-        let nothing = ["/3/search/movie": #"{"total_pages":0,"results":[]}"#, "/3/genre/movie/list": #"{"genres":[]}"#]
-        app.launchEnvironment = ["uiTestAnswers": String(decoding: try JSONEncoder().encode(nothing), as: UTF8.self)]
+        func episodes(_ season: Int, _ count: Int) -> String {
+            #"{"episodes":["# + (1...count).map { #"{"season_number":\#(season),"episode_number":\#($0),"name":"Chapter \#($0)","overview":"Made up for this test.","air_date":"2020-01-0\#($0)","runtime":24}"# }.joined(separator: ",") + "]}"
+        }
+        let show = #""id":7,"name":"River Street","first_air_date":"2018-01-03","vote_average":7.9,"vote_count":800,"overview":"Friends grow up. Made up for this test.""#
+        let answers: [String: String] = [
+            "/3/search/multi": #"{"total_pages":1,"results":[{\#(show),"media_type":"tv","genre_ids":[35]},{"id":9,"media_type":"person","name":"Neema Example"}]}"#,
+            "/3/genre/movie/list": #"{"genres":[{"id":18,"name":"Drama"}]}"#, "/3/genre/tv/list": #"{"genres":[{"id":35,"name":"Comedy"}]}"#,
+            "/3/trending/movie/week": #"{"results":[]}"#, "/3/trending/tv/week": #"{"results":[{\#(show)}]}"#,
+            "/3/movie/popular": #"{"results":[]}"#, "/3/discover/movie": #"{"results":[]}"#,
+            "/3/tv/7": #"{\#(show),"genres":[{"id":35,"name":"Comedy"}],"status":"Returning Series","created_by":[{"id":9,"name":"Neema Example"}],"seasons":[{"season_number":1,"name":"Season 1","episode_count":3,"air_date":"2018-01-03"},{"season_number":2,"name":"Season 2","episode_count":4,"air_date":"2020-01-01"}],"last_episode_to_air":{"season_number":2,"episode_number":4}}"#,
+            "/3/tv/7/season/1": episodes(1, 3), "/3/tv/7/season/2": episodes(2, 4),
+        ]
+        app.launchEnvironment = ["uiTestAnswers": String(decoding: try JSONEncoder().encode(answers), as: UTF8.self)]
         app.launch()
         app.buttons["tab-AnoCinema"].tap()
         app.buttons["AnoCinema settings"].tap()
@@ -250,10 +263,40 @@ final class AnoLifeUITests: XCTestCase {
         let field = app.searchFields.firstMatch
         XCTAssertTrue(field.waitForExistence(timeout: 10))
         field.tap()
-        field.typeText("Some series")
-        let answer = app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'finds movies only'")).firstMatch
-        XCTAssertTrue(answer.waitForExistence(timeout: 10))
+        field.typeText("River")
+        let found = app.buttons.matching(NSPredicate(format: "label CONTAINS 'River Street' AND label CONTAINS 'Series'")).firstMatch
+        XCTAssertTrue(found.waitForExistence(timeout: 10))
+        XCTAssertTrue(app.buttons["Neema Example"].exists, "People are found too")
         attachScreenshot(app, "cinema-search")
+        found.tap()
+
+        let first = app.buttons["Mark Season 1, episode 1 as watched"]
+        XCTAssertTrue(first.waitForExistence(timeout: 10))
+        first.tap()
+        XCTAssertTrue(app.buttons["Mark Season 1, episode 2 as watched"].waitForExistence(timeout: 5), "It remembers where you stopped")
+        attachScreenshot(app, "series")
+
+        app.swipeUp()
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Season 2'")).firstMatch.tap()
+        let second = app.buttons["Mark Season 2, episode 2 as done"]
+        XCTAssertTrue(second.waitForExistence(timeout: 10))
+        second.tap()
+        let all = app.buttons["Yes, all of them"]
+        XCTAssertTrue(all.waitForExistence(timeout: 5), "It asks about the ones before")
+        all.tap()
+        XCTAssertTrue(app.buttons["Mark Season 2, episode 1 as not done"].waitForExistence(timeout: 5))
+        attachScreenshot(app, "season")
+
+        // Back past the series and out of the search.
+        app.navigationBars.buttons["Back"].tap()
+        app.navigationBars.buttons["Back"].tap()
+        app.buttons["tab-Home"].tap()
+        app.terminate()
+        app.launch()
+        app.buttons["tab-AnoCinema"].tap()
+        let next = app.buttons["Mark Season 2, episode 3 of River Street as watched"]
+        XCTAssertTrue(next.waitForExistence(timeout: 10), "Continue watching, also after a restart")
+        attachScreenshot(app, "continue-watching")
     }
 
     func testChoosingATownForWeather() throws {

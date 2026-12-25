@@ -74,7 +74,7 @@ final class MovieTests: XCTestCase {
         XCTAssertEqual(details.directors.map(\.name), ["B"])
         XCTAssertEqual(details.cast.first?.role, "Hero")
         let person = try TMDB.person(Data("""
-        {"id":2,"name":"B","movie_credits":{"cast":[],"crew":[{"id":5,"title":"Five","job":"Editor","vote_count":9},
+        {"id":2,"name":"B","combined_credits":{"cast":[],"crew":[{"id":5,"title":"Five","job":"Editor","vote_count":9},
          {"id":6,"title":"Six","job":"Director","vote_count":1},{"id":7,"title":"Seven","job":"Director","vote_count":5}]}}
         """.utf8))
         XCTAssertEqual(person.directed.map(\.id), [7, 6])

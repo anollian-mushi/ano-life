@@ -35,7 +35,7 @@ struct CinemaHero: View {
                         .foregroundStyle(page).padding(.horizontal, 20).frame(minHeight: 46).background(Color(rgb: 0xFFD98A), in: Capsule())
                 }
                 .accessibilityLabel(isWaiting ? "Remove from watchlist" : "Add to watchlist")
-                Button { perform { try $0.addViewing(movie, on: Date()) } } label: {
+                Button { Task { await markSeen() } } label: {
                     Text("Seen it").padding(.horizontal, 20).frame(minHeight: 46).background(.white.opacity(0.18), in: Capsule())
                 }
             }
@@ -65,8 +65,19 @@ struct CinemaHero: View {
         .errorAlert($errorMessage)
     }
 
+    /// Ticking a whole series needs its list of seasons.
+    private func markSeen() async {
+        do {
+            let details = movie.isSeries ? try await CinemaService().details(movie.id) : nil
+            perform { try $0.addViewing(movie, on: Date(), details: details) }
+        } catch where error.isCancelled {
+        } catch {
+            errorMessage = error.cinemaMessage
+        }
+    }
+
     private func perform(_ action: (CinemaStore) throws -> Void) {
-        do { try action(CinemaStore(context: context)) } catch { errorMessage = error.userMessage }
+        do { try action(CinemaStore(context: context)) } catch { errorMessage = error.cinemaMessage }
         Task { await changed() }
     }
 }

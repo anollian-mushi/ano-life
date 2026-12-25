@@ -10,8 +10,17 @@ extension BackupDocument {
             public init(id: UUID, date: Date) { (self.id, self.date) = (id, date) }
         }
 
+        /// Added in version 10.
+        public struct Episode: Codable, Equatable, Sendable {
+            public var season: Int
+            public var number: Int
+            public var date: Date?
+            public init(season: Int, number: Int, date: Date?) { (self.season, self.number, self.date) = (season, number, date) }
+        }
+
         public struct Movie: Codable, Equatable, Sendable {
             public var id: UUID
+            /// Below zero for a TV series, see `AnoCore.Movie.id`.
             public var tmdbID: Int
             public var title: String
             public var year: Int?
@@ -21,11 +30,16 @@ extension BackupDocument {
             public var stars: Int?
             public var review: String
             public var viewings: [Viewing]
+            // Only for a series. Nil in files from before version 10.
+            public var episodes: [Episode]?
+            public var isFinished: Bool?
+            public var isPaused: Bool?
             public init(id: UUID, tmdbID: Int, title: String, year: Int?, addedAt: Date?, isWatchlisted: Bool, isFavourite: Bool,
-                        stars: Int?, review: String, viewings: [Viewing]) {
+                        stars: Int?, review: String, viewings: [Viewing], episodes: [Episode]? = nil, isFinished: Bool? = nil, isPaused: Bool? = nil) {
                 (self.id, self.tmdbID, self.title, self.year, self.addedAt) = (id, tmdbID, title, year, addedAt)
                 (self.isWatchlisted, self.isFavourite) = (isWatchlisted, isFavourite)
                 (self.stars, self.review, self.viewings) = (stars, review, viewings)
+                (self.episodes, self.isFinished, self.isPaused) = (episodes, isFinished, isPaused)
             }
         }
 
@@ -72,6 +86,7 @@ extension BackupDocument {
             let known = Set(movies.map(\.id))
             return unique(movies.map(\.id)) && unique(movies.map(\.tmdbID)) && unique(collections.map(\.id)) && unique(nights.map(\.id))
                 && (collections.flatMap(\.movies) + nights.flatMap(\.candidates).map(\.movie)).allSatisfy(known.contains)
+                && movies.allSatisfy { movie in unique((movie.episodes ?? []).map { EpisodeKey($0.season, $0.number) }) }
                 && movies.compactMap(\.stars).allSatisfy((1...5).contains)
                 && nights.flatMap(\.candidates).allSatisfy { $0.votes >= 0 }
                 && nights.allSatisfy { night in night.winner.map { id in night.candidates.contains { $0.id == id } } ?? true }

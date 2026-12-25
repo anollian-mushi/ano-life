@@ -55,6 +55,7 @@ Reminders are exact moments.
 | `AnoLife 7` | 0.7.0 | Adds the AnoCinema entities (lightweight) |
 | `AnoLife 8` | 0.8.0 | Adds the AnoFaith entities (lightweight) |
 | `AnoLife 9` | 0.9.0 | Adds the AnoDiary entities (lightweight) |
+| `AnoLife 10` | 0.10.0 | Adds episodes, `isFinished` and `isPaused` to movies (lightweight) |
 
 Never edit a shipped model version. Add a new `.xcdatamodel` version and prefer
 lightweight migration (enabled). A migration test with a store from the previous version

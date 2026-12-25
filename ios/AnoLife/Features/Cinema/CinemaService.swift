@@ -52,6 +52,8 @@ struct CinemaService {
     func check() async throws { _ = try await get(.check) }
     func page(_ endpoint: TMDB.Endpoint) async throws -> MoviePage { try TMDB.page(await get(endpoint)) }
     func genres() async throws -> [Int: String] { try TMDB.genres(await get(.genres)) }
+    func seriesGenres() async throws -> [Int: String] { try TMDB.genres(await get(.seriesGenres)) }
+    func season(_ number: Int, of series: Int) async throws -> [Episode] { try TMDB.season(await get(.season(series, number))) }
     func details(_ id: Int) async throws -> MovieDetails { try TMDB.details(await get(.details(id))) }
     func person(_ id: Int) async throws -> PersonDetails { try TMDB.person(await get(.person(id))) }
 
@@ -80,6 +82,7 @@ extension Error {
             }
         case is DecodingError: "TMDB didn't answer as expected. Try again later."
         case is DraftError: userMessage
+        case is CinemaStore.StoreError: "AnoLife doesn't know the seasons yet. Open the series once with internet."
         default: discoverMessage
         }
     }
@@ -108,6 +111,12 @@ enum CinemaCache {
     static let popular = Entry<[Movie]>("popular")
     static let upcoming = Entry<[Movie]>("upcoming")
     static let candidates = Entry<[MovieTaste.Candidate]>("candidates")
+    static let seriesGenres = Entry<[Int: String]>("series-genres")
+    static let trendingSeries = Entry<[Movie]>("trending-series")
+    static func season(_ number: Int, of series: Int) -> Entry<[Episode]> { Entry("season\(series)-\(number)") }
+
+    /// Of movies and series together. The same number never means two things.
+    static var genreNames: [Int: String] { (seriesGenres.load() ?? [:]).merging(genres.load() ?? [:]) { _, movie in movie } }
 
     /// Deletes every copy, for example when the key is removed.
     static func clear() {
@@ -164,6 +173,8 @@ enum PosterLoader {
 final class CinemaFeed: ObservableObject {
     @Published private(set) var trending: [Movie] = []
     @Published private(set) var popular: [Movie] = []
+    @Published private(set) var trendingSeries: [Movie] = []
+    @Published private(set) var seriesGenres: [Int: String] = [:]
     @Published private(set) var upcoming: [Movie] = []
     @Published private(set) var suggestions: [MovieTaste.Suggestion] = []
     @Published private(set) var genres: [Int: String] = [:]
@@ -182,12 +193,16 @@ final class CinemaFeed: ObservableObject {
         showSaved(store)
         guard hasKey else { return }
         do {
-            if force || !CinemaCache.trending.isFresh(hours: 12) || CinemaCache.genres.load() == nil {
+            if force || !CinemaCache.trending.isFresh(hours: 12) || CinemaCache.genres.load() == nil || CinemaCache.seriesGenres.load() == nil {
                 async let genres = service.genres()
                 async let trending = service.page(.trending)
                 async let popular = service.page(.popular)
                 async let upcoming = service.page(.upcoming(after: Date()))
+                async let seriesGenres = service.seriesGenres()
+                async let trendingSeries = service.page(.trendingSeries)
                 CinemaCache.genres.save(try await genres)
+                CinemaCache.seriesGenres.save(try await seriesGenres)
+                CinemaCache.trendingSeries.save(try await trendingSeries.movies)
                 CinemaCache.trending.save(try await trending.movies)
                 CinemaCache.popular.save(try await popular.movies)
                 CinemaCache.upcoming.save(try await upcoming.movies)
@@ -219,9 +234,11 @@ final class CinemaFeed: ObservableObject {
             switch search {
             case .genre(let filter):
                 found += try await service.page(.discover(filter, page: 1)).movies.map { .init(movie: $0) }
+            case .series(let filter):
+                found += try await service.page(.discoverSeries(filter, page: 1)).movies.map { .init(movie: $0) }
             case .director(let person):
                 // Well-known movies only, not early shorts.
-                found += try await service.person(person.id).directed.filter { $0.scoreCount >= 50 }.prefix(30).map { .init(movie: $0, directors: [person]) }
+                found += try await service.person(person.id).directed.filter { $0.scoreCount >= 50 && !$0.isSeries }.prefix(30).map { .init(movie: $0, directors: [person]) }
             case .actor(let person, let filter):
                 found += try await service.page(.discover(filter, page: 1)).movies.map { .init(movie: $0, actors: [person]) }
             }
@@ -233,8 +250,10 @@ final class CinemaFeed: ObservableObject {
     func showSaved(_ store: CinemaStore) {
         genres = CinemaCache.genres.load() ?? [:]
         trending = CinemaCache.trending.load() ?? []
+        trendingSeries = CinemaCache.trendingSeries.load() ?? []
+        seriesGenres = CinemaCache.seriesGenres.load() ?? [:]
         popular = CinemaCache.popular.load() ?? []
         upcoming = CinemaCache.upcoming.load() ?? []
-        suggestions = (try? store.suggestions(online: CinemaCache.candidates.load() ?? [], genreNames: genres)) ?? []
+        suggestions = (try? store.suggestions(online: CinemaCache.candidates.load() ?? [], genreNames: CinemaCache.genreNames)) ?? []
     }
 }

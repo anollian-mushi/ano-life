@@ -179,7 +179,7 @@ private struct CandidatePicker: View {
                             HStack(spacing: 12) {
                                 PosterView(movie: movie, width: 44, size: .small)
                                 Text(movie.title).foregroundStyle(Color.primary)
-                                if let year = movie.year { Text(verbatim: "\(year)").foregroundStyle(Color.secondary) }
+                                Text(verbatim: [movie.isSeries ? "Series" : nil, movie.year.map { "\($0)" }].compactMap { $0 }.joined(separator: ", ")).foregroundStyle(Color.secondary)
                                 Spacer(minLength: 0)
                                 Image(systemName: added.contains(Int64(movie.id)) ? "checkmark.circle.fill" : "plus.circle")
                                     .accessibilityLabel(added.contains(Int64(movie.id)) ? "Added" : "Add")
@@ -189,10 +189,10 @@ private struct CandidatePicker: View {
                         .disabled(added.contains(Int64(movie.id)))
                     }
                     if let message, isSearching { Text(message).foregroundStyle(Color.secondary) }
-                    if !isSearching && watchlist.isEmpty { Text("Your watchlist is empty. Search for a movie above.").foregroundStyle(Color.secondary) }
+                    if !isSearching && watchlist.isEmpty { Text("Your watchlist is empty. Search above.").foregroundStyle(Color.secondary) }
                 }
             }
-            .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: "Search movies")
+            .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: "Movies and series")
             .task(id: query) {
                 guard isSearching else { return }
                 try? await Task.sleep(for: .milliseconds(400))

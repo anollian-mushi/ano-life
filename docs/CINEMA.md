@@ -38,9 +38,16 @@ a tie is drawn at random and the app says so. Sharing sends plain text.
 Tests use invented movies. `MovieTests.testRealAnswers` reads real answers when `TMDB_ANSWERS`
 names a folder with them; they are not in the repository.
 
-## Planned: TV series (after 0.9.1)
+## TV series (from 0.10.0)
 
-Agreed with the owner on 2026-12-25: search finds everything TMDB has (movies, series of every kind, people), with a label
-for movie or series. Series get the same watchlist, rating, review, favourites, collections and movie nights. They are followed
-by season and episode, and the app remembers where the owner stopped; a season or the whole series can be ticked at once.
-Movies and series have separate numbers on TMDB, so the same number can mean one of each: records need the kind as well.
+- The search asks TMDB for movies, series and people at once. A series has a label.
+- TMDB counts movies and series separately, so the same number can be one of each. In AnoLife the id of a series is its
+  TMDB number **below zero** (`Movie.id`, `MovieRecord.tmdbID`, backups). Only `TMDB.url` and `TMDB.webPage` turn it back.
+- `EpisodeRecord` holds the episodes that were watched. `SeriesProgress` in AnoCore works out the next one: after the furthest
+  that was watched, then what was skipped. Specials (season 0) never count.
+- Finished means that everything shown so far was watched. `isFinished` is kept in the record, because TMDB's list of
+  seasons is deleted like every other copy. A new episode brings the series back to Continue watching. Series that were
+  started and have not ended are asked for every other day.
+- Ticking an episode asks about skipped ones before it. A series can be paused, which only hides it from Continue watching.
+- For suggestions, the genres that only series have count as the movie genres they consist of.
+- The roulette draws movies only.
