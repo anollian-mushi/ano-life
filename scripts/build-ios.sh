@@ -9,6 +9,10 @@ ARCHIVE=build/AnoLife.xcarchive
 rm -rf "$OUT" "$ARCHIVE" build/Payload
 mkdir -p "$OUT"
 
+# VERSION, when given, replaces the version number of the code for this build only.
+NUMBERS=(CURRENT_PROJECT_VERSION="${BUILD_NUMBER:-1}")
+if [ -n "${VERSION:-}" ]; then NUMBERS+=(MARKETING_VERSION="$VERSION"); fi
+
 xcodebuild archive \
   -project ios/AnoLife.xcodeproj \
   -scheme "${SCHEME:-AnoLife}" \
@@ -16,7 +20,7 @@ xcodebuild archive \
   -destination 'generic/platform=iOS' \
   -archivePath "$ARCHIVE" \
   -derivedDataPath build/DerivedData \
-  CURRENT_PROJECT_VERSION="${BUILD_NUMBER:-1}" \
+  "${NUMBERS[@]}" \
   CODE_SIGNING_ALLOWED=NO \
   2>&1 | tee build/archive.log
 
