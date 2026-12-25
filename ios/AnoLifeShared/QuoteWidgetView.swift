@@ -34,7 +34,7 @@ struct QuoteWidgetBackground: View {
 
     var body: some View {
         // More light comes through by day.
-        let shade = colorScheme == .dark ? (0.55, 0.9) : (0.3, 0.66)
+        let shade = colorScheme == .dark ? (0.55, 0.9) : (0.12, 0.5)
         ZStack {
             RoseWindow(glass: palette.glass, center: UnitPoint(x: 0.82, y: 0.1), scale: 0.6)
             LinearGradient(colors: [Color(rgb: Palette.night).opacity(shade.0), Color(rgb: Palette.night).opacity(shade.1)], startPoint: .topTrailing, endPoint: .bottomLeading)

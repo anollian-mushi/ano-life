@@ -23,7 +23,12 @@ final class AnoLifeUITests: XCTestCase {
     private func type(_ text: String, into field: XCUIElement) {
         for _ in 0..<3 {
             // The right edge, so that the cursor lands after any text that is already there.
-            field.coordinate(withNormalizedOffset: CGVector(dx: 0.98, dy: 0.5)).tap()
+            // On a busy machine the cursor can take a while, or a tap gets lost. Without a cursor typing still fails.
+            for _ in 0..<3 {
+                field.coordinate(withNormalizedOffset: CGVector(dx: 0.98, dy: 0.5)).tap()
+                let focused = XCTNSPredicateExpectation(predicate: NSPredicate(format: "hasKeyboardFocus == true"), object: field)
+                if XCTWaiter.wait(for: [focused], timeout: 5) == .completed { break }
+            }
             field.typeText(text)
             // The new value can take a moment to arrive.
             let arrived = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == %@", text), object: field)
