@@ -78,6 +78,7 @@ function searchAll(doc, text) {
   for (const g of doc.goals) add('day', 'Goal', g.title, [g.notes, ...g.milestones.map(m => m.title)].filter(Boolean).join(', '), g.targetDate);
   for (const t of doc.money.transactions) add('funds', 'Money', t.notes || t.category, [t.category, figure(units(t.amount)), t.currency].join(' '), t.date, { currency: t.currency, month: toDate(t.date) });
   for (const l of doc.money.loans) add('funds', 'Loan', l.person, l.notes, l.startedAt, { currency: l.currency });
+  for (const b of doc.library?.books || []) { add('mind', 'Book', b.title, '', b.openedAt || b.addedAt, { tab: 'books' }); for (const x of b.marks) if (x.text || x.note) add('mind', 'Mark', x.text || x.note, [x.text && x.note, b.title].filter(Boolean).join(', '), x.createdAt, { tab: 'books' }); }
   for (const n of doc.mind.notes) add('mind', 'Note', n.title, [n.body, n.tags, n.category].filter(Boolean).join(' '), n.updatedAt, { tab: 'notes', note: n.id });
   for (const c of doc.mind.cards) add('mind', 'Flashcard', c.front, c.back, null, { tab: 'cards' });
   for (const s of doc.mind.subjects) add('mind', 'Subject', s.title, s.notes, null, { tab: 'subjects' });

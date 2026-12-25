@@ -57,6 +57,7 @@ Reminders are exact moments.
 | `AnoLife 9` | 0.9.0 | Adds the AnoDiary entities (lightweight) |
 | `AnoLife 10` | 0.10.0 | Adds episodes, `isFinished` and `isPaused` to movies (lightweight) |
 | `AnoLife 11` | 0.12.0 | Adds `stars` and `note` to episodes (lightweight) |
+| `AnoLife 12` | 0.13.0 | Adds books (the user's PDFs) and their marks (lightweight) |
 
 Never edit a shipped model version. Add a new `.xcdatamodel` version and prefer
 lightweight migration (enabled). A migration test with a store from the previous version

@@ -12,7 +12,8 @@ public struct BackupDocument: Codable, Equatable, Sendable {
     /// 4: adds AnoFunds. 5: adds AnoMind. 6: adds loans. 7: adds AnoCinema. 8: adds AnoFaith.
     /// 9: adds AnoDiary, without its photos and recordings. 10: adds TV series and their episodes to AnoCinema.
     /// 11: adds stars and notes to episodes, and the quotations the user does not want to see.
-    public static let currentVersion = 11
+    /// 12: adds the user's PDFs, with their marks but without the files.
+    public static let currentVersion = 12
     public static let maximumFileSize = 100 * 1024 * 1024
 
     public struct Settings: Codable, Equatable, Sendable {
@@ -156,10 +157,11 @@ public struct BackupDocument: Codable, Equatable, Sendable {
     public var cinema: Cinema
     public var faith: Faith
     public var diary: Diary
+    public var library: Library
 
     public init(createdAt: Date, appVersion: String, settings: Settings, tasks: [Task],
                 activities: [Activity] = [], goals: [Goal] = [], money: Money = Money(), mind: Mind = Mind(),
-                cinema: Cinema = Cinema(), faith: Faith = Faith(), diary: Diary = Diary()) {
+                cinema: Cinema = Cinema(), faith: Faith = Faith(), diary: Diary = Diary(), library: Library = Library()) {
         format = Self.formatIdentifier
         version = Self.currentVersion
         self.createdAt = createdAt
@@ -173,6 +175,7 @@ public struct BackupDocument: Codable, Equatable, Sendable {
         self.cinema = cinema
         self.faith = faith
         self.diary = diary
+        self.library = library
     }
 
     /// Lists added after version 1 are empty in older files.
@@ -196,12 +199,13 @@ public struct BackupDocument: Codable, Equatable, Sendable {
         cinema = version >= 7 ? try values.decode(Cinema.self, forKey: .cinema) : Cinema()
         faith = version >= 8 ? try values.decode(Faith.self, forKey: .faith) : Faith()
         diary = version >= 9 ? try values.decode(Diary.self, forKey: .diary) : Diary()
+        library = version >= 12 ? try values.decode(Library.self, forKey: .library) : Library()
     }
 
     /// Whether every record is usable: unique identifiers and values in range.
     private var isConsistent: Bool {
         func unique(_ ids: [UUID]) -> Bool { Set(ids).count == ids.count }
-        return money.isConsistent && mind.isConsistent && cinema.isConsistent && faith.isConsistent && diary.isConsistent && unique(tasks.map(\.id)) && unique(activities.map(\.id)) && unique(goals.map(\.id))
+        return money.isConsistent && mind.isConsistent && cinema.isConsistent && faith.isConsistent && diary.isConsistent && library.isConsistent && unique(tasks.map(\.id)) && unique(activities.map(\.id)) && unique(goals.map(\.id))
             && unique(goals.flatMap(\.milestones).map(\.id))
             && (tasks.map(\.priority) + activities.map(\.priority)).allSatisfy { TaskPriority(rawValue: $0) != nil }
             && activities.allSatisfy { $0.end >= $0.start }

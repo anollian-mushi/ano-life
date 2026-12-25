@@ -78,6 +78,60 @@ final class AnoLifeUITests: XCTestCase {
         XCTAssertTrue(app.buttons["Water the plants"].waitForExistence(timeout: 5), "Missing on AnoDay")
     }
 
+    func testReadingAndMarkingABook() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-uiTestStore", storeName]
+        app.launchEnvironment = ["uiTestBook": "Biology, chapter 3"]
+        app.launch()
+        app.buttons["tab-AnoMind"].tap()
+        let books = app.buttons["Books"]
+        for _ in 0..<3 where !books.isHittable { app.swipeUp() }
+        books.tap()
+        let cover = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Biology, chapter 3'")).firstMatch
+        XCTAssertTrue(cover.waitForExistence(timeout: 10))
+        cover.tap()
+        XCTAssertTrue(app.staticTexts["1 of 12"].waitForExistence(timeout: 10))
+
+        // Holding a word selects it.
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.35, dy: 0.32)).press(forDuration: 1.2)
+        let yellow = app.buttons["Highlight in yellow"]
+        XCTAssertTrue(yellow.waitForExistence(timeout: 5), "The menu for selected words")
+        attachScreenshot(app, "book-select")
+        yellow.tap()
+        XCTAssertTrue(yellow.waitForNonExistence(timeout: 5))
+        app.buttons["Bookmark this page"].tap()
+        XCTAssertTrue(app.buttons["Remove the bookmark"].waitForExistence(timeout: 5))
+
+        app.buttons["Pen"].tap()
+        XCTAssertFalse(app.buttons["Undo"].isEnabled)
+        func draw(_ from: CGVector, _ to: CGVector) { app.coordinate(withNormalizedOffset: from).press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: to)) }
+        draw(CGVector(dx: 0.2, dy: 0.45), CGVector(dx: 0.8, dy: 0.5))
+        XCTAssertTrue(app.buttons["Undo"].isEnabled, "The stroke is kept")
+        app.buttons["Marker"].tap()
+        draw(CGVector(dx: 0.15, dy: 0.4), CGVector(dx: 0.8, dy: 0.4))
+        attachScreenshot(app, "book-draw")
+        app.buttons["Eraser"].tap()
+        attachScreenshot(app, "book-eraser")
+
+        app.buttons["My marks"].tap()
+        XCTAssertTrue(app.buttons["Make a note of all marks"].waitForExistence(timeout: 5))
+        attachScreenshot(app, "book-marks")
+        app.buttons["Make a note of all marks"].tap()
+        XCTAssertTrue(app.buttons["The note is in AnoMind"].waitForExistence(timeout: 5))
+        app.buttons["Done"].tap()
+
+        app.buttons["Read"].tap()
+        app.swipeUp()
+        app.swipeUp()
+        let moved = app.staticTexts.matching(NSPredicate(format: "label ENDSWITH 'of 12' AND NOT label BEGINSWITH '1 of'")).firstMatch
+        XCTAssertTrue(moved.waitForExistence(timeout: 5))
+        app.buttons["Close the book"].tap()
+        XCTAssertTrue(app.staticTexts["Continue reading"].waitForExistence(timeout: 5) || app.buttons.matching(NSPredicate(format: "label CONTAINS 'Continue reading'")).firstMatch.exists)
+        attachScreenshot(app, "books")
+        app.buttons.matching(NSPredicate(format: "label CONTAINS 'Continue reading'")).firstMatch.tap()
+        XCTAssertTrue(moved.waitForExistence(timeout: 10), "It opens where you stopped")
+    }
+
     func testHidingAQuoteAndJoiningCategories() {
         let app = launch()
         let quote = app.descendants(matching: .any)["quote"].firstMatch

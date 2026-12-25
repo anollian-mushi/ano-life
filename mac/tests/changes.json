@@ -4,18 +4,18 @@
   {
    "format": "com.anodomino.anolife.mac-change",
    "version": 1,
-   "id": "C661C3A3-04C9-46A9-A142-35F5A3DF43D0",
-   "at": 819906065.3210001,
-   "seen": 819906004.4949999,
+   "id": "3CE7F61F-460A-4310-85D4-71F8F5D548BC",
+   "at": 819918859.641,
+   "seen": 819918799.016,
    "task": {
-    "id": "BFC02114-11A9-4BC9-8FB5-4A0F11438856",
+    "id": "F1BB7A8C-D9A6-4A5A-A281-92752A3DB200",
     "title": "Call the plumber",
     "notes": "",
     "priority": 2,
     "isCompleted": false,
     "category": "Home",
-    "createdAt": 819906065.3199999,
-    "updatedAt": 819906065.3199999,
+    "createdAt": 819918859.641,
+    "updatedAt": 819918859.641,
     "dueDate": 823078800,
     "reminderAt": 823065300,
     "recurrence": "monthly/1/31"
@@ -24,11 +24,11 @@
   {
    "format": "com.anodomino.anolife.mac-change",
    "version": 1,
-   "id": "5E98D7FC-7686-4AE4-A2B9-7B2223CEED9A",
-   "at": 819906065.536,
-   "seen": 819906004.4949999,
+   "id": "3C2DE15E-B738-4028-9131-1F646FB16BCF",
+   "at": 819918859.8069999,
+   "seen": 819918799.016,
    "activity": {
-    "id": "FCE47848-8DFA-4272-8C51-030ABE75B43B",
+    "id": "7680D43E-BC67-45B6-A134-8DC77A2C5C34",
     "title": "Night train",
     "notes": "",
     "category": "",
@@ -36,25 +36,25 @@
     "start": 820868400,
     "end": 820899000,
     "isCompleted": false,
-    "createdAt": 819906065.536,
-    "updatedAt": 819906065.536
+    "createdAt": 819918859.8069999,
+    "updatedAt": 819918859.8069999
    }
   },
   {
    "format": "com.anodomino.anolife.mac-change",
    "version": 1,
-   "id": "47822013-AD82-4180-AC2B-11022FA38027",
-   "at": 819906065.7190001,
-   "seen": 819906004.4949999,
+   "id": "8A3E0882-0A0F-446C-A4CC-0E039B8C70F8",
+   "at": 819918859.941,
+   "seen": 819918799.016,
    "note": {
-    "id": "9BC1F76A-5EE4-401A-8E79-FDAFECD32C3D",
+    "id": "1C8B21E0-0DD3-4E47-A19E-F54A1750045C",
     "title": "Swahili ü “quotes”",
     "body": "Line one\nLine two",
     "category": "",
     "tags": "",
     "isFavourite": false,
-    "createdAt": 819906065.7179999,
-    "updatedAt": 819906065.7179999,
+    "createdAt": 819918859.94,
+    "updatedAt": 819918859.94,
     "related": [],
     "attachments": []
    }
@@ -62,12 +62,12 @@
   {
    "format": "com.anodomino.anolife.mac-change",
    "version": 1,
-   "id": "3EC801B6-9489-40C8-8429-CF44A1916DF7",
-   "at": 819906065.9879999,
-   "seen": 819906004.4949999,
+   "id": "7D5963C8-6DD2-4017-A63F-7656EC6A194D",
+   "at": 819918860.1070001,
+   "seen": 819918799.016,
    "entry": {
-    "id": "D390D347-CCB3-4C4D-B188-583329F0D011",
-    "date": 819906060,
+    "id": "4E962FDF-C97F-4234-A345-8AAFB18FA70B",
+    "date": 819918840,
     "text": "Rain at last",
     "prompt": "",
     "isFavourite": false,
@@ -78,43 +78,43 @@
   {
    "format": "com.anodomino.anolife.mac-change",
    "version": 1,
-   "id": "29590BA5-5387-4D85-B441-8EDA44DABC2C",
-   "at": 819906066.2030001,
-   "seen": 819906004.4949999,
+   "id": "DCF8EACB-3220-4BEE-A505-C16453B8B8C2",
+   "at": 819918860.24,
+   "seen": 819918799.016,
    "transaction": {
-    "id": "421FB01C-C17C-4F42-941B-29CFA31A376E",
+    "id": "7516EE8D-1FDB-4BB7-9440-8B97D4D2B636",
     "kind": "expense",
     "amount": "12500.5",
     "currency": "TZS",
     "category": "Food",
     "notes": "Mangoes",
-    "date": 819906066.1229999,
-    "createdAt": 819906066.2030001
+    "date": 819918860.1919999,
+    "createdAt": 819918860.2390001
    }
   },
   {
    "format": "com.anodomino.anolife.mac-change",
    "version": 1,
-   "id": "496CC88C-24A0-4E2B-885B-02A48ACAA562",
-   "at": 819906066.405,
-   "seen": 819906004.4949999,
+   "id": "D54C0806-436C-42C4-8DEF-3675304E4625",
+   "at": 819918860.3740001,
+   "seen": 819918799.016,
    "transaction": {
-    "id": "87E86B3B-75E5-4C18-A8F7-97513895F8F6",
+    "id": "7DD93BD0-C181-4FA2-8EBF-FBFCE6240CD6",
     "kind": "income",
     "amount": "80000",
     "currency": "TZS",
     "category": "Salary",
     "notes": "",
-    "date": 819906066.3239999,
-    "createdAt": 819906066.404
+    "date": 819918860.323,
+    "createdAt": 819918860.3729999
    }
   },
   {
    "format": "com.anodomino.anolife.mac-change",
    "version": 1,
-   "id": "44257B93-44E1-41CC-8A42-DF2503447BB8",
-   "at": 819906066.537,
-   "seen": 819906004.4949999,
+   "id": "ABB08B8E-0E0D-46AB-83DF-D56D83ABD38A",
+   "at": 819918860.473,
+   "seen": 819918799.016,
    "tick": {
     "task": "00000000-0000-4000-8000-000000000005",
     "isDone": true
@@ -123,9 +123,9 @@
   {
    "format": "com.anodomino.anolife.mac-change",
    "version": 1,
-   "id": "B684F039-C34C-4EB4-B0AF-49582B76DDB9",
-   "at": 819906066.8529999,
-   "seen": 819906004.4949999,
+   "id": "405B119A-346F-4FD8-A32D-AD990877FFA5",
+   "at": 819918860.7219999,
+   "seen": 819918799.016,
    "note": {
     "id": "00000000-0000-4000-8000-000000000072",
     "title": "Ideas for the garden",
@@ -134,7 +134,7 @@
     "tags": "",
     "isFavourite": false,
     "createdAt": 819709200,
-    "updatedAt": 819906066.8529999,
+    "updatedAt": 819918860.7219999,
     "related": [],
     "attachments": []
    }
@@ -143,8 +143,8 @@
  "locked": {
   "format": "com.anodomino.anolife.backup.locked",
   "version": 1,
-  "salt": "AM1FfiEFFxjy3Wq3dYtR7A==",
+  "salt": "EMWWEv93FDmA9OKbkcWnBA==",
   "rounds": 600000,
-  "sealed": "c4ISo1oLdGcLJVcEF5N9h/YhV6qOuUEC/6busAFKVI9jbCLAhg5KLgxFO3lHbDuAAKXAw8dbQM/AUEshK4s+ULOOCjNx2Z9CVobGCG0p1uuFTNS7W3roqB9+HvoKKCbNx0/n+BXQBQE5dc+9DlOBjjmr6YGfMeNszjhYNZrmlRKqA4lRVnC4bEyAQlfUgInzzpASjiXHI0FkrYyIdvwaPb0gDZNaazkiy7gxmLxMwucCDuh38jn/8vnbwHbmj3XfDC5QnRzvCAwW4829az2kv0yAupWKBypxvXCsTp0l9U5YcwbLBrGe9uXGNFBazb+s2kSXmYE/2Jf6jhYXQc5wfcqrmoxQuHjeS5EaQWpjZ7ONVItlp6dsx0fAdS0a+U54h2hhXqU1Q6gKBI4yXAIDYy15saZHcNc3V/6SP3t2mYtFybi9NNGtsCbt1LVOfftg6yww38w0tcuN2E9kq8NWQRbHhX39brsSGM1JsMre+Ndlug=="
+  "sealed": "u2pflI5tmu2MpOHVDmqB4KPNrh7FLxTbsbNaM61DT5D/qVnbwcP1Ed+Xu2tsPaYO8aWyvQB1+uW6TGVQjMXZwtcXq3JYErUmIPQGzdW1IDw1a83RTnfcmrclLYg+2o4Hcbivger+5J2OrW0+cx5sbuNiuDPgXTtM0/pOyPr1znseaA5kjBR21Py9eRzHz44yQt/hJ/HuDywuzs9P33CYfqFwwFKhzQGW7HODQI90svJ+ttnJDLFIeAG3uB0LOF4QFEaOPqbMzWCS7lTGnQvkfkC2UoZyM38NIIEOd9BBoUZ5RMQvWSs7vkQRCHB+flK2ne2v2Z8RtCEuegTG5qGduLQx7ENMm0S/t+zmQnp8utlsLx8Me+RVRJ6RXsbCcESgPSWASG0WodnpL0Txue1+y9oTx/ji9mmI3L+TpdZWneTbZhl+xR3CQ4tdIhE6/JHGSdcRsMxuADPNGdGDvh93d6vrmJK4l6qFzXz3u2U0"
  }
 }
