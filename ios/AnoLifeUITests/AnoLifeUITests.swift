@@ -265,7 +265,7 @@ final class AnoLifeUITests: XCTestCase {
         XCTAssertTrue(app.buttons["On watchlist"].waitForExistence(timeout: 5))
         XCTAssertTrue(star.isSelected)
         attachScreenshot(app, "movie")
-        app.navigationBars.buttons.firstMatch.tap()
+        app.navigationBars.buttons["Back"].tap()
 
         app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Movie nights'")).firstMatch.tap()
         app.buttons["Add movie night"].tap()
