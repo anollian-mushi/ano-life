@@ -15,8 +15,9 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # A commit message with, for example, [test: core screens-2] runs only those groups while work
-  # is in progress. Without it everything runs, which is required before a version is given out.
+  # A commit message with, for example, [test: core screens-2] runs only those groups while work is in progress.
+  # Names of single tests work too: [test: core testSearchingForASeries]. Without it everything runs, which is
+  # required before a version is given out.
   plan:
     runs-on: ubuntu-latest
     outputs:
@@ -25,35 +26,61 @@ jobs:
       - id: choose
         env:
           MESSAGE: ${{ github.event.head_commit.message }}
+          # Starting the simulator takes longer than the tests, so there are only as many groups as Macs at a time,
+          # each with about ten minutes of tests.
           GROUPS_LIST: |
             core: AnoLifeTests
-            screens-1: testBackupScreenOpens testAddingALearningPack testEveryTabOpens testSwitchingThemes testTaskSurvivesRestart
-            screens-2: testRecordingAnExpense testLendingMoney
-            screens-5: testPlanningAnActivityAndAGoal testWritingANoteAndReviewingACard
-            screens-3: testOpeningAnoDayAgainAndAgain testTickingAndUntickingATask testReminderAsksForPermissionAfterExplaining
-            screens-4: testRatingAMovieAndVotingOnANight testChoosingATownForWeather testSearchingForASeries
-            screens-6: testPrayerPracticeAndIntention testAskingAnoAI testWritingInTheDiary
-            screens-7: testDarkModeInEveryPalette
-            screens-8: testLightModeInEveryPalette
+            screens-1: testDarkModeInEveryPalette testLendingMoney testPlanningAnActivityAndAGoal
+            screens-2: testLightModeInEveryPalette testWritingANoteAndReviewingACard testRecordingAnExpense testTaskSurvivesRestart
+            screens-3: testOpeningAnoDayAgainAndAgain testTickingAndUntickingATask testReminderAsksForPermissionAfterExplaining testSwitchingThemes testEveryTabOpens
+            screens-4: testRatingAMovieAndVotingOnANight testSearchingForASeries testChoosingATownForWeather testPrayerPracticeAndIntention testAskingAnoAI testWritingInTheDiary testAddingALearningPack testBackupScreenOpens
         run: |
-          only=$(grep -oE '\[test: [a-z0-9 -]+\]' <<<"$MESSAGE" | head -1 | sed -E 's/\[test: |\]//g' || true)
+          only=$(grep -oE '\[test: [A-Za-z0-9 -]+\]' <<<"$MESSAGE" | head -1 | sed -E 's/\[test: |\]//g' || true)
           chosen=$(sed -E 's/^([^:]+): (.*)$/\1\t\2/' <<<"$GROUPS_LIST" | jq -Rnc --arg only "$only" '
-            [inputs | select(length > 0) | split("\t") | {group: .[0], tests: .[1]}
-             | select($only == "" or (.group | IN($only | split(" ")[])))]')
-          [ "$chosen" != "[]" ] || { echo "No such group: $only"; exit 1; }
+            [inputs | select(length > 0) | split("\t") | {group: .[0], tests: .[1]}] as $all
+            | ($only | split(" ") | map(select(length > 0))) as $wanted
+            | ($wanted | map(select(startswith("test")))) as $single
+            | ($all | map(.tests | split(" ")) | add) as $known
+            | if any($wanted[]; . as $name | ($all | map(.group)) + $known | index($name) == null) then []
+              elif $wanted == [] then $all
+              else ($all | map(select(.group | IN($wanted[]))))
+                + (if $single == [] then [] else [{group: "chosen", tests: ($single | join(" "))}] end) end')
+          [ "$chosen" != "[]" ] || { echo "No such group or test: $only"; exit 1; }
           echo "groups=$chosen" | tee -a "$GITHUB_OUTPUT"
+
+  # Built once for all groups.
+  build:
+    needs: plan
+    runs-on: macos-26-intel
+    timeout-minutes: 40
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@v6
+      - name: Build
+        run: ./scripts/test-ios.sh build
+      - name: Pack
+        # As one archive, because uploading single files loses their permissions.
+        run: tar -czf build/products.tgz -C build/DerivedData/Build Products
+      - uses: actions/upload-artifact@v6
+        with:
+          name: test-products
+          path: build/products.tgz
+          compression-level: 0
+          retention-days: 2
 
   test:
     name: test ${{ matrix.group }}
-    needs: plan
-    # Small groups run side by side, so one stuck test cannot hold up the others. Apple silicon
-    # Macs run the simulator better, but jobs for them often never got a Mac.
+    needs: [plan, build]
+    # Side by side, so one stuck test cannot hold up the others. Apple silicon Macs run the
+    # simulator better, but jobs for them often never got a Mac.
     strategy:
       fail-fast: false
       matrix:
         include: ${{ fromJSON(needs.plan.outputs.groups) }}
     runs-on: macos-26-intel
-    timeout-minutes: 45
+    # A slow Mac has needed 25 minutes only to start the simulator.
+    timeout-minutes: 70
     env:
       DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
       DEVICE: iPhone 12
@@ -85,8 +112,14 @@ jobs:
             if [ "$load" -lt 12 ]; then break; fi
             sleep 10
           done
+      - uses: actions/download-artifact@v6
+        with:
+          name: test-products
+          path: build
       - name: Run tests
-        run: ./scripts/test-ios.sh
+        run: |
+          mkdir -p build/DerivedData/Build && tar -xzf build/products.tgz -C build/DerivedData/Build
+          ./scripts/test-ios.sh run
       - name: Export screenshots
         if: always()
         run: xcrun xcresulttool export attachments --path build/TestResults.xcresult --output-path build/screenshots
