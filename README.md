@@ -4,7 +4,7 @@
 
 ## Status
 
-Version 0.9.1, in use by its owner before 1.0. The web companion (Milestone 9) is postponed.
+Version 0.10.0, in use by its owner before 1.0. The web companion (Milestone 9) is postponed.
 
 | Area | State |
 |---|---|
@@ -30,7 +30,7 @@ Version 0.9.1, in use by its owner before 1.0. The web companion (Milestone 9) i
 | AnoCinema: search, watchlist, ratings, suggestions, roulette, movie nights, widget | Built (Milestone 7); needs the user's own TMDB key |
 | AnoAI gateway (`backend/`) | Built; running on the owner's server, answered by Gemini |
 | AnoAI in the app | Built; not yet tried on an iPhone |
-| TV series in AnoCinema | In progress for 0.10.0 |
+| TV series in AnoCinema | Working, by season and episode |
 | Web companion | Not built; optional (Milestone 9) |
 
 "Built" means implemented and covered by the tests described in [docs/BUILDING.md](docs/BUILDING.md).
