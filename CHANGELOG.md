@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.11.0 (being tested)
+## 0.11.0
 
 - Write on the Mac: tasks, plans, notes, diary entries, expenses and income. AnoLife takes them over when you open it on the iPhone. Off until you switch it on
   in Backup and restore → Your Mac.

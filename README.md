@@ -15,7 +15,7 @@
 
 ## Status
 
-Version 0.10.0 is in daily use by its owner. Version 0.11.0, with writing from the Mac, is being tested. See [open wishes](docs/ROADMAP.md).
+Version 0.11.0, given out on 2026-12-25, adds writing from the Mac; that part has not been tried with a real Mac and iCloud yet. See [open wishes](docs/ROADMAP.md).
 
 | Area | State |
 |---|---|
