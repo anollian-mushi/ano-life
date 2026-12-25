@@ -26,6 +26,12 @@ Until then a reminder for that task can still appear.
 
 The database is not moved into the App Group ([decision 0005](decisions/0005-widgets-read-a-copy.md)).
 
+## Look
+
+Each Home Screen widget has the ground of its section (`WidgetGround`) and writes in the colours of `WidgetSkin`, both from
+the set chosen in the app and in light and dark mode. Tasks stand on a plain card beside a blue panel. In StandBy iOS
+leaves the ground away; the text then uses the colours for the dark.
+
 ## App Group
 
 Preferred, but not always available. `SharedContainer` tries, in order:
