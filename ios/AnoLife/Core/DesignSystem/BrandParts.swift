@@ -205,13 +205,14 @@ private struct SectionBar: ViewModifier {
     /// when the page moves up under it, and always ends softly.
     private var ground: some View {
         let atRest: Color = switch section {
-        case .home, .faith: Color(rgb: Palette.night).opacity(0.6)
+        case .home, .faith: Color(rgb: Palette.night).opacity(0.88)
         case .cinema: Color(rgb: palette.cinema[2]).opacity(0.65)
         default: .clear
         }
         let moved = section == .cinema ? Color(rgb: palette.cinema[2]) : SectionArt.top(section, palette)
         return ZStack {
-            LinearGradient(colors: [atRest, atRest.opacity(0)], startPoint: .top, endPoint: .bottom)
+            LinearGradient(stops: [.init(color: atRest, location: 0), .init(color: atRest.opacity(0.8), location: 0.6), .init(color: atRest.opacity(0), location: 1)],
+                           startPoint: .top, endPoint: .bottom)
             LinearGradient(stops: [.init(color: moved, location: 0), .init(color: moved.opacity(0.96), location: 0.72), .init(color: moved.opacity(0), location: 1)],
                            startPoint: .top, endPoint: .bottom)
                 .opacity(shade)

@@ -18,6 +18,8 @@ struct BarIcon: View {
             .font(.system(size: 17, weight: .semibold))
             .foregroundStyle(color)
             .frame(width: 38, height: 38)
+            // On glass and posters the circle is dark, or the icon would be lost.
+            .background([.home, .faith, .cinema].contains(section) ? Color(rgb: Palette.night).opacity(0.45) : .clear, in: Circle())
             .background(color.opacity(0.15), in: Circle())
             .contentShape(Circle())
     }
