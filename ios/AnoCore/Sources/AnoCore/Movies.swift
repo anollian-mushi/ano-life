@@ -12,8 +12,10 @@ public struct MoviePerson: Codable, Hashable, Identifiable, Sendable {
     }
 }
 
-/// A movie as it appears in lists.
+/// A movie or a TV series as it appears in lists.
 public struct Movie: Codable, Equatable, Identifiable, Sendable {
+    /// TMDB counts movies and series separately, so number 100 can be one of each. Here a series has its
+    /// number below zero, which keeps every id different and leaves records of movies as they were.
     public var id: Int
     public var title: String
     public var overview: String
@@ -32,6 +34,19 @@ public struct Movie: Codable, Equatable, Identifiable, Sendable {
     }
 
     public var year: Int? { Self.year(releaseDate) }
+    public var isSeries: Bool { id < 0 }
+
+    /// Series have some genres of their own. For taste they count as the movie genres they are made of.
+    static let movieGenres: [Int: [Int]] = [10_759: [28, 12], 10_765: [878, 14], 10_768: [10_752], 10_762: [10_751]]
+    static func seriesGenre(_ movieGenre: Int) -> Int {
+        switch movieGenre {
+        case 28, 12: 10_759
+        case 878, 14: 10_765
+        case 10_752: 10_768
+        default: movieGenre
+        }
+    }
+    var tasteGenres: [Int] { isSeries ? genreIDs.flatMap { Self.movieGenres[$0] ?? [$0] } : genreIDs }
 
     static func year(_ date: String) -> Int? { date.count >= 4 ? Int(date.prefix(4)) : nil }
 }
@@ -45,11 +60,13 @@ public struct MovieDetails: Codable, Equatable, Identifiable, Sendable {
     public var directors: [MoviePerson]
     /// The first names in the credits.
     public var cast: [MoviePerson]
+    /// Only for a TV series. Missing in copies saved before 0.10.0.
+    public var series: SeriesInfo?
 
     public init(movie: Movie, tagline: String = "", runtime: Int? = nil, backdropPath: String? = nil,
-                directors: [MoviePerson] = [], cast: [MoviePerson] = []) {
+                directors: [MoviePerson] = [], cast: [MoviePerson] = [], series: SeriesInfo? = nil) {
         (self.movie, self.tagline, self.runtime, self.backdropPath) = (movie, tagline, runtime, backdropPath)
-        (self.directors, self.cast) = (directors, cast)
+        (self.directors, self.cast, self.series) = (directors, cast, series)
     }
 
     public var id: Int { movie.id }
@@ -64,6 +81,8 @@ public struct PersonDetails: Equatable, Sendable {
 
 public struct MoviePage: Equatable, Sendable {
     public var movies: [Movie]
+    /// Only from a search for everything.
+    public var people: [MoviePerson] = []
     public var totalPages: Int
 }
 
@@ -129,11 +148,18 @@ public enum TMDB {
     public enum Endpoint: Equatable, Sendable {
         case check
         case genres
+        case seriesGenres
         case trending
+        case trendingSeries
         case popular
         case upcoming(after: Date)
+        /// Movies, series and people.
         case search(String, page: Int)
         case discover(MovieFilter, page: Int)
+        /// Only the genres and the scores of the filter are used.
+        case discoverSeries(MovieFilter, page: Int)
+        /// A series and the number of a season.
+        case season(Int, Int)
         case details(Int)
         case person(Int)
     }
@@ -153,14 +179,16 @@ public enum TMDB {
         switch endpoint {
         case .check: path = "configuration"
         case .genres: path = "genre/movie/list"
+        case .seriesGenres: path = "genre/tv/list"
         case .trending: path = "trending/movie/week"
+        case .trendingSeries: path = "trending/tv/week"
         case .popular: path = "movie/popular"
         case .upcoming(let date):
             path = "discover/movie"
             query = [("include_adult", "false"), ("primary_release_date.gte", day(date.addingTimeInterval(86_400))),
                      ("primary_release_date.lte", day(date.addingTimeInterval(180 * 86_400))), ("sort_by", "popularity.desc")]
         case .search(let text, let page):
-            path = "search/movie"
+            path = "search/multi"
             query = [("include_adult", "false"), ("page", "\(page)"), ("query", text)]
         case .discover(let filter, let page):
             path = "discover/movie"
@@ -176,12 +204,19 @@ public enum TMDB {
             if let minutes = filter.maximumMinutes { query.append(("with_runtime.lte", "\(minutes)")) }
             if let score = filter.minimumScore { query.append(("vote_average.gte", "\(score)")) }
             if let id = filter.actor { query.append(("with_cast", "\(id)")) }
+        case .discoverSeries(let filter, let page):
+            path = "discover/tv"
+            query = [("include_adult", "false"), ("page", "\(page)"), ("sort_by", "popularity.desc"),
+                     ("vote_count.gte", "\(filter.minimumScoreCount)")]
+            if !filter.genres.isEmpty { query.append(("with_genres", filter.genres.sorted().map(String.init).joined(separator: "|"))) }
+            if let score = filter.minimumScore { query.append(("vote_average.gte", "\(score)")) }
         case .details(let id):
-            path = "movie/\(id)"
+            path = "\(id < 0 ? "tv" : "movie")/\(abs(id))"
             query = [("append_to_response", "credits")]
+        case .season(let id, let number): path = "tv/\(abs(id))/season/\(number)"
         case .person(let id):
             path = "person/\(id)"
-            query = [("append_to_response", "movie_credits")]
+            query = [("append_to_response", "combined_credits")]
         }
         if !credential.isToken { query.append(("api_key", credential.text)) }
         guard var components = URLComponents(string: "https://api.themoviedb.org/3/\(path)") else { return nil }
@@ -205,11 +240,12 @@ public enum TMDB {
         return URL(string: "https://image.tmdb.org/t/p/\(size.rawValue)\(path)")
     }
 
-    public static func webPage(_ id: Int) -> URL? { URL(string: "https://www.themoviedb.org/movie/\(id)") }
+    public static func webPage(_ id: Int) -> URL? { URL(string: "https://www.themoviedb.org/\(id < 0 ? "tv" : "movie")/\(abs(id))") }
 
-    private static func day(_ date: Date) -> String {
+    /// Year-month-day, as TMDB writes dates.
+    public static func day(_ date: Date, in zone: TimeZone = TimeZone(secondsFromGMT: 0) ?? .current) -> String {
         var calendar = Calendar(identifier: .gregorian)
-        calendar.timeZone = TimeZone(secondsFromGMT: 0) ?? .current
+        calendar.timeZone = zone
         let parts = calendar.dateComponents([.year, .month, .day], from: date)
         func two(_ value: Int?) -> String { (value ?? 1) < 10 ? "0\(value ?? 1)" : "\(value ?? 1)" }
         return "\(parts.year ?? 2000)-\(two(parts.month))-\(two(parts.day))"
@@ -219,7 +255,10 @@ public enum TMDB {
 
     public static func page(_ data: Data) throws -> MoviePage {
         let answer = try JSONDecoder().decode(RawPage.self, from: data)
-        return MoviePage(movies: unique(answer.results.compactMap(\.value).filter { $0.adult != true }.map(\.movie)), totalPages: min(answer.total_pages ?? 1, lastPage))
+        let items = answer.results.compactMap(\.value).filter { $0.adult != true }
+        return MoviePage(movies: unique(items.filter { $0.media_type != "person" }.map(\.movie)),
+                         people: items.filter { $0.media_type == "person" }.map { MoviePerson(id: $0.id, name: $0.title, imagePath: $0.profile_path) },
+                         totalPages: min(answer.total_pages ?? 1, lastPage))
     }
 
     public static func genres(_ data: Data) throws -> [Int: String] {
@@ -234,18 +273,28 @@ public enum TMDB {
         return MovieDetails(
             movie: raw.movie, tagline: raw.tagline ?? "", runtime: (raw.runtime ?? 0) > 0 ? raw.runtime : nil, backdropPath: raw.backdrop_path,
             directors: crew.filter { $0.job == "Director" }.map { MoviePerson(id: $0.id, name: $0.name, imagePath: $0.profile_path) },
-            cast: (raw.credits?.cast ?? []).prefix(15).map { MoviePerson(id: $0.id, name: $0.name, role: $0.character, imagePath: $0.profile_path) })
+            cast: (raw.credits?.cast ?? []).prefix(15).map { MoviePerson(id: $0.id, name: $0.name, role: $0.character, imagePath: $0.profile_path) },
+            series: raw.series)
+    }
+
+    public static func season(_ data: Data) throws -> [Episode] {
+        struct Answer: Decodable { let episodes: [Lenient<RawEpisode>] }
+        return try JSONDecoder().decode(Answer.self, from: data).episodes.compactMap(\.value).map {
+            Episode(key: EpisodeKey($0.season_number, $0.episode_number), title: $0.name ?? "", overview: $0.overview ?? "",
+                    airDate: $0.air_date ?? "", runtime: ($0.runtime ?? 0) > 0 ? $0.runtime : nil)
+        }.sorted { $0.key < $1.key }
     }
 
     public static func person(_ data: Data) throws -> PersonDetails {
         let raw = try JSONDecoder().decode(RawPerson.self, from: data)
         /// The best known first.
         func order(_ list: [RawMovie]?) -> [Movie] {
-            unique((list ?? []).filter { $0.adult != true }.map(\.movie)).sorted { ($0.scoreCount, $0.id) > ($1.scoreCount, $1.id) }
+            // Being a guest on a talk show or in the news is not a role.
+            unique((list ?? []).filter { $0.adult != true && !($0.isSeries && !Set($0.genre_ids ?? []).isDisjoint(with: [10_763, 10_767])) }.map(\.movie)).sorted { ($0.scoreCount, $0.id) > ($1.scoreCount, $1.id) }
         }
         return PersonDetails(
             person: MoviePerson(id: raw.id, name: raw.name, imagePath: raw.profile_path), biography: raw.biography ?? "",
-            directed: order(raw.movie_credits?.crew?.filter { $0.job == "Director" }), actedIn: order(raw.movie_credits?.cast))
+            directed: order(raw.combined_credits?.crew?.compactMap(\.value).filter { $0.job == "Director" }), actedIn: order(raw.combined_credits?.cast?.compactMap(\.value)))
     }
 
     private static func unique(_ movies: [Movie]) -> [Movie] {
@@ -284,9 +333,36 @@ public enum TMDB {
         let crew: [RawCredit]?
     }
 
+    private struct RawEpisode: Decodable {
+        let season_number: Int
+        let episode_number: Int
+        let name: String?
+        let overview: String?
+        let air_date: String?
+        let runtime: Int?
+
+        var key: EpisodeKey { EpisodeKey(season_number, episode_number) }
+    }
+
+    private struct RawSeason: Decodable {
+        let season_number: Int
+        let name: String?
+        let episode_count: Int?
+        let air_date: String?
+    }
+
+    /// A movie, a series, or in a search for everything a person. Series and people have a name instead of a title.
     private struct RawMovie: Decodable {
         let id: Int
         let title: String
+        let isSeries: Bool
+        let media_type: String?
+        let profile_path: String?
+        let created_by: [RawCredit]?
+        let seasons: [Lenient<RawSeason>]?
+        let status: String?
+        let last_episode_to_air: RawEpisode?
+        let next_episode_to_air: RawEpisode?
         let overview: String?
         let release_date: String?
         let poster_path: String?
@@ -301,21 +377,56 @@ public enum TMDB {
         let adult: Bool?
         let credits: RawCredits?
 
+        private enum Key: String, CodingKey {
+            case id, title, name, media_type, profile_path, created_by, seasons, status, last_episode_to_air, next_episode_to_air, overview
+            case release_date, first_air_date, poster_path, backdrop_path, genre_ids, genres, vote_average, vote_count, tagline, runtime, job, adult, credits
+        }
+
+        init(from decoder: Decoder) throws {
+            let values = try decoder.container(keyedBy: Key.self)
+            func optional<Value: Decodable>(_ key: Key) throws -> Value? { try values.decodeIfPresent(Value.self, forKey: key) }
+            id = try values.decode(Int.self, forKey: .id)
+            let ownTitle: String? = try optional(.title)
+            title = try ownTitle ?? values.decode(String.self, forKey: .name)
+            media_type = try optional(.media_type)
+            isSeries = media_type == "tv" || (media_type == nil && ownTitle == nil)
+            (profile_path, created_by, seasons) = (try optional(.profile_path), try optional(.created_by), try optional(.seasons))
+            (status, last_episode_to_air) = (try optional(.status), try optional(.last_episode_to_air))
+            (next_episode_to_air, overview) = (try optional(.next_episode_to_air), try optional(.overview))
+            let released: String? = try optional(.release_date)
+            release_date = try released ?? optional(.first_air_date)
+            (poster_path, backdrop_path, genre_ids) = (try optional(.poster_path), try optional(.backdrop_path), try optional(.genre_ids))
+            (genres, vote_average, vote_count) = (try optional(.genres), try optional(.vote_average), try optional(.vote_count))
+            (tagline, runtime, job) = (try optional(.tagline), try optional(.runtime), try optional(.job))
+            (adult, credits) = (try optional(.adult), try optional(.credits))
+        }
+
+        var series: SeriesInfo? {
+            guard isSeries else { return nil }
+            return SeriesInfo(
+                creators: (created_by ?? []).map { MoviePerson(id: $0.id, name: $0.name, imagePath: $0.profile_path) },
+                seasons: (seasons ?? []).compactMap(\.value).map {
+                    .init(number: $0.season_number, name: $0.name ?? "", episodeCount: $0.episode_count ?? 0, airDate: $0.air_date ?? "")
+                },
+                hasEnded: status == "Ended" || status == "Canceled", lastAired: last_episode_to_air?.key,
+                next: next_episode_to_air?.key, nextDate: next_episode_to_air?.air_date ?? "")
+        }
+
         var movie: Movie {
-            Movie(id: id, title: title, overview: overview ?? "", releaseDate: release_date ?? "", posterPath: poster_path,
+            Movie(id: isSeries ? -id : id, title: title, overview: overview ?? "", releaseDate: release_date ?? "", posterPath: poster_path,
                   genreIDs: genre_ids ?? genres?.map(\.id) ?? [], score: vote_average ?? 0, scoreCount: vote_count ?? 0)
         }
     }
 
     private struct RawPerson: Decodable {
         struct Credits: Decodable {
-            let cast: [RawMovie]?
-            let crew: [RawMovie]?
+            let cast: [Lenient<RawMovie>]?
+            let crew: [Lenient<RawMovie>]?
         }
         let id: Int
         let name: String
         let biography: String?
         let profile_path: String?
-        let movie_credits: Credits?
+        let combined_credits: Credits?
     }
 }

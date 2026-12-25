@@ -9,7 +9,9 @@ extension BackupService {
             guard let id = movie.id, known.insert(movie.tmdbID).inserted else { return nil }
             return .init(id: id, tmdbID: Int(movie.tmdbID), title: movie.title, year: movie.year > 0 ? Int(movie.year) : nil, addedAt: movie.addedAt,
                          isWatchlisted: movie.isWatchlisted, isFavourite: movie.isFavourite, stars: movie.stars > 0 ? Int(movie.stars) : nil,
-                         review: movie.review, viewings: movie.history.map { .init(id: $0.id ?? UUID(), date: $0.date ?? now) })
+                         review: movie.review, viewings: movie.history.map { .init(id: $0.id ?? UUID(), date: $0.date ?? now) },
+                         episodes: movie.isSeries ? episodes(of: movie) : nil, isFinished: movie.isSeries ? movie.isFinished : nil,
+                         isPaused: movie.isSeries ? movie.isPaused : nil)
         }
         let saved = Set(cinema.movies.map(\.id))
         cinema.collections = try context.fetch(CollectionRecord.fetchRequest()).map { item in
@@ -25,6 +27,11 @@ extension BackupService {
                          winner: candidates.first { $0.id == night.winnerID }?.id, candidates: candidates)
         }
         return cinema
+    }
+
+    private func episodes(of series: MovieRecord) -> [BackupDocument.Cinema.Episode] {
+        Dictionary((series.episodes ?? []).map { ($0.key, $0.date) }, uniquingKeysWith: { first, _ in first })
+            .sorted { $0.key < $1.key }.map { .init(season: $0.key.season, number: $0.key.number, date: $0.value) }
     }
 
     /// Deletes and inserts without saving; the caller saves everything at once.
@@ -46,6 +53,16 @@ extension BackupService {
             movie.stars = Int16(clamping: saved.stars ?? 0)
             movie.review = saved.review
             movies[saved.id] = movie
+            movie.isFinished = saved.isFinished ?? false
+            movie.isPaused = saved.isPaused ?? false
+            for part in saved.episodes ?? [] {
+                let episode = EpisodeRecord(context: context)
+                episode.id = UUID()
+                episode.season = Int32(clamping: part.season)
+                episode.number = Int32(clamping: part.number)
+                episode.date = part.date
+                episode.movie = movie
+            }
             for part in saved.viewings {
                 let viewing = ViewingRecord(context: context)
                 viewing.id = part.id

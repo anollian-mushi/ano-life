@@ -104,6 +104,62 @@ final class CinemaTests: XCTestCase {
         XCTAssertEqual(try store.needingDetails(), [1])
     }
 
+    private func show(_ aired: EpisodeKey, ended: Bool = false) -> MovieDetails {
+        MovieDetails(movie: Movie(id: -1, title: "Show", genreIDs: [35]), series: SeriesInfo(
+            seasons: [.init(number: 1, name: "Season 1", episodeCount: 2), .init(number: 2, name: "Season 2", episodeCount: 3)], hasEnded: ended, lastAired: aired))
+    }
+
+    func testFollowingASeries() throws {
+        let details = show(EpisodeKey(2, 1)), movie = details.movie
+        try store.setStars(film(1).movie, 5)
+        try store.setWatchlisted(movie, true, details: details)
+        XCTAssertEqual(try movies().count, 2, "Movie 1 and series 1 are two things")
+        let record = try XCTUnwrap(store.record(for: -1))
+
+        try store.setEpisodes(movie, [EpisodeKey(1, 1), EpisodeKey(1, 1)], true)
+        try store.setEpisodes(movie, [EpisodeKey(1, 1)], true)
+        XCTAssertEqual(record.episodes?.count, 1, "Never twice")
+        XCTAssertFalse(record.isWatchlisted)
+        XCTAssertTrue(record.isGoingOn)
+        XCTAssertEqual(record.progress?.next, EpisodeKey(1, 2))
+        XCTAssertFalse(record.isWatched)
+
+        try store.setPaused(movie, true)
+        XCTAssertFalse(record.isGoingOn)
+        try store.addViewing(movie, on: Date())
+        XCTAssertTrue(record.isWatched)
+        XCTAssertFalse(record.isPaused)
+        XCTAssertEqual(record.episodes?.count, 3, "Only what was shown")
+
+        try store.keep(show(EpisodeKey(2, 2)))
+        XCTAssertFalse(record.isWatched, "A new episode brings it back")
+        XCTAssertTrue(record.isGoingOn)
+        XCTAssertEqual(record.progress?.next, EpisodeKey(2, 2))
+
+        try store.setEpisodes(movie, Array(record.watchedEpisodes), false)
+        XCTAssertNil(try store.record(for: -1), "Nothing is left of it")
+        XCTAssertEqual(try context.count(for: NSFetchRequest<NSManagedObject>(entityName: "EpisodeRecord")), 0)
+    }
+
+    func testAFinishedSeriesStaysFinishedWithoutTheListOfSeasons() throws {
+        let details = show(EpisodeKey(2, 3), ended: true)
+        try store.addViewing(details.movie, on: Date(), details: details)
+        try store.purge(now: Date(timeIntervalSinceNow: 171 * 86_400))
+        let record = try XCTUnwrap(store.record(for: -1))
+        XCTAssertNil(record.progress)
+        XCTAssertTrue(record.isWatched)
+        XCTAssertThrowsError(try store.addViewing(show(EpisodeKey(1, 1)).movie, on: Date()))
+    }
+
+    func testSeriesThatGoOnAreRefreshedSooner() throws {
+        try store.setEpisodes(show(EpisodeKey(2, 1)).movie, [EpisodeKey(1, 1)], true, details: show(EpisodeKey(2, 1)))
+        try store.setStars(film(1).movie, 5, details: film(1))
+        let later = Date(timeIntervalSinceNow: 3 * 86_400)
+        XCTAssertEqual(try store.needingDetails(now: later), [-1])
+        try store.keep(show(EpisodeKey(2, 3), ended: true))
+        XCTAssertEqual(try store.needingDetails(now: later), [])
+    }
+
     private func service(_ status: Int = 200, seen: @escaping @Sendable (URLRequest) -> Void = { _ in }, _ answer: @escaping @Sendable (URL) -> String) -> CinemaService {
         CinemaService(web: WebService(load: { request in
             seen(request)

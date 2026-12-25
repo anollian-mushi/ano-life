@@ -67,7 +67,7 @@ public struct MovieTaste: Equatable, Sendable {
         for movie in movies {
             count += 1
             let weight = movie.weight
-            for genre in Set(movie.details.movie.genreIDs) { add(0, genre, weight) }
+            for genre in Set(movie.details.movie.tasteGenres) { add(0, genre, weight) }
             for person in movie.details.directors { add(1, person.id, weight); people[person.id] = person }
             // Leading roles count more than small ones.
             for (index, person) in movie.details.cast.prefix(5).enumerated() {
@@ -89,6 +89,7 @@ public struct MovieTaste: Equatable, Sendable {
 
     public enum Search: Equatable, Sendable {
         case genre(MovieFilter)
+        case series(MovieFilter)
         /// Needs the person's page: TMDB's crew filter also returns movies they only produced.
         case director(MoviePerson)
         case actor(MoviePerson, MovieFilter)
@@ -96,7 +97,9 @@ public struct MovieTaste: Equatable, Sendable {
 
     /// Where to look for suggestions: well-liked genres, directors and actors.
     public var searches: [Search] {
-        Self.best(genres, 2).map { .genre(.init(genres: [$0], minimumScore: 6.5, minimumScoreCount: 300)) }
+        let liked = Self.best(genres, 2)
+        return liked.map { .genre(.init(genres: [$0], minimumScore: 6.5, minimumScoreCount: 300)) }
+            + liked.prefix(1).map { .series(.init(genres: [Movie.seriesGenre($0)], minimumScore: 7, minimumScoreCount: 200)) }
             + Self.best(directors, 2).compactMap { people[$0].map(Search.director) }
             + Self.best(actors, 2).compactMap { id in
                 people[id].map { .actor($0, .init(minimumScore: 6, actor: id, minimumScoreCount: 100)) }
@@ -106,7 +109,7 @@ public struct MovieTaste: Equatable, Sendable {
     /// How well it fits the user's own taste. Zero when it has nothing in common with it.
     private func match(_ candidate: Candidate) -> Double {
         let movie = candidate.movie
-        let ids = Set(movie.genreIDs)
+        let ids = Set(movie.tasteGenres)
         let genre = ids.isEmpty ? 0 : ids.reduce(0) { $0 + (genres[$1] ?? 0) } / Double(ids.count)
         let director = candidate.directors.compactMap { directors[$0.id] }.max { abs($0) < abs($1) } ?? 0
         let actor = candidate.actors.prefix(5).compactMap { actors[$0.id] }.max { abs($0) < abs($1) } ?? 0
@@ -127,9 +130,9 @@ public struct MovieTaste: Equatable, Sendable {
         }
         if let person = top(candidate.directors, directors) { return "Directed by \(person.name), whose work you liked" }
         if let person = top(Array(candidate.actors.prefix(5)), actors) { return "With \(person.name), who you liked before" }
-        let liked = candidate.movie.genreIDs.filter { (genres[$0] ?? 0) > 0 && names[$0] != nil }.max { (genres[$0] ?? 0) < (genres[$1] ?? 0) }
+        let liked = candidate.movie.tasteGenres.filter { (genres[$0] ?? 0) > 0 && names[$0] != nil }.max { (genres[$0] ?? 0) < (genres[$1] ?? 0) }
         if let liked, let name = names[liked] { return "Because you like \(name)" }
-        if let year = candidate.movie.year, (decades[year / 10 * 10] ?? 0) > 0 { return "Because you like movies from the \(year / 10 * 10)s" }
+        if let year = candidate.movie.year, (decades[year / 10 * 10] ?? 0) > 0 { return "Because you like the \(year / 10 * 10)s" }
         return "Well rated on TMDB"
     }
 

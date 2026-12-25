@@ -11,6 +11,9 @@ struct CinemaView: View {
     @FetchRequest(sortDescriptors: [SortDescriptor(\.date)]) private var nights: FetchedResults<NightRecord>
     @FetchRequest(sortDescriptors: [SortDescriptor(\.title)], predicate: NSPredicate(format: "isWatchlisted == YES"))
     private var waiting: FetchedResults<MovieRecord>
+    @FetchRequest(sortDescriptors: [], predicate: NSPredicate(format: "tmdbID < 0 AND isFinished == NO"), animation: .snappy)
+    private var series: FetchedResults<MovieRecord>
+    @State private var errorMessage: String?
 
     var body: some View {
         ScrollView {
@@ -25,7 +28,8 @@ struct CinemaView: View {
         .background { Color(rgb: palette.cinema[2]).ignoresSafeArea() }
         // A cinema is dark, in every set and in light mode too.
         .environment(\.colorScheme, .dark)
-        .searchable(text: $query, prompt: "Search movies")
+        .searchable(text: $query, prompt: "Movies, series and people")
+        .errorAlert($errorMessage)
         .sectionBar(.cinema, "AnoCinema")
         .toolbar {
             BarItem(placement: .topBarTrailing) {
@@ -52,18 +56,30 @@ struct CinemaView: View {
             if let night = nights.first(where: { ($0.date ?? .distantPast) > Date() }) {
                 NavigationLink { NightListView().inCinema() } label: { NightTicket(night: night) }.buttonStyle(.plain).padding(.horizontal)
             }
+            let going = series.filter(\.isGoingOn).sorted { ($0.lastWatched ?? .distantPast) > ($1.lastWatched ?? .distantPast) }
+            if !going.isEmpty {
+                row("Continue watching") {
+                    ForEach(going) { record in
+                        ContinueTile(record: record) { key in
+                            do { try CinemaStore(context: context).setEpisodes(record.movie, [key], true) } catch { errorMessage = error.cinemaMessage }
+                        }
+                    }
+                }
+            }
             if !waiting.isEmpty { row("Your watchlist") { ForEach(waiting) { MovieTile(movie: $0.movie) } } }
             CinemaShortcuts()
             if feed.suggestions.count > 1 {
                 row("For you") { ForEach(feed.suggestions.dropFirst()) { MovieTile(movie: $0.movie, note: $0.reason) } }
             } else if feed.hasKey && feed.suggestions.isEmpty {
-                Text("Rate at least \(MovieTaste.minimumMovies) movies you have seen, and your suggestions appear here. Your ratings stay on this iPhone.")
+                Text("Rate at least \(MovieTaste.minimumMovies) movies or series you have seen, and your suggestions appear here. Your ratings stay on this iPhone.")
                     .font(.footnote).foregroundStyle(Color.secondary).padding(.horizontal)
             }
             movies("Trending this week", feed.trending)
-            movies("Popular", feed.popular)
+            movies("Series this week", feed.trendingSeries)
+            movies("Popular movies", feed.popular)
             movies("Coming soon", feed.upcoming, showsDate: true)
-            if !feed.genres.isEmpty { genres }
+            if !feed.genres.isEmpty { genres("Movie genres", feed.genres, areSeries: false) }
+            if !feed.seriesGenres.isEmpty { genres("Series genres", feed.seriesGenres, areSeries: true) }
             TMDBNotice().padding()
         }
         .padding(.bottom)
@@ -86,7 +102,7 @@ struct CinemaView: View {
         } else {
             VStack(spacing: 8) {
                 Text("What shall we watch?").font(.brand(24, relativeTo: .title))
-                Text("Search above, or let the roulette choose.").font(.subheadline).opacity(0.9)
+                Text("Search above, or let the roulette choose a movie.").font(.subheadline).opacity(0.9)
             }
             .foregroundStyle(.white)
             .multilineTextAlignment(.center)
@@ -119,10 +135,10 @@ struct CinemaView: View {
         }
     }
 
-    private var genres: some View {
-        row("Genres") {
-            ForEach(feed.genres.sorted { $0.value < $1.value }, id: \.key) { id, name in
-                NavigationLink(name) { MovieBrowseView(title: name, filter: MovieFilter(genres: [id])).inCinema() }
+    private func genres(_ title: String, _ names: [Int: String], areSeries: Bool) -> some View {
+        row(title) {
+            ForEach(names.sorted { $0.value < $1.value }, id: \.key) { id, name in
+                NavigationLink(name) { MovieBrowseView(title: name, filter: MovieFilter(genres: [id]), areSeries: areSeries).inCinema() }
                     .buttonStyle(.bordered)
                     .buttonBorderShape(.capsule)
             }
@@ -179,6 +195,7 @@ private struct CinemaShortcuts: View {
 private struct MovieSearchResults: View {
     let query: String
     @State private var movies: [Movie] = []
+    @State private var people: [MoviePerson] = []
     @State private var searched = ""
     @State private var message: String?
 
@@ -186,11 +203,12 @@ private struct MovieSearchResults: View {
         VStack {
             if let message {
                 ContentUnavailableView("Search isn't available", systemImage: "magnifyingglass", description: Text(message))
-            } else if !movies.isEmpty {
+            } else if !movies.isEmpty || !people.isEmpty {
+                if !people.isEmpty { PeopleRow(people: people) }
                 MovieGrid(movies: movies).padding()
             } else if searched == query {
-                ContentUnavailableView("No movie called “\(query)”", systemImage: "magnifyingglass",
-                                       description: Text("Check the spelling. AnoCinema finds movies only, so a TV series does not appear here."))
+                ContentUnavailableView("Nothing called “\(query)”", systemImage: "magnifyingglass",
+                                       description: Text("Check the spelling, or try the original title. TMDB has most movies and series, but not everything."))
             } else {
                 ProgressView("Searching").controlSize(.large).padding(.top, 120)
             }
@@ -201,7 +219,8 @@ private struct MovieSearchResults: View {
             try? await Task.sleep(for: .milliseconds(400))
             guard !Task.isCancelled else { return }
             do {
-                movies = try await CinemaService().page(.search(query, page: 1)).movies
+                let page = try await CinemaService().page(.search(query, page: 1))
+                (movies, people) = (page.movies, page.people)
                 message = nil
             } catch where error.isCancelled {
                 return
@@ -213,10 +232,30 @@ private struct MovieSearchResults: View {
     }
 }
 
-/// Every movie that fits a filter, loaded page by page.
+private struct PeopleRow: View {
+    let people: [MoviePerson]
+
+    var body: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 8) {
+                ForEach(people) { person in
+                    NavigationLink { PersonView(person: person).inCinema() } label: {
+                        Label(person.name, systemImage: "person.fill").font(.subheadline.weight(.semibold))
+                            .padding(.horizontal, 14).frame(minHeight: 40).background(.white.opacity(0.12), in: Capsule())
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+            .padding(.horizontal).padding(.top, 12)
+        }
+    }
+}
+
+/// Every movie or series that fits a filter, loaded page by page.
 struct MovieBrowseView: View {
     let title: String
     let filter: MovieFilter
+    var areSeries = false
 
     @State private var movies: [Movie] = []
     @State private var page = 0
@@ -240,7 +279,7 @@ struct MovieBrowseView: View {
 
     private func loadMore() async {
         do {
-            let next = try await CinemaService().page(.discover(filter, page: page + 1))
+            let next = try await CinemaService().page(areSeries ? .discoverSeries(filter, page: page + 1) : .discover(filter, page: page + 1))
             let known = Set(movies.map(\.id))
             movies += next.movies.filter { !known.contains($0.id) }
             lastPage = next.totalPages

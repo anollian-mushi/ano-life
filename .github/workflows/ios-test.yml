@@ -16,7 +16,7 @@ concurrency:
 
 jobs:
   # A commit message with, for example, [test: core screens-2] runs only those groups while work is in progress.
-  # Names of single tests work too: [test: core testSearchingForASeries]. Without it everything runs, which is
+  # Names of single tests work too: [test: core testFollowingASeries]. Without it everything runs, which is
   # required before a version is given out.
   plan:
     runs-on: ubuntu-latest
@@ -33,7 +33,7 @@ jobs:
             screens-1: testDarkModeInEveryPalette testLendingMoney testPlanningAnActivityAndAGoal
             screens-2: testLightModeInEveryPalette testWritingANoteAndReviewingACard testRecordingAnExpense testTaskSurvivesRestart
             screens-3: testOpeningAnoDayAgainAndAgain testTickingAndUntickingATask testReminderAsksForPermissionAfterExplaining testSwitchingThemes testEveryTabOpens
-            screens-4: testRatingAMovieAndVotingOnANight testSearchingForASeries testChoosingATownForWeather testPrayerPracticeAndIntention testAskingAnoAI testWritingInTheDiary testAddingALearningPack testBackupScreenOpens
+            screens-4: testRatingAMovieAndVotingOnANight testFollowingASeries testChoosingATownForWeather testPrayerPracticeAndIntention testAskingAnoAI testWritingInTheDiary testAddingALearningPack testBackupScreenOpens
         run: |
           only=$(grep -oE '\[test: [A-Za-z0-9 -]+\]' <<<"$MESSAGE" | head -1 | sed -E 's/\[test: |\]//g' || true)
           chosen=$(sed -E 's/^([^:]+): (.*)$/\1\t\2/' <<<"$GROUPS_LIST" | jq -Rnc --arg only "$only" '

@@ -10,8 +10,8 @@ public struct BackupDocument: Codable, Equatable, Sendable {
     /// 1: tasks and settings. 2: adds `reminderAt` to tasks.
     /// 3: adds categories, repetition, activities, goals and the Home layout.
     /// 4: adds AnoFunds. 5: adds AnoMind. 6: adds loans. 7: adds AnoCinema. 8: adds AnoFaith.
-    /// 9: adds AnoDiary, without its photos and recordings.
-    public static let currentVersion = 9
+    /// 9: adds AnoDiary, without its photos and recordings. 10: adds TV series and their episodes to AnoCinema.
+    public static let currentVersion = 10
     public static let maximumFileSize = 100 * 1024 * 1024
 
     public struct Settings: Codable, Equatable, Sendable {

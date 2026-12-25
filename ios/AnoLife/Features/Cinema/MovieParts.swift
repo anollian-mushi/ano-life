@@ -42,7 +42,7 @@ struct MovieTile: View {
             VStack(alignment: .leading, spacing: 4) {
                 PosterView(movie: movie)
                 Text(movie.title).font(.footnote.weight(.semibold)).lineLimit(1)
-                Text(note ?? movie.year.map { "\($0)" } ?? "—").font(.caption2).foregroundStyle(Color.secondary).lineLimit(2, reservesSpace: note != nil)
+                Text(note ?? [movie.isSeries ? "Series" : nil, movie.year.map { "\($0)" }].compactMap { $0 }.joined(separator: ", ")).font(.caption2).foregroundStyle(Color.secondary).lineLimit(2, reservesSpace: note != nil)
             }
             .frame(width: 110, alignment: .leading)
             .multilineTextAlignment(.leading)
@@ -81,7 +81,8 @@ struct MovieRow: View {
     }
 
     private var detail: String {
-        [record.year > 0 ? "\(record.year)" : nil, record.history.first?.date.map { "watched \($0.formatted(date: .abbreviated, time: .omitted))" }]
+        [record.isSeries ? "Series" : nil, record.year > 0 ? "\(record.year)" : nil,
+         record.isStarted && !record.isFinished ? "\(record.episodes?.count ?? 0) episodes seen" : nil, record.history.first?.date.map { "watched \($0.formatted(date: .abbreviated, time: .omitted))" }]
             .compactMap { $0 }.joined(separator: " · ")
     }
 }

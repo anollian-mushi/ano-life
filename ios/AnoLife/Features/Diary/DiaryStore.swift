@@ -157,7 +157,7 @@ struct DiaryStore {
     /// What happened today, for a question about the user's own day.
     func today(_ now: Date = Date()) throws -> DiaryPrompt.Day {
         func isToday(_ date: Date?) -> Bool { date.map { Calendar.current.isDate($0, inSameDayAs: now) } ?? false }
-        let viewing = try context.fetch(MovieRecord.fetchRequest()).first { movie in (movie.viewings ?? []).contains { isToday($0.date) } }
+        let viewing = try context.fetch(MovieRecord.fetchRequest()).first { isToday($0.lastWatched) }
         return .init(
             tasksDone: try context.fetch(TaskRecord.fetchRequest()).filter { $0.isCompleted && isToday($0.completedAt) }.count,
             movie: viewing?.title,

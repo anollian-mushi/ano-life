@@ -16,9 +16,9 @@ struct MovieLibraryView: View {
 
         var hint: String {
             switch self {
-            case .watchlist: "Open a movie and tap Watchlist."
-            case .watched: "Open a movie and tap Watched."
-            case .favourites: "Open a movie and tap Favourite."
+            case .watchlist: "Open a movie or series and tap Watchlist."
+            case .watched: "Open a movie and tap Watched. A series appears here once you have seen every episode."
+            case .favourites: "Open a movie or series and tap Favourite."
             }
         }
 
@@ -68,7 +68,7 @@ struct MovieLibraryView: View {
                 ContentUnavailableView.search(text: search)
             }
         }
-        .searchable(text: $search, prompt: "Search your movies")
+        .searchable(text: $search, prompt: "Search your list")
         .navigationTitle(shelf.title)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -87,7 +87,7 @@ struct MovieLibraryView: View {
         case .stars: list.sorted { $0.stars > $1.stars }
         case .recent:
             list.sorted { a, b in
-                shelf == .watched ? (a.history.first?.date ?? .distantPast) > (b.history.first?.date ?? .distantPast)
+                shelf == .watched ? (a.lastWatched ?? .distantPast) > (b.lastWatched ?? .distantPast)
                     : (a.addedAt ?? .distantPast) > (b.addedAt ?? .distantPast)
             }
         }
@@ -155,7 +155,7 @@ private struct CollectionView: View {
         }
         .overlay {
             if movies.isEmpty {
-                ContentUnavailableView("No movies yet", systemImage: "film", description: Text("Open a movie, tap ••• and choose this collection."))
+                ContentUnavailableView("Empty for now", systemImage: "film", description: Text("Open a movie or series, tap ••• and choose this collection."))
             }
         }
         .navigationTitle(collection.title)
@@ -252,7 +252,7 @@ struct RouletteView: View {
         do {
             let found: Movie?
             if fromWatchlist {
-                found = movies.filter { $0.isWatchlisted && !excluded.contains(Int($0.tmdbID)) }
+                found = movies.filter { $0.isWatchlisted && !$0.isSeries && !excluded.contains(Int($0.tmdbID)) }
                     .compactMap(\.details).filter(filter.matches).randomElement()?.movie
             } else {
                 found = try await CinemaService().roulette(filter, excluding: excluded)

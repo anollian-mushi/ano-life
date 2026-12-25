@@ -197,6 +197,8 @@ private struct CinemaCard: View {
                 }
                 .accessibilityElement(children: .combine)
             }
+            let going = movies.filter { $0.isSeries && $0.isGoingOn }.max { ($0.lastWatched ?? .distantPast) < ($1.lastWatched ?? .distantPast) }
+            if let going, let next = going.progress?.next { LabeledContent(going.title, value: next.title) }
             LabeledContent("On your watchlist", value: "\(waiting)")
             Button("Open AnoCinema", action: open)
         }
