@@ -2,8 +2,11 @@ import AnoCore
 import SwiftUI
 
 struct DiaryView: View {
+    var isPushed = true
+
     var body: some View {
         DiaryGate { DiaryTimeline() }
+            .brandBack(.diary, isShown: isPushed)
             .sectionBar(.diary, "AnoDiary")
             .toolbar {
                 BarItem(placement: .topBarTrailing) {
@@ -298,6 +301,7 @@ private struct DiaryCalendar: View {
 }
 
 struct DiaryEntryView: View {
+    @Environment(\.palette) private var palette
     @ObservedObject var entry: DiaryEntryRecord
 
     @Environment(\.managedObjectContext) private var context
@@ -344,6 +348,8 @@ struct DiaryEntryView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding()
         }
+        .background(palette.page(.diary))
+        .tint(palette.accent(.diary))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             Button(entry.isFavourite ? "Not favourite" : "Favourite", systemImage: entry.isFavourite ? "heart.fill" : "heart") {

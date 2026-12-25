@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 /// The icon of a button at the top of a section: white, or navy on AnoFunds, on a soft circle.
 /// Drawn here because the system tints its own bar buttons differently from screen to screen.
@@ -19,6 +20,63 @@ struct BarIcon: View {
             .frame(width: 38, height: 38)
             .background(color.opacity(0.15), in: Circle())
             .contentShape(Circle())
+    }
+}
+
+/// The way back from a section that was opened from another one, in the same style as its other buttons.
+private struct BrandBack: ViewModifier {
+    let section: AnoSection
+    @Environment(\.dismiss) private var dismiss
+
+    func body(content: Content) -> some View {
+        content
+            .navigationBarBackButtonHidden()
+            .toolbar {
+                BarItem(placement: .topBarLeading) { Button { dismiss() } label: { BarIcon("Back", "chevron.left", section) } }
+            }
+            .background(SwipeBack())
+    }
+}
+
+/// Hiding the system's button also stops the swipe from the edge. This brings the swipe back.
+private struct SwipeBack: UIViewControllerRepresentable {
+    func makeUIViewController(context: Context) -> Finder { Finder() }
+    func updateUIViewController(_ controller: Finder, context: Context) {}
+
+    final class Finder: UIViewController, UIGestureRecognizerDelegate {
+        private weak var previous: UIGestureRecognizerDelegate?
+        private weak var gesture: UIGestureRecognizer?
+
+        override func viewDidLoad() {
+            super.viewDidLoad()
+            view.isUserInteractionEnabled = false
+            view.backgroundColor = .clear
+        }
+
+        override func viewDidAppear(_ animated: Bool) {
+            super.viewDidAppear(animated)
+            guard let gesture = navigationController?.interactivePopGestureRecognizer, gesture.delegate !== self else { return }
+            (previous, self.gesture) = (gesture.delegate, gesture)
+            gesture.delegate = self
+            gesture.isEnabled = true
+        }
+
+        override func viewWillDisappear(_ animated: Bool) {
+            super.viewWillDisappear(animated)
+            if gesture?.delegate === self { gesture?.delegate = previous }
+        }
+
+        // Swiping on the first screen would freeze the navigation.
+        func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
+            (navigationController?.viewControllers.count ?? 0) > 1
+        }
+    }
+}
+
+extension View {
+    @ViewBuilder
+    func brandBack(_ section: AnoSection, isShown: Bool = true) -> some View {
+        if isShown { modifier(BrandBack(section: section)) } else { self }
     }
 }
 
