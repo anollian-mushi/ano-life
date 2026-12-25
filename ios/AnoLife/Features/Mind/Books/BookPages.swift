@@ -263,6 +263,8 @@ struct BookPages: UIViewRepresentable {
             let wanted = Dictionary(marks.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
             for (id, old) in shown where wanted[id] != old.mark {
                 old.page.removeAnnotation(old.annotation)
+                // Without this the page can keep showing what was erased.
+                view?.annotationsChanged(on: old.page)
                 shown[id] = nil
             }
             for mark in marks where shown[mark.id] == nil && mark.kind != .bookmark {

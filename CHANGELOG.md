@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.13.1 (look at the picture `book-erased` of its test before giving it out)
+
+- Books: a mark that was erased disappears from the page at once.
+
 ## 0.13.0
 
 - Books in AnoMind: add your own PDFs, go on where you stopped, search, highlight in four colours, write notes, draw with marker and pen, bookmark pages.
