@@ -94,6 +94,7 @@ struct BarItem<Content: View>: ToolbarContent {
     }
 
     private var item: some ToolbarContent {
-        ToolbarItem(placement: placement) { content.buttonStyle(.plain) }
+        // Without the button style, a menu loses the circle of its icon.
+        ToolbarItem(placement: placement) { content.menuStyle(.button).buttonStyle(.plain) }
     }
 }
