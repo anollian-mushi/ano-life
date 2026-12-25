@@ -71,7 +71,7 @@ struct TodayWidget: Widget {
                     WidgetUnavailableView()
                 }
             }
-            .containerBackground(.background, for: .widget)
+            .ground(.day, entry.snapshot)
             .widgetURL(URL(string: "anolife://day"))
         }
         .configurationDisplayName("Today")
@@ -128,7 +128,7 @@ struct MoneyWidget: Widget {
     var body: some WidgetConfiguration {
         AppIntentConfiguration(kind: "MoneyWidget", intent: MoneyWidgetSettings.self, provider: MoneyProvider()) { entry in
             MoneyWidgetContent(entry: entry)
-                .containerBackground(.background, for: .widget)
+                .ground(.funds, entry.snapshot)
                 .widgetURL(URL(string: "anolife://money"))
         }
         .configurationDisplayName("AnoFunds")
@@ -161,7 +161,7 @@ struct LearningWidget: Widget {
                     WidgetUnavailableView()
                 }
             }
-            .containerBackground(.background, for: .widget)
+            .ground(.mind, entry.snapshot)
             .widgetURL(URL(string: "anolife://mind"))
         }
         .configurationDisplayName("AnoMind")
@@ -180,7 +180,7 @@ struct CinemaWidget: Widget {
                     WidgetUnavailableView()
                 }
             }
-            .containerBackground(.background, for: .widget)
+            .ground(.cinema, entry.snapshot)
             .widgetURL(URL(string: "anolife://cinema"))
         }
         .configurationDisplayName("AnoCinema")
@@ -193,7 +193,10 @@ struct TasksWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "TasksWidget", provider: SnapshotProvider()) { entry in
             TasksWidgetContent(entry: entry)
-                .containerBackground(.background, for: .widget)
+                .widgetSkin(.day, .named(entry.snapshot?.palette))
+                .containerBackground(for: .widget) {
+                    if entry.snapshot == nil { WidgetGround(section: .day, palette: .named(nil)) } else { TasksWidgetGround(palette: .named(entry.snapshot?.palette)) }
+                }
                 .widgetURL(URL(string: "anolife://day"))
         }
         .configurationDisplayName("Tasks")
@@ -212,5 +215,13 @@ private struct TasksWidgetContent: View {
         } else {
             WidgetUnavailableView()
         }
+    }
+}
+
+private extension View {
+    /// The section's colours, from the set chosen in the app.
+    func ground(_ section: AnoSection, _ snapshot: WidgetSnapshot?) -> some View {
+        let palette = Palette.named(snapshot?.palette)
+        return widgetSkin(section, palette).containerBackground(for: .widget) { WidgetGround(section: section, palette: palette) }
     }
 }

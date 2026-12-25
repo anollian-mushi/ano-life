@@ -268,28 +268,28 @@ final class AppServicesTests: XCTestCase {
         }
         let snapshot = WidgetSnapshot(openTasks: items, completions: [now])
         let empty = WidgetSnapshot(openTasks: [], completions: [])
-        try attach("widget-today", CGSize(width: 158, height: 158), TodayWidgetView(snapshot: snapshot, date: now))
-        try attach("widget-today-empty", CGSize(width: 158, height: 158), TodayWidgetView(snapshot: empty, date: now))
-        try attach("widget-tasks", CGSize(width: 338, height: 158), TasksWidgetView(snapshot: snapshot, date: now, limit: 3))
+        try attach("widget-today", CGSize(width: 158, height: 158), TodayWidgetView(snapshot: snapshot, date: now).widgetSkin(.day, .named(nil)), on: WidgetGround(section: .day, palette: .named(nil)))
+        try attach("widget-today-empty", CGSize(width: 158, height: 158), TodayWidgetView(snapshot: empty, date: now).widgetSkin(.day, .named(nil)), on: WidgetGround(section: .day, palette: .named(nil)))
+        try attach("widget-tasks", CGSize(width: 338, height: 158), TasksWidgetView(snapshot: snapshot, date: now, limit: 3).widgetSkin(.day, .named(nil)), on: TasksWidgetGround(palette: .named(nil)))
         let finance = WidgetSnapshot(openTasks: [], completions: [], finance: .init(month: now, topics: [
             .month: [.init("Income", "TZS 1,250,000"), .init("Expenses", "TZS 830,500"), .init("Difference", "TZS 419,500")],
             .budgets: [.init("Food", "TZS 40,000 left", progress: 0.8), .init("Transport", "TZS 5,000 over", progress: 1, isWarning: true)],
             .loans: [.init("Asha owes you", "TZS 60,000"), .init("You owe the bank", "TZS 200,000", isWarning: true)],
         ]))
         let small = CGSize(width: 158, height: 158), medium = CGSize(width: 338, height: 158), large = CGSize(width: 338, height: 354)
-        try attach("widget-money", small, MoneyWidgetView(snapshot: finance, date: now, topic: .month, limit: 3))
-        try attach("widget-money-budgets", medium, MoneyWidgetView(snapshot: finance, date: now, topic: .budgets, limit: 3, isWide: true))
-        try attach("widget-money-loans", large, MoneyWidgetView(snapshot: finance, date: now, topic: .loans, limit: 8, isWide: true))
-        try attach("widget-money-off", small, MoneyWidgetView(snapshot: empty, date: now, topic: .month, limit: 3))
+        try attach("widget-money", small, MoneyWidgetView(snapshot: finance, date: now, topic: .month, limit: 3).widgetSkin(.funds, .named(nil)), on: WidgetGround(section: .funds, palette: .named(nil)))
+        try attach("widget-money-budgets", medium, MoneyWidgetView(snapshot: finance, date: now, topic: .budgets, limit: 3, isWide: true).widgetSkin(.funds, .named(nil)), on: WidgetGround(section: .funds, palette: .named(nil)))
+        try attach("widget-money-loans", large, MoneyWidgetView(snapshot: finance, date: now, topic: .loans, limit: 8, isWide: true).widgetSkin(.funds, .named(nil)), on: WidgetGround(section: .funds, palette: .named(nil)))
+        try attach("widget-money-off", small, MoneyWidgetView(snapshot: empty, date: now, topic: .month, limit: 3).widgetSkin(.funds, .named(nil)), on: WidgetGround(section: .funds, palette: .named(nil)))
         let learning = WidgetSnapshot(openTasks: [], completions: [], learning: .init(
             dueDates: [now, now], days: [now, now.addingTimeInterval(-86_400)],
             challenges: [.init(day: now, prompt: "Explain “How photosynthesis works” in your own words, then compare with your note.")]))
-        try attach("widget-learning", CGSize(width: 158, height: 158), LearningWidgetView(snapshot: learning, date: now))
+        try attach("widget-learning", CGSize(width: 158, height: 158), LearningWidgetView(snapshot: learning, date: now).widgetSkin(.mind, .named(nil)), on: WidgetGround(section: .mind, palette: .named(nil)))
         for (name, nights) in [("widget-cinema", []), ("widget-cinema-night", [.init(title: "Friday film", date: now.addingTimeInterval(9000), movie: "The Long Road Home")])]
             as [(String, [WidgetSnapshot.Cinema.Night])] {
             let cinema = WidgetSnapshot(openTasks: [], completions: [], cinema: .init(
                 watchlistCount: 12, featured: "The Lighthouse Keeper", reason: "Because you like Drama", nights: nights))
-            try attach(name, small, CinemaWidgetView(snapshot: cinema, date: now))
+            try attach(name, small, CinemaWidgetView(snapshot: cinema, date: now).widgetSkin(.cinema, .named(nil)), on: WidgetGround(section: .cinema, palette: .named(nil)))
         }
         // The longest one of each kind.
         for (name, topic) in [("quote", Quote.Topic.everyday), ("quote-bible", .scripture)] {
@@ -319,15 +319,17 @@ final class AppServicesTests: XCTestCase {
         try attach("lock-plan", wide, LockRemindersView(snapshot: plan, date: now, shape: .rectangle))
         try attach("lock-weather-circle", circle, LockWeatherView(report: report, date: now, shape: .circle))
         try attach("lock-weather", wide, LockWeatherView(report: report, date: now, shape: .rectangle))
-        try attach("widget-setup", CGSize(width: 158, height: 158), WidgetUnavailableView())
+        try attach("widget-setup", CGSize(width: 158, height: 158), WidgetUnavailableView().widgetSkin(.day, .named(nil)), on: WidgetGround(section: .day, palette: .named(nil)))
     }
 
     private func attach(_ name: String, _ size: CGSize, _ view: some View, on background: some View = Color.white) throws {
-        let renderer = ImageRenderer(content: view.padding(16).frame(width: size.width, height: size.height).background { background })
-        renderer.scale = 3
-        let attachment = XCTAttachment(image: try XCTUnwrap(renderer.uiImage))
-        attachment.name = name
-        attachment.lifetime = .keepAlways
-        add(attachment)
+        for scheme in name.hasPrefix("lock") ? [ColorScheme.light] : [.light, .dark] {
+            let renderer = ImageRenderer(content: view.padding(16).frame(width: size.width, height: size.height).background { background }.environment(\.colorScheme, scheme))
+            renderer.scale = 3
+            let attachment = XCTAttachment(image: try XCTUnwrap(renderer.uiImage))
+            attachment.name = scheme == .dark ? "\(name)-dark" : name
+            attachment.lifetime = .keepAlways
+            add(attachment)
+        }
     }
 }
