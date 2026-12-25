@@ -130,6 +130,8 @@ struct TMDBNotice: View {
             Image("TMDBLogo").resizable().scaledToFit().frame(width: 110).accessibilityLabel("TMDB")
             Text("This application uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB.")
                 .font(.caption2).foregroundStyle(Color.secondary).multilineTextAlignment(.center)
+                // The terms ask for the whole sentence.
+                .fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity)
     }
