@@ -25,6 +25,7 @@ struct HingeShape: Shape {
 struct SectionArt: View {
     let section: AnoSection
     @Environment(\.palette) private var palette
+    @Environment(\.barRoom) private var room
     @AppStorage(SettingsKey.displayName) private var name = ""
 
     var body: some View {
@@ -32,7 +33,7 @@ struct SectionArt: View {
             switch section {
             case .home, .faith: window
             case .funds: funds
-            case .day: DaySky()
+            case .day: DaySky(room: room)
             case .cinema: LinearGradient(colors: palette.cinema.map { Color(rgb: $0) }, startPoint: .top, endPoint: .bottom)
             case .diary: diary
             case .mind: mind
@@ -41,7 +42,7 @@ struct SectionArt: View {
         .accessibilityHidden(true)
     }
 
-    /// The colour at the very top, which the navigation bar continues.
+    /// The colour at the very top, which goes on above it when the page is pulled down.
     static func top(_ section: AnoSection, _ palette: Palette) -> Color {
         switch section {
         case .home, .faith: Color(rgb: Palette.night)
@@ -55,13 +56,18 @@ struct SectionArt: View {
 
     private var window: some View {
         let isFaith = section == .faith, night = Color(rgb: Palette.night)
-        return ZStack {
-            RoseWindow(glass: palette.glass, center: UnitPoint(x: 0.5, y: isFaith ? 0.36 : 0.24), name: name).modifier(Dawn())
-            RadialGradient(colors: [Color(rgb: 0xFFF2C8).opacity(0.5), .clear], center: UnitPoint(x: 0.5, y: isFaith ? 0.36 : 0.24), startRadius: 0, endRadius: 170)
-            LinearGradient(stops: [.init(color: night, location: 0), .init(color: night.opacity(0.1), location: 0.16),
-                                   .init(color: night.opacity(0.1), location: isFaith ? 0.5 : 0.24),
-                                   .init(color: night.opacity(0.88), location: isFaith ? 0.68 : 0.5), .init(color: night.opacity(0.97), location: 1)],
-                           startPoint: .top, endPoint: .bottom)
+        return GeometryReader { area in
+            let height = max(area.size.height, 1), below = max(height - room, 1)
+            let center = UnitPoint(x: 0.5, y: (room + (isFaith ? 185 : 96)) / height)
+            // Places below the bar, whatever its height.
+            let place = { (part: CGFloat) in (room + below * part) / height }
+            ZStack {
+                RoseWindow(glass: palette.glass, center: center, name: name).modifier(Dawn())
+                RadialGradient(colors: [Color(rgb: 0xFFF2C8).opacity(0.5), .clear], center: center, startRadius: 0, endRadius: 170)
+                LinearGradient(stops: [.init(color: night.opacity(0.1), location: 0), .init(color: night.opacity(0.1), location: place(isFaith ? 0.5 : 0.22)),
+                                       .init(color: night.opacity(0.88), location: place(isFaith ? 0.68 : 0.5)), .init(color: night.opacity(0.97), location: 1)],
+                               startPoint: .top, endPoint: .bottom)
+            }
         }
     }
 
@@ -74,7 +80,6 @@ struct SectionArt: View {
                 Path { $0.addLines([CGPoint(x: w, y: h * 0.3), CGPoint(x: w, y: h * 0.55), CGPoint(x: w * 0.72, y: h), CGPoint(x: w * 0.52, y: h)]) }
                     .fill(Color(rgb: palette.funds[2]).opacity(0.55))
             }
-            .mask { LinearGradient(stops: [.init(color: .clear, location: 0), .init(color: .black, location: 0.12)], startPoint: .top, endPoint: .bottom) }
         }
     }
 
@@ -123,7 +128,7 @@ extension ButtonStyle where Self == PressStyle {
     static var press: PressStyle { PressStyle() }
 }
 
-/// The coloured top of a section, ending in the logo's edge. Goes on above itself, so pulling down shows no gap.
+/// The coloured top of a section, ending in the logo's edge.
 private struct SectionHeader: ViewModifier {
     let section: AnoSection
     @Environment(\.palette) private var palette
@@ -136,10 +141,55 @@ private struct SectionHeader: ViewModifier {
             .padding(.bottom, HingeShape.rise + 16)
             .foregroundStyle(section == .funds ? Color(rgb: palette.ink) : .white)
             .tint(section == .funds ? Color(rgb: palette.ink) : .white)
-            .background {
-                SectionArt(section: section).clipShape(HingeShape())
-                    .background(alignment: .top) { SectionArt.top(section, palette).frame(height: 900).offset(y: -899) }
+            .background { SectionArt(section: section).clipShape(HingeShape()).reachingTheTop(SectionArt.top(section, palette)) }
+            .modifier(BarShadeSource())
+    }
+}
+
+private struct BarRoomKey: EnvironmentKey { static let defaultValue: CGFloat = 0 }
+
+extension EnvironmentValues {
+    /// The height of the status bar and the navigation bar, under which a section's art goes on.
+    var barRoom: CGFloat {
+        get { self[BarRoomKey.self] }
+        set { self[BarRoomKey.self] = newValue }
+    }
+}
+
+/// How far the page has moved up under the bar: 0 at rest, 1 when the bar needs a ground of its own.
+private struct BarShadeKey: PreferenceKey {
+    // A page without art at its top needs the ground at once.
+    static let defaultValue: CGFloat = 1
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value = min(value, nextValue()) }
+}
+
+private struct BarShadeSource: ViewModifier {
+    static let space = "section"
+
+    func body(content: Content) -> some View {
+        content.background {
+            GeometryReader { area in
+                let moved = -area.frame(in: .named(Self.space)).minY
+                // In steps, so that scrolling does not redraw for every point.
+                Color.clear.preference(key: BarShadeKey.self, value: (min(max(moved / 70, 0), 1) * 10).rounded() / 10)
             }
+        }
+    }
+}
+
+private struct ReachingTheTop: ViewModifier {
+    let color: Color
+    @Environment(\.barRoom) private var room
+
+    func body(content: Content) -> some View {
+        content
+            // Pulling the page down stretches the art instead of showing a gap.
+            .visualEffect { art, area in
+                let pulled = max(0, -(area.bounds(of: .scrollView)?.minY ?? 0)), height = max(area.size.height, 1)
+                return art.scaleEffect((height + pulled) / height, anchor: .bottom)
+            }
+            .background(alignment: .top) { color.frame(height: 900).offset(y: -899) }
+            .padding(.top, -room)
     }
 }
 
@@ -148,6 +198,29 @@ private struct SectionBar: ViewModifier {
     let title: String
     let detail: String?
     @Environment(\.palette) private var palette
+    @State private var room: CGFloat = 97
+    @State private var shade: CGFloat = 1
+
+    /// Keeps the name readable without a bar: a dim shadow over the art, which becomes the section's own colour
+    /// when the page moves up under it, and always ends softly.
+    private var ground: some View {
+        let atRest: Color = switch section {
+        case .home, .faith: Color(rgb: Palette.night).opacity(0.6)
+        case .cinema: Color(rgb: palette.cinema[2]).opacity(0.65)
+        default: .clear
+        }
+        let moved = section == .cinema ? Color(rgb: palette.cinema[2]) : SectionArt.top(section, palette)
+        return ZStack {
+            LinearGradient(colors: [atRest, atRest.opacity(0)], startPoint: .top, endPoint: .bottom)
+            LinearGradient(stops: [.init(color: moved, location: 0), .init(color: moved.opacity(0.96), location: 0.72), .init(color: moved.opacity(0), location: 1)],
+                           startPoint: .top, endPoint: .bottom)
+                .opacity(shade)
+        }
+        .frame(height: room + 26)
+        .offset(y: -room)
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
 
     private var width: CGFloat {
         let font = UIFont(name: "Unbounded-Bold", size: 20) ?? .boldSystemFont(ofSize: 20)
@@ -171,6 +244,12 @@ private struct SectionBar: ViewModifier {
 
     func body(content: Content) -> some View {
         content
+            .modifier(NoEdgeEffect())
+            .environment(\.barRoom, room)
+            .coordinateSpace(.named(BarShadeSource.space))
+            .onGeometryChange(for: CGFloat.self) { $0.safeAreaInsets.top } action: { room = $0 }
+            .onPreferenceChange(BarShadeKey.self) { shade = $0 }
+            .overlay(alignment: .top) { ground }
             .navigationTitle(section == .home ? "AnoLife" : title)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -178,10 +257,18 @@ private struct SectionBar: ViewModifier {
                 ToolbarItem(placement: .principal) { Color.clear.frame(width: 1, height: 1).accessibilityHidden(true) }
                 BarItem(placement: .topBarLeading) { heading }
             }
-            .toolbarBackground(SectionArt.top(section, palette), for: .navigationBar)
+            // Clear but not hidden: only then does the colour scheme below reach the clock and the battery.
+            .toolbarBackground(Color.clear, for: .navigationBar)
             .toolbarBackground(.visible, for: .navigationBar)
             .toolbarColorScheme(section == .funds && !palette.hasDarkFunds ? .light : .dark, for: .navigationBar)
             .tint(palette.accent(section))
+    }
+}
+
+/// iOS 26 blurs what lies under a bar. Here that is the art itself.
+private struct NoEdgeEffect: ViewModifier {
+    func body(content: Content) -> some View {
+        if #available(iOS 26, *) { content.scrollEdgeEffectHidden(true, for: .top) } else { content }
     }
 }
 
@@ -196,6 +283,10 @@ private struct OptionalSectionBar: ViewModifier {
 }
 
 extension View {
+    /// Lets the art behind a section's top go on under the bar, to the edge of the screen.
+    func reachingTheTop(_ color: Color) -> some View { modifier(ReachingTheTop(color: color)) }
+    /// For a header that paints its own art.
+    func shadingTheBar() -> some View { modifier(BarShadeSource()) }
     func sectionHeader(_ section: AnoSection) -> some View { modifier(SectionHeader(section: section)) }
     /// The navigation bar in the section's colour, and its tint.
     func sectionBar(_ section: AnoSection, _ title: String, detail: String? = nil) -> some View {
@@ -395,6 +486,7 @@ extension BrandList {
 
 /// The sky of AnoDay: the sun on its path by day and the moon by night.
 private struct DaySky: View {
+    let room: CGFloat
     @Environment(\.palette) private var palette
 
     var body: some View {
@@ -410,8 +502,6 @@ private struct DaySky: View {
                         let (start, bend, end) = (CGPoint(x: -10, y: h * 0.6), CGPoint(x: w * 0.6, y: -h * 0.62), CGPoint(x: w + 10, y: h * 0.5))
                         Path { $0.move(to: start); $0.addQuadCurve(to: end, control: bend) }
                             .stroke(.white.opacity(0.45), style: StrokeStyle(lineWidth: 2, lineCap: .round, dash: [2, 8]))
-                            // Fades where it would be cut off by the navigation bar.
-                            .mask { LinearGradient(stops: [.init(color: .clear, location: 0), .init(color: .black, location: 0.2)], startPoint: .top, endPoint: .bottom) }
                         // Only over the last part of the path, where it never covers the weekday.
                         let t = 0.79 + 0.08 * progress
                         let x = (1 - t) * (1 - t) * start.x + 2 * t * (1 - t) * bend.x + t * t * end.x
@@ -421,6 +511,7 @@ private struct DaySky: View {
                             .overlay { if isNight { Circle().fill(Color(rgb: 0xE3D9AE)).frame(width: 10).offset(x: 7, y: -6) } }
                             .position(x: x, y: max(y, 42))
                     }
+                    .padding(.top, room)
                 }
         }
     }

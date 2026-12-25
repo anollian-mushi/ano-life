@@ -53,13 +53,14 @@ struct CinemaHero: View {
                 } else {
                     LighthouseArt()
                 }
-                LinearGradient(stops: [.init(color: SectionArt.top(.cinema, palette).opacity(0.85), location: 0), .init(color: .clear, location: 0.14),
-                                       .init(color: page.opacity(0.1), location: 0.42), .init(color: page.opacity(0.92), location: 0.76), .init(color: page, location: 1)],
+                LinearGradient(stops: [.init(color: .clear, location: 0),
+                                       .init(color: page.opacity(0.1), location: 0.46), .init(color: page.opacity(0.92), location: 0.8), .init(color: page, location: 1)],
                                startPoint: .top, endPoint: .bottom)
             }
-            .background(alignment: .top) { SectionArt.top(.cinema, palette).frame(height: 900).offset(y: -899) }
+            .reachingTheTop(Color(rgb: palette.cinema[2]))
             .accessibilityHidden(true)
         }
+        .shadingTheBar()
         .task(id: movie.posterPath) { image = await PosterLoader.image(movie.posterPath, .wide) }
         .errorAlert($errorMessage)
     }
@@ -73,12 +74,13 @@ struct CinemaHero: View {
 /// A lighthouse at sunset, while there is no poster.
 struct LighthouseArt: View {
     @Environment(\.palette) private var palette
+    @Environment(\.barRoom) private var room
 
     var body: some View {
         Canvas { context, size in
             // Drawn on 390 by 520 points.
             let k = max(size.width / 390, 0.1)
-            context.translateBy(x: (size.width - 390 * k) / 2, y: -40 * k)
+            context.translateBy(x: (size.width - 390 * k) / 2, y: room - 40 * k)
             context.scaleBy(x: k, y: k)
             func shape(_ points: [(CGFloat, CGFloat)], _ color: Color) {
                 context.fill(Path { $0.addLines(points.map { CGPoint(x: $0.0, y: $0.1) }); $0.closeSubpath() }, with: .color(color))

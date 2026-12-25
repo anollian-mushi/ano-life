@@ -1,3 +1,4 @@
+import CoreData
 import SwiftUI
 
 struct MyDayView: View {
@@ -28,6 +29,7 @@ struct MyDayView: View {
             .contentMargins(.top, Theme.Spacing.small, for: .scrollContent)
         }
         .background(Theme.page)
+        .followingToday($day)
         .sectionBar(.day, "AnoDay")
     }
 }
@@ -38,8 +40,12 @@ private struct DayHeader: View {
     @State private var isChoosing = false
     @FetchRequest(sortDescriptors: []) private var activities: FetchedResults<ActivityRecord>
     @FetchRequest(sortDescriptors: []) private var tasks: FetchedResults<TaskRecord>
+    @Environment(\.managedObjectContext) private var context
+    /// Counts again after every change, also when only a tick changed.
+    @State private var changes = 0
 
     var body: some View {
+        let _ = changes
         VStack(alignment: .leading, spacing: 20) {
             Button { isChoosing = true } label: {
                 VStack(alignment: .leading, spacing: 5) {
@@ -54,6 +60,7 @@ private struct DayHeader: View {
             WeekStrip(day: $day).padding(.horizontal, -8)
         }
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+        .onReceive(NotificationCenter.default.publisher(for: .NSManagedObjectContextObjectsDidChange, object: context)) { _ in changes += 1 }
         .sheet(isPresented: $isChoosing) {
             VStack {
                 DatePicker("Day", selection: Binding(get: { day }, set: { day = Calendar.current.startOfDay(for: $0); isChoosing = false }), displayedComponents: .date)
@@ -74,4 +81,28 @@ private struct DayHeader: View {
         if calendar.isDateInToday(day) { return "\(things) left today" }
         return "\(things) on \(day.formatted(.dateTime.day().month(.wide)))"
     }
+}
+
+/// An app left open overnight shows the new day, unless another day was chosen.
+private struct FollowingToday: ViewModifier {
+    @Binding var date: Date
+    @State private var today = Date()
+    @Environment(\.scenePhase) private var scenePhase
+
+    func body(content: Content) -> some View {
+        content
+            .onChange(of: scenePhase) { if scenePhase == .active { follow() } }
+            .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged).receive(on: RunLoop.main)) { _ in follow() }
+    }
+
+    private func follow() {
+        let calendar = Calendar.current, now = Date()
+        guard !calendar.isDate(now, inSameDayAs: today) else { return }
+        if calendar.isDate(date, inSameDayAs: today) { date = calendar.startOfDay(for: now) }
+        today = now
+    }
+}
+
+extension View {
+    func followingToday(_ date: Binding<Date>) -> some View { modifier(FollowingToday(date: date)) }
 }

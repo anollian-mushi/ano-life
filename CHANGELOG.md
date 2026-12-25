@@ -2,6 +2,8 @@
 
 ## 0.9.1 (unreleased)
 
+- The art of every section now reaches the top of the screen, with a soft shadow behind the name instead of a bar.
+- AnoDay lists the day in the order of the clock, counts what is left after every tick, and moves on to the new day by itself.
 - No white strip behind the bottom bar on pages opened from a list.
 - The buttons at the top of the movie pages are easy to see, in the same style as everywhere else.
 
