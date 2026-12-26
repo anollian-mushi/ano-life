@@ -18,6 +18,8 @@ enum BookTool: String, CaseIterable, Identifiable {
 }
 
 enum BookColors {
+    /// Thin enough to read the words below.
+    static let markerStrength: CGFloat = 0.42
     static let marker: [(name: String, rgb: UInt32)] = [("Yellow", 0xFFD84D), ("Green", 0x8FDCB4), ("Pink", 0xF7A8C0), ("Blue", 0x9CC4FF)]
     static let pen: [(name: String, rgb: UInt32)] = [("Red", 0xC4123F), ("Blue", 0x2B4BA3), ("Black", 0x130E43), ("Green", 0x1D7A68)]
 
@@ -110,40 +112,61 @@ final class BookController: ObservableObject {
     }
 }
 
-/// Draws one mark. Thin enough for the words below: PDFKit draws it in a layer of its own, so it cannot be multiplied with the page.
-private final class MarkAnnotation: PDFAnnotation {
-    static let markerStrength: CGFloat = 0.42
-    let mark: BookMark
-    private let space: PageSpace
+/// The marks of one page, on a layer above it. PDFKit's own annotations are not used: it goes on showing them after they
+/// are removed. PDFKit gives this view the size of the page and scales it with the page.
+private final class MarksView: UIView {
+    private let page: PDFPage
+    var marks: [BookMark] { didSet { if marks != oldValue { redraw() } } }
 
-    init(_ mark: BookMark, on page: PDFPage) {
-        self.mark = mark
-        space = PageSpace(page)
-        super.init(bounds: space.box, forType: .stamp, withProperties: nil)
-        isReadOnly = true
+    init(page: PDFPage, marks: [BookMark]) {
+        (self.page, self.marks) = (page, marks)
+        super.init(frame: .zero)
+        isUserInteractionEnabled = false
+        backgroundColor = .clear
     }
 
     @available(*, unavailable)
-    required init?(coder: NSCoder) { fatalError("Never stored") }
+    required init?(coder: NSCoder) { fatalError("Made in code") }
 
-    override func draw(with displayBox: PDFDisplayBox, in context: CGContext) {
-        context.saveGState()
-        defer { context.restoreGState() }
-        let color = BookColors.color(mark.kind, mark.color), shape = mark.shape
-        if mark.kind == .highlight {
-            context.setFillColor(color.withAlphaComponent(Self.markerStrength).cgColor)
-            for i in stride(from: 0, to: shape.count - 3, by: 4) {
-                let low = space.point(shape[i], shape[i + 1]), high = space.point(shape[i] + shape[i + 2], shape[i + 1] + shape[i + 3])
-                context.fill(CGRect(x: low.x, y: low.y, width: high.x - low.x, height: high.y - low.y))
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        redraw()
+    }
+
+    private func redraw() {
+        layer.sublayers?.forEach { $0.removeFromSuperlayer() }
+        guard bounds.width > 0, bounds.height > 0 else { return }
+        let space = PageSpace(page), place = transform(of: space.box), scale = sqrt(abs(place.a * place.d - place.b * place.c))
+        for mark in marks {
+            let shape = mark.shape, line = CAShapeLayer(), path = CGMutablePath()
+            let color = BookColors.color(mark.kind, mark.color).withAlphaComponent(mark.kind == .pen ? 1 : BookColors.markerStrength).cgColor
+            if mark.kind == .highlight {
+                for i in stride(from: 0, to: shape.count - 3, by: 4) {
+                    let low = space.point(shape[i], shape[i + 1]), high = space.point(shape[i] + shape[i + 2], shape[i + 1] + shape[i + 3])
+                    path.addRect(CGRect(x: low.x, y: low.y, width: high.x - low.x, height: high.y - low.y), transform: place)
+                }
+                line.fillColor = color
+            } else {
+                let points = stride(from: 0, to: shape.count - 1, by: 2).map { space.point(shape[$0], shape[$0 + 1]) }
+                path.addPath(StrokePath.make(points), transform: place)
+                (line.fillColor, line.strokeColor, line.lineCap, line.lineJoin) = (nil, color, .round, .round)
+                line.lineWidth = CGFloat(mark.lineWidth) * space.box.width * scale
             }
-        } else {
-            context.setStrokeColor(color.withAlphaComponent(mark.kind == .marker ? Self.markerStrength : 1).cgColor)
-            context.setLineWidth(CGFloat(mark.lineWidth) * space.box.width)
-            context.setLineCap(.round)
-            context.setLineJoin(.round)
-            context.addPath(StrokePath.make(stride(from: 0, to: shape.count - 1, by: 2).map { space.point(shape[$0], shape[$0 + 1]) }))
-            context.strokePath()
+            line.path = path
+            // Sharp when zoomed in.
+            line.contentsScale = 6
+            layer.addSublayer(line)
         }
+    }
+
+    /// From the page, which counts from its lower left corner and may be turned, to this view.
+    private func transform(of box: CGRect) -> CGAffineTransform {
+        var turned = page.transform(for: .cropBox), shown = box.applying(turned)
+        // In case the view is not turned with the page.
+        if abs(shown.width / shown.height - bounds.width / bounds.height) > 0.05 { (turned, shown) = (.identity, box) }
+        return turned.concatenating(CGAffineTransform(translationX: -shown.minX, y: -shown.minY))
+            .concatenating(CGAffineTransform(scaleX: bounds.width / shown.width, y: -bounds.height / shown.height))
+            .concatenating(CGAffineTransform(translationX: 0, y: bounds.height))
     }
 }
 
@@ -197,6 +220,9 @@ struct BookPages: UIViewRepresentable {
         view.autoScales = true
         view.backgroundColor = .clear
         view.pageShadowsEnabled = true
+        // Before the document, or the first pages get no layer.
+        view.pageOverlayViewProvider = context.coordinator
+        context.coordinator.marks = marks
         view.document = controller.document
         view.accessibilityIdentifier = "bookPages"
         for child in [view, canvas] {
@@ -214,7 +240,7 @@ struct BookPages: UIViewRepresentable {
     func updateUIView(_ container: UIView, context: Context) {
         let coordinator = context.coordinator
         coordinator.parent = self
-        coordinator.show(marks)
+        coordinator.marks = marks
         guard let canvas = coordinator.canvas else { return }
         canvas.isUserInteractionEnabled = tool != .read
         canvas.kind = tool == .marker ? .marker : tool == .pen ? .pen : nil
@@ -224,13 +250,16 @@ struct BookPages: UIViewRepresentable {
     static func dismantleUIView(_ container: UIView, coordinator: Coordinator) { NotificationCenter.default.removeObserver(coordinator) }
 
     @MainActor
-    final class Coordinator: NSObject, UIGestureRecognizerDelegate {
+    final class Coordinator: NSObject, UIGestureRecognizerDelegate, PDFPageOverlayViewProvider {
         var parent: BookPages
         private(set) weak var canvas: DrawingCanvas?
         private weak var view: PDFView?
         /// Before the first page is found again, the view reports page one.
         private var isReady = false
-        private var shown: [UUID: (mark: BookMark, annotation: PDFAnnotation, page: PDFPage)] = [:]
+        private var layers: [Int: MarksView] = [:]
+        var marks: [BookMark] = [] {
+            didSet { if marks != oldValue { for (index, layer) in layers { layer.marks = marks(on: index) } } }
+        }
 
         init(_ parent: BookPages) { self.parent = parent }
 
@@ -258,21 +287,17 @@ struct BookPages: UIViewRepresentable {
 
         func gestureRecognizer(_ recognizer: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer) -> Bool { true }
 
-        /// Adds and removes only what changed.
-        func show(_ marks: [BookMark]) {
-            let wanted = Dictionary(marks.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
-            for (id, old) in shown where wanted[id] != old.mark {
-                old.page.removeAnnotation(old.annotation)
-                // Without this the page can keep showing what was erased.
-                view?.annotationsChanged(on: old.page)
-                shown[id] = nil
-            }
-            for mark in marks where shown[mark.id] == nil && mark.kind != .bookmark {
-                guard let page = parent.controller.document?.page(at: mark.page) else { continue }
-                let annotation = MarkAnnotation(mark, on: page)
-                page.addAnnotation(annotation)
-                shown[mark.id] = (mark, annotation, page)
-            }
+        private func marks(on index: Int) -> [BookMark] { marks.filter { $0.page == index && $0.kind != .bookmark } }
+
+        func pdfView(_ view: PDFView, overlayViewFor page: PDFPage) -> UIView? {
+            guard let index = view.document?.index(for: page) else { return nil }
+            let layer = layers[index] ?? MarksView(page: page, marks: marks(on: index))
+            layers[index] = layer
+            return layer
+        }
+
+        func pdfView(_ pdfView: PDFView, willEndDisplayingOverlayView overlayView: UIView, for page: PDFPage) {
+            if let index = pdfView.document?.index(for: page) { layers[index] = nil }
         }
 
         /// The marks under a finger, the newest first.
@@ -401,7 +426,7 @@ final class DrawingCanvas: UIView {
 
     private func show() {
         guard let kind, let page, let pdf else { return }
-        line.strokeColor = BookColors.color(kind, color).withAlphaComponent(kind == .marker ? MarkAnnotation.markerStrength : 1).cgColor
+        line.strokeColor = BookColors.color(kind, color).withAlphaComponent(kind == .marker ? BookColors.markerStrength : 1).cgColor
         line.lineWidth = CGFloat(BookMark(kind: kind, page: 0).lineWidth) * page.bounds(for: .cropBox).width * pdf.scaleFactor
         line.path = StrokePath.make(points)
     }

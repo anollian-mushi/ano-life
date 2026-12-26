@@ -48,6 +48,7 @@ Mistakes that were made in this project and what is done instead. Read it before
 | "All passed" although nothing had run | A script counted zero unfinished jobs | Check that the expected number of jobs finished |
 | A test tapped "More" instead of "Back" | `buttons.firstMatch` | Find buttons by name |
 | A test saw the movies of the test before | Lists are kept in the caches folder | The app clears them when a test starts it |
+| Erased marks stayed on a PDF page | PDFKit keeps showing an annotation after `removeAnnotation`, also with `annotationsChanged` | Marks are drawn by the app's own view for each page (`pageOverlayViewProvider`) |
 | Typing went nowhere | The cursor was not there yet | `type(_:into:)` waits for it |
 | `swipeUp()` did not scroll a form, and strange words appeared | The keyboard was open, so the swipe pressed its keys | Drag from the middle of the form upwards |
 | A push stopped a run that was almost ready | Runs of a branch replace each other | `[skip ci]`, or wait |
