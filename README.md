@@ -15,7 +15,7 @@
 
 ## Status
 
-Version 0.13.0 (Books) was given out on 2026-12-25; all tests passed. Version 0.13.2, given out on 2026-12-26, repairs the eraser. Writing from the Mac (new in 0.11.0) has not been tried with a real Mac and iCloud yet. See [open wishes](docs/ROADMAP.md).
+Version 0.13.0 (Books) was given out on 2026-12-25; all tests passed. Version 0.13.2, given out on 2026-12-26, repairs the eraser. Version 0.13.3 of the same day goes on with the saved weather forecast without internet. Writing from the Mac (new in 0.11.0) has not been tried with a real Mac and iCloud yet. See [open wishes](docs/ROADMAP.md).
 
 | Area | State |
 |---|---|
