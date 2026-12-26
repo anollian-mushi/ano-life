@@ -78,6 +78,17 @@ final class AnoLifeUITests: XCTestCase {
         XCTAssertTrue(app.buttons["Water the plants"].waitForExistence(timeout: 5), "Missing on AnoDay")
     }
 
+    /// How much blue there is in one point of the screen, from 0 to 255.
+    private func blue(_ app: XCUIApplication, _ x: Double, _ y: Double) -> Int {
+        guard let image = app.screenshot().image.cgImage else { return -1 }
+        var pixel = [UInt8](repeating: 0, count: 4)
+        let context = CGContext(data: &pixel, width: 1, height: 1, bitsPerComponent: 8, bytesPerRow: 4, space: CGColorSpaceCreateDeviceRGB(),
+                                bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)
+        let width = CGFloat(image.width), height = CGFloat(image.height)
+        context?.draw(image, in: CGRect(x: -width * x, y: -height * (1 - y), width: width, height: height))
+        return Int(pixel[2])
+    }
+
     func testReadingAndMarkingABook() {
         let app = XCUIApplication()
         app.launchArguments = ["-uiTestStore", storeName]
@@ -110,11 +121,14 @@ final class AnoLifeUITests: XCTestCase {
         app.buttons["Marker"].tap()
         draw(CGVector(dx: 0.15, dy: 0.4), CGVector(dx: 0.8, dy: 0.4))
         attachScreenshot(app, "book-draw")
+        XCTAssertLessThan(blue(app, 0.5, 0.4), 225, "The marker is yellow on the page")
+        XCTAssertGreaterThan(blue(app, 0.5, 0.6), 245, "The page is white elsewhere")
         app.buttons["Eraser"].tap()
         for y in [0.4, 0.475] { app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: y)).tap() }
         attachScreenshot(app, "book-eraser")
         app.buttons["Pen"].tap()
         XCTAssertFalse(app.buttons["Undo"].isEnabled, "Both strokes are gone")
+        XCTAssertGreaterThan(blue(app, 0.5, 0.4), 245, "Nothing is left of it on the page")
         attachScreenshot(app, "book-erased")
 
         app.buttons["My marks"].tap()
@@ -145,7 +159,11 @@ final class AnoLifeUITests: XCTestCase {
         let hide = app.buttons["Never show it again"]
         XCTAssertTrue(hide.waitForExistence(timeout: 5))
         attachScreenshot(app, "quote-menu")
-        hide.tap()
+        // On a slow machine a tap can count as dragging, and the menu stays.
+        for _ in 0..<3 where hide.exists {
+            hide.tap()
+            _ = hide.waitForNonExistence(timeout: 4)
+        }
         let changed = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label != %@", first), object: quote)
         XCTAssertEqual(XCTWaiter.wait(for: [changed], timeout: 5), .completed, "Another quote takes its place")
 

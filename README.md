@@ -15,7 +15,7 @@
 
 ## Status
 
-Version 0.13.0 (Books) was given out on 2026-12-25; all tests passed. Version 0.13.1 repairs the eraser's picture and still has to be checked. Writing from the Mac (new in 0.11.0) has not been tried with a real Mac and iCloud yet. See [open wishes](docs/ROADMAP.md).
+Version 0.13.0 (Books) was given out on 2026-12-25; all tests passed. Version 0.13.2 repairs the eraser's picture and is being tested. Writing from the Mac (new in 0.11.0) has not been tried with a real Mac and iCloud yet. See [open wishes](docs/ROADMAP.md).
 
 | Area | State |
 |---|---|

@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.13.1 (look at the picture `book-erased` of its test before giving it out)
+## 0.13.2 (being tested; 0.13.1 was never given out)
 
 - Books: a mark that was erased disappears from the page at once.
 
