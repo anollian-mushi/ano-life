@@ -143,9 +143,9 @@ struct LockWeatherView: View {
 enum WeatherFormat {
     static func degrees(_ value: Double) -> String { "\(Int(value.rounded()))°" }
 
-    /// "From Thursday" once a forecast is more than a day old.
+    /// "Saved Thursday" once a forecast is more than a day old.
     static func age(_ report: WeatherReport, at date: Date) -> String? {
-        report.isOld(at: date) ? "From \(report.fetchedAt.formatted(.dateTime.weekday(.wide)))" : nil
+        report.isOld(at: date) ? "Saved \(report.fetchedAt.formatted(.dateTime.weekday(.wide)))" : nil
     }
 
     /// Roughly, which is enough to choose between a sun and a moon.
