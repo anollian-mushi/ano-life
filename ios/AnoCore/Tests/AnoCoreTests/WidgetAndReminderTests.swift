@@ -97,4 +97,18 @@ final class ReminderPlanTests: XCTestCase {
         let all = [30, -5, 10, 0, 20].map { PlannedReminder(kind: .task, itemID: UUID(), title: "", date: now.addingTimeInterval($0)) }
         XCTAssertEqual(ReminderPlan.upcoming(all, now: now, limit: 2).map(\.date.timeIntervalSince1970), [10, 20])
     }
+
+    func testSuggestedReminderIsNeverAboutToPass() {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(secondsFromGMT: 3 * 3600)!
+        func suggested(_ hour: Int, _ minute: Int, _ second: Int = 0) -> [Int?] {
+            let now = calendar.date(from: DateComponents(year: 2026, month: 12, day: 26, hour: hour, minute: minute, second: second))!
+            let parts = calendar.dateComponents([.day, .hour, .minute, .second], from: Planner.suggestedReminder(after: now, calendar: calendar))
+            return [parts.day, parts.hour, parts.minute, parts.second]
+        }
+        XCTAssertEqual(suggested(4, 30), [26, 5, 0, 0])
+        XCTAssertEqual(suggested(4, 59, 59), [26, 6, 0, 0], "Not one second from now")
+        XCTAssertEqual(suggested(5, 0), [26, 6, 0, 0])
+        XCTAssertEqual(suggested(23, 55), [27, 1, 0, 0], "Over midnight")
+    }
 }

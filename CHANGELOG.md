@@ -1,6 +1,10 @@
 # Changelog
 
-## 0.13.2 (being tested; 0.13.1 was never given out)
+## 0.13.3 (not given out yet)
+
+- The time suggested for a new reminder is always at least ten minutes away. Before, it could pass while the task was being written.
+
+## 0.13.2
 
 - Books: a mark that was erased disappears from the page at once.
 
