@@ -119,7 +119,7 @@ struct WeatherView: View {
                             Text(WeatherCode.text(hour.code)).font(.title3)
                             if let rain = hour.rainChance { Text("Chance of rain this hour: \(rain)%").foregroundStyle(Color.secondary) }
                             if let age = WeatherFormat.age(report, at: now) {
-                                Label("Saved forecast. \(age)", systemImage: "wifi.slash").font(.footnote.weight(.semibold)).foregroundStyle(Color.secondary).padding(.top, 4)
+                                Label("\(age), shown without internet", systemImage: "wifi.slash").font(.footnote.weight(.semibold)).foregroundStyle(Color.secondary).padding(.top, 4)
                             }
                         }
                         .frame(maxWidth: .infinity)
