@@ -155,9 +155,13 @@ final class AnoLifeUITests: XCTestCase {
         let quote = app.descendants(matching: .any)["quote"].firstMatch
         XCTAssertTrue(quote.waitForExistence(timeout: 10))
         let first = quote.label
-        quote.press(forDuration: 1.3)
         let hide = app.buttons["Never show it again"]
-        XCTAssertTrue(hide.waitForExistence(timeout: 5))
+        // Just after the simulator has started, a press can get lost.
+        for _ in 0..<3 where !hide.exists {
+            quote.press(forDuration: 1.3)
+            _ = hide.waitForExistence(timeout: 5)
+        }
+        XCTAssertTrue(hide.exists, "Holding the quote opens its menu")
         attachScreenshot(app, "quote-menu")
         // On a slow machine a tap can count as dragging, and the menu stays.
         for _ in 0..<3 where hide.exists {
