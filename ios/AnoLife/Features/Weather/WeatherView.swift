@@ -8,7 +8,14 @@ final class WeatherStore: ObservableObject {
     nonisolated private static let file = OfflineCopy<WeatherReport>(name: "weather")
 
     /// Also read for widgets.
-    nonisolated static var saved: WeatherReport? { place == nil ? nil : file.load() }
+    nonisolated static var saved: WeatherReport? {
+        guard place != nil, var report = file.load() else { return nil }
+        #if DEBUG
+        // A UI test cannot wait for days.
+        if let days = ProcessInfo.processInfo.environment["uiTestForecastAge"].flatMap(Double.init) { report.fetchedAt.addTimeInterval(-days * 86_400) }
+        #endif
+        return report
+    }
 
     nonisolated static var place: WeatherPlace? {
         UserDefaults.standard.data(forKey: SettingsKey.weatherPlace).flatMap { try? JSONDecoder().decode(WeatherPlace.self, from: $0) }
@@ -67,18 +74,19 @@ struct WeatherButton: View {
         NavigationLink {
             WeatherView()
         } label: {
-            if let report = store.report, report.isCurrent(at: now), let hour = report.hour(at: now) {
+            if let report = store.report, let hour = report.hour(at: now) {
+                let age = WeatherFormat.age(report, at: now)
                 VStack(alignment: .trailing, spacing: 2) {
                     HStack(spacing: 6) {
                         Image(systemName: WeatherCode.symbol(hour.code, isNight: WeatherFormat.isNight(hour.date, report.timeZone)))
                         Text(WeatherFormat.degrees(hour.temperature)).font(.brand(18, relativeTo: .title3))
                     }
-                    Text(report.place).font(.caption2).opacity(0.8).lineLimit(1)
+                    Text(age ?? report.place).font(.caption2).opacity(0.8).lineLimit(1)
                 }
                 .accessibilityElement(children: .ignore)
-                .accessibilityLabel("Weather in \(report.place): \(WeatherFormat.degrees(hour.temperature)), \(WeatherCode.text(hour.code))")
+                .accessibilityLabel("Weather in \(report.place): \(WeatherFormat.degrees(hour.temperature)), \(WeatherCode.text(hour.code))" + (age.map { ". Forecast \($0)" } ?? ""))
             } else {
-                Label("Weather", systemImage: "cloud.sun").font(.subheadline)
+                Label(store.place == nil ? "Weather" : "Connect for weather", systemImage: "cloud.sun").font(.subheadline)
             }
         }
         .padding(.horizontal, 13).padding(.vertical, 8)
@@ -101,7 +109,8 @@ struct WeatherView: View {
         BrandList {
             if let report = store.report {
                 let now = Date(), zone = TimeZone(identifier: report.timeZone) ?? .current
-                if report.isCurrent(at: now), let hour = report.hour(at: now) {
+                let hours = report.hours.filter { $0.date > now }.prefix(24), days = report.days.filter { $0.date > now.addingTimeInterval(-86_400) }
+                if let hour = report.hour(at: now) {
                     Section {
                         VStack(spacing: 6) {
                             Image(systemName: WeatherCode.symbol(hour.code, isNight: WeatherFormat.isNight(hour.date, report.timeZone)))
@@ -109,15 +118,20 @@ struct WeatherView: View {
                             Text(WeatherFormat.degrees(hour.temperature)).font(.brand(56, relativeTo: .largeTitle))
                             Text(WeatherCode.text(hour.code)).font(.title3)
                             if let rain = hour.rainChance { Text("Chance of rain this hour: \(rain)%").foregroundStyle(Color.secondary) }
+                            if let age = WeatherFormat.age(report, at: now) {
+                                Label("Saved forecast. \(age)", systemImage: "wifi.slash").font(.footnote.weight(.semibold)).foregroundStyle(Color.secondary).padding(.top, 4)
+                            }
                         }
                         .frame(maxWidth: .infinity)
                         .accessibilityElement(children: .combine)
                     }
+                } else {
+                    Section { Text("The saved forecast has run out. Connect to the internet and pull down to update it.") }
                 }
-                Section("Next hours") {
+                if !hours.isEmpty { Section("Next hours") {
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack(spacing: 18) {
-                            ForEach(report.hours.filter { $0.date > now }.prefix(24), id: \.date) { hour in
+                            ForEach(hours, id: \.date) { hour in
                                 VStack(spacing: 6) {
                                     Text(hour.date, format: format(.dateTime.hour(), zone)).font(.caption)
                                     Image(systemName: WeatherCode.symbol(hour.code, isNight: WeatherFormat.isNight(hour.date, report.timeZone)))
@@ -129,9 +143,9 @@ struct WeatherView: View {
                             }
                         }
                     }
-                }
-                Section("Next days") {
-                    ForEach(report.days.filter { $0.date > now.addingTimeInterval(-86_400) }, id: \.date) { day in
+                } }
+                if !days.isEmpty { Section("Next days") {
+                    ForEach(days, id: \.date) { day in
                         HStack {
                             Text(day.date, format: format(.dateTime.weekday(.wide), zone))
                             Spacer()
@@ -141,7 +155,7 @@ struct WeatherView: View {
                         }
                         .accessibilityElement(children: .combine)
                     }
-                }
+                } }
             }
             Section {
                 Button(store.place == nil ? "Choose your town" : "Change town", systemImage: "mappin.and.ellipse") { isChoosing = true }
@@ -153,8 +167,8 @@ struct WeatherView: View {
                 }
             } footer: {
                 VStack(alignment: .leading, spacing: 6) {
-                    if let message = store.message { Text(message).foregroundStyle(Color.red) }
-                    if let report = store.report { Text("Updated \(report.fetchedAt.formatted(date: .abbreviated, time: .shortened)). A forecast is an estimate.") }
+                    if let message = store.message { Text(message).foregroundStyle(store.report?.hour(at: Date()) == nil ? Color.red : Color.secondary) }
+                    if let report = store.report { Text("Updated \(report.fetchedAt.formatted(date: .abbreviated, time: .shortened)). A forecast is an estimate. It is kept for seven days without internet; rain is the least certain in the last ones.") }
                     Text("AnoLife doesn't use your location. Only the approximate position of the town you choose is sent.")
                     if let url = URL(string: "https://open-meteo.com/") { Link("Weather data by Open-Meteo.com (CC BY 4.0), from Germany's DWD ICON model", destination: url) }
                 }

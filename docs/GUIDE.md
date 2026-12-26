@@ -111,7 +111,7 @@ A page for Google Chrome shows everything from your newest backup on the big scr
 |---|---|
 | Movies and series | AnoCinema → sliders icon → enter your TMDB key. Rate at least 3 to get suggestions |
 | Your own window | Settings → **Your name**. The stained glass on Home is made from its letters |
-| Weather | Home → **Weather** beside the greeting → choose your town |
+| Weather | Home → **Weather** beside the greeting → choose your town. Without internet the saved forecast goes on for up to seven days |
 | Prayer | Top of Home. Tap a practice to tick it, or **AnoFaith** to open everything. Switch it off in Settings → AnoFaith |
 | Colours | Settings → **Colours** for the set, and Light, Dark or System above it |
 | Diary | Home → **Diary** to write, AnoMind → **Diary** to read. Lock and evening question: Settings → AnoDiary |
@@ -122,7 +122,7 @@ A page for Google Chrome shows everything from your newest backup on the big scr
 | AnoAI | Sparkle button → sliders icon → enter your server and access code |
 
 **Reminders:** weather, prayer and flashcard reminders depend on AnoLife being opened. Open it at least once a
-week for prayer and flashcard reminders, and more often for fresh weather.
+week for prayer and flashcard reminders, and more often, with internet, for fresh weather.
 
 ## AnoAI's server
 

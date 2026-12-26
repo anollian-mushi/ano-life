@@ -46,7 +46,8 @@ struct SnapshotProvider: TimelineProvider {
             calendar.date(byAdding: .day, value: $0, to: calendar.startOfDay(for: now))
         }
         let thisHour = calendar.dateInterval(of: .hour, for: now)?.start ?? now
-        let hours = isHourly ? (1...24).map { thisHour.addingTimeInterval(Double($0) * 3600) } : []
+        // As long as the last midnight above. Then iOS asks again, and the saved forecast goes on.
+        let hours = isHourly ? (1...72).map { thisHour.addingTimeInterval(Double($0) * 3600) } : []
         let snapshot = current()
         let ends = (snapshot?.events ?? []).map(\.end).filter { $0 > now }.prefix(20)
         let reminders = (snapshot?.reminders ?? []).flatMap { [$0.date, $0.end].compactMap { $0 } }.filter { $0 > now }

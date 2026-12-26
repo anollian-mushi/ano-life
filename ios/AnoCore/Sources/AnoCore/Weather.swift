@@ -58,14 +58,15 @@ public struct WeatherReport: Codable, Equatable, Sendable {
     public func hour(at date: Date) -> Hour? { hours.last { $0.date <= date && date < $0.date.addingTimeInterval(3600) } }
     public func day(at date: Date) -> Day? { days.last { $0.date <= date && date < $0.date.addingTimeInterval(90_000) } }
 
-    /// Forecasts change several times a day, so an old one is no longer shown as current.
-    public func isCurrent(at date: Date) -> Bool { abs(date.timeIntervalSince(fetchedAt)) < 24 * 3600 && hour(at: date) != nil }
+    /// Without internet the saved forecast goes on for its seven days. Forecasts change several times a day, so the user is
+    /// told when it is more than a day old.
+    public func isOld(at date: Date) -> Bool { abs(date.timeIntervalSince(fetchedAt)) >= 24 * 3600 }
 
-    /// A smaller copy for widgets.
+    /// What is still to come, for widgets. They go on without the app being opened.
     public func trimmed(from date: Date) -> WeatherReport {
         var copy = self
-        copy.hours = Array(hours.filter { $0.date > date.addingTimeInterval(-3600) }.prefix(30))
-        copy.days = Array(days.filter { $0.date > date.addingTimeInterval(-86_400) }.prefix(3))
+        copy.hours = hours.filter { $0.date > date.addingTimeInterval(-3600) }
+        copy.days = days.filter { $0.date > date.addingTimeInterval(-86_400) }
         return copy
     }
 }

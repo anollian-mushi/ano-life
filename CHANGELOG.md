@@ -1,7 +1,8 @@
 # Changelog
 
-## 0.13.3 (not given out yet)
+## 0.13.3 (being tested)
 
+- Weather without internet: the saved forecast goes on for its seven days, hour by hour, on Home, on the Weather page and on the Lock Screen. It says from which day it is.
 - The time suggested for a new reminder is always at least ten minutes away. Before, it could pass while the task was being written.
 
 ## 0.13.2

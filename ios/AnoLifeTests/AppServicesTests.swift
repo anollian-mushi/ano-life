@@ -319,6 +319,9 @@ final class AppServicesTests: XCTestCase {
         try attach("lock-plan", wide, LockRemindersView(snapshot: plan, date: now, shape: .rectangle))
         try attach("lock-weather-circle", circle, LockWeatherView(report: report, date: now, shape: .circle))
         try attach("lock-weather", wide, LockWeatherView(report: report, date: now, shape: .rectangle))
+        var saved = report
+        saved.fetchedAt = now.addingTimeInterval(-3 * 86_400)
+        try attach("lock-weather-saved", wide, LockWeatherView(report: saved, date: now, shape: .rectangle))
         try attach("widget-setup", CGSize(width: 158, height: 158), WidgetUnavailableView().widgetSkin(.day, .named(nil)), on: WidgetGround(section: .day, palette: .named(nil)))
     }
 

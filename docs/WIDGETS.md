@@ -10,7 +10,7 @@
 | AnoDiary | Small, medium, Lock Screen rectangular | Today's question and the days with an entry, never the text |
 | Lock Screen: Tasks | Circular, rectangular, inline | Open tasks |
 | Lock Screen: Coming up | Rectangular, inline | Overdue loans, then the next activity or reminder; names follow Settings → Reminders |
-| Lock Screen: Weather | Circular, rectangular, inline | Above the clock only a symbol and the temperature; below it also chance of rain. Needs AnoLife to have been opened in the last 24 hours |
+| Lock Screen: Weather | Circular, rectangular, inline | Above the clock only a symbol and the temperature; below it also chance of rain. Goes on with the saved forecast for up to seven days after AnoLife was last online |
 | Tasks | Medium, large | Pending tasks; tap a circle to tick one off |
 
 ## How data reaches them
