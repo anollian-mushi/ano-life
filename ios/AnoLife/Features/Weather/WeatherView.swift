@@ -133,7 +133,7 @@ struct WeatherView: View {
                         HStack(spacing: 18) {
                             ForEach(hours, id: \.date) { hour in
                                 VStack(spacing: 6) {
-                                    Text(hour.date, format: format(.dateTime.hour(), zone)).font(.caption)
+                                    Text(hour.date.formatted(format(.dateTime.hour(), zone))).font(.caption)
                                     Image(systemName: WeatherCode.symbol(hour.code, isNight: WeatherFormat.isNight(hour.date, report.timeZone)))
                                         .foregroundStyle(Theme.highlight).frame(height: 24)
                                     Text(WeatherFormat.degrees(hour.temperature)).bold()
@@ -147,7 +147,7 @@ struct WeatherView: View {
                 if !days.isEmpty { Section("Next days") {
                     ForEach(days, id: \.date) { day in
                         HStack {
-                            Text(day.date, format: format(.dateTime.weekday(.wide), zone))
+                            Text(day.date.formatted(format(.dateTime.weekday(.wide), zone)))
                             Spacer()
                             if let rain = day.rainChance { Text("\(rain)%").font(.footnote).foregroundStyle(Color.secondary).accessibilityLabel("Chance of rain \(rain) percent") }
                             Image(systemName: WeatherCode.symbol(day.code)).foregroundStyle(Theme.highlight).frame(width: 30).accessibilityLabel(WeatherCode.text(day.code))
@@ -191,7 +191,7 @@ struct WeatherView: View {
         services.refresh()
     }
 
-    /// Times are those of the town, not of the iPhone.
+    /// Times are those of the town, not of the iPhone. Not for `Text(_:format:)`, which puts the iPhone's zone back.
     private func format(_ style: Date.FormatStyle, _ zone: TimeZone) -> Date.FormatStyle {
         var style = style
         style.timeZone = zone
