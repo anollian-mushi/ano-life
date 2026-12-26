@@ -72,6 +72,12 @@ public struct GoalDraft: Equatable, Sendable {
 }
 
 public enum Planner {
+    /// A full hour, far enough away to finish writing the task.
+    public static func suggestedReminder(after now: Date, calendar: Calendar = .current) -> Date {
+        let soonest = now.addingTimeInterval(10 * 60)
+        return calendar.nextDate(after: soonest, matching: DateComponents(minute: 0, second: 0), matchingPolicy: .nextTime) ?? now.addingTimeInterval(3600)
+    }
+
     /// Time covered by activities on one day. Overlaps count once, and only the part
     /// that falls on that day counts.
     public static func plannedTime(_ activities: [DateInterval], on day: Date, calendar: Calendar = .current) -> TimeInterval {

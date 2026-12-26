@@ -31,7 +31,7 @@ struct TaskEditorView: View {
         // A reminder that has already fired is not offered again.
         let upcoming = draft.reminderAt.flatMap { $0 > Date() ? $0 : nil }
         _hasReminder = State(initialValue: upcoming != nil)
-        _reminderAt = State(initialValue: upcoming ?? Self.nextFullHour())
+        _reminderAt = State(initialValue: upcoming ?? Planner.suggestedReminder(after: Date()))
     }
 
     var body: some View {
@@ -65,6 +65,8 @@ struct TaskEditorView: View {
                 }
                 Section {
                     Toggle("Remind me", isOn: $hasReminder)
+                        // The time suggested when the task was opened may have passed.
+                        .onChange(of: hasReminder) { if hasReminder && reminderAt <= Date() { reminderAt = Planner.suggestedReminder(after: Date()) } }
                     if hasReminder {
                         DatePicker("Time", selection: $reminderAt, in: Date()...)
                     }
@@ -126,10 +128,5 @@ struct TaskEditorView: View {
             prompt = await ReminderPrompt.needed()
             if prompt == nil { dismiss() }
         }
-    }
-
-    private static func nextFullHour() -> Date {
-        Calendar.current.nextDate(after: Date(), matching: DateComponents(minute: 0), matchingPolicy: .nextTime)
-            ?? Date().addingTimeInterval(3600)
     }
 }
