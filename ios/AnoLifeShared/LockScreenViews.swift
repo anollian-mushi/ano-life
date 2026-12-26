@@ -106,7 +106,7 @@ struct LockWeatherView: View {
     let shape: LockShape
 
     var body: some View {
-        if let report, report.isCurrent(at: date), let hour = report.hour(at: date) {
+        if let report, let hour = report.hour(at: date) {
             let night = WeatherFormat.isNight(hour.date, report.timeZone), symbol = WeatherCode.symbol(hour.code, isNight: night)
             let day = report.day(at: date)
             switch shape {
@@ -125,7 +125,7 @@ struct LockWeatherView: View {
             case .rectangle:
                 VStack(alignment: .leading, spacing: 1) {
                     Label("\(WeatherFormat.degrees(hour.temperature)) \(report.place)", systemImage: symbol).font(.headline).widgetAccentable().lineLimit(1)
-                    Text(WeatherCode.text(hour.code)).font(.caption).lineLimit(1)
+                    Text([WeatherCode.text(hour.code), WeatherFormat.age(report, at: date)?.lowercasedFirst].compactMap { $0 }.joined(separator: ", ")).font(.caption).lineLimit(1)
                     if let day {
                         Text("\(WeatherFormat.degrees(day.low))–\(WeatherFormat.degrees(day.high))" + (day.rainChance.map { " · rain \($0)%" } ?? "")).font(.caption)
                     }
@@ -143,6 +143,11 @@ struct LockWeatherView: View {
 enum WeatherFormat {
     static func degrees(_ value: Double) -> String { "\(Int(value.rounded()))°" }
 
+    /// "From Thursday" once a forecast is more than a day old.
+    static func age(_ report: WeatherReport, at date: Date) -> String? {
+        report.isOld(at: date) ? "From \(report.fetchedAt.formatted(.dateTime.weekday(.wide)))" : nil
+    }
+
     /// Roughly, which is enough to choose between a sun and a moon.
     static func isNight(_ date: Date, _ timeZone: String) -> Bool {
         var calendar = Calendar(identifier: .gregorian)
@@ -150,4 +155,8 @@ enum WeatherFormat {
         let hour = calendar.component(.hour, from: date)
         return hour < 6 || hour >= 19
     }
+}
+
+private extension String {
+    var lowercasedFirst: String { prefix(1).lowercased() + dropFirst() }
 }

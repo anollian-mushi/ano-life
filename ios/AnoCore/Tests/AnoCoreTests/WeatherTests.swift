@@ -25,11 +25,25 @@ final class WeatherTests: XCTestCase {
         XCTAssertNil(report.hour(at: Date(timeIntervalSince1970: 10_800)))
         XCTAssertNil(report.days[0].rain)
         XCTAssertEqual(report.day(at: Date(timeIntervalSince1970: 5000))?.high, 30)
-        XCTAssertTrue(report.isCurrent(at: Date(timeIntervalSince1970: 200)))
-        XCTAssertFalse(report.isCurrent(at: Date(timeIntervalSince1970: 90_000)))
         XCTAssertEqual(report.trimmed(from: Date(timeIntervalSince1970: 7300)).hours.count, 1)
         XCTAssertThrowsError(try OpenMeteo.report(Data("{}".utf8), place: place))
         XCTAssertEqual(try OpenMeteo.places(Data("{}".utf8)), [])
+    }
+
+    func testTheSavedForecastGoesOnWithoutInternet() {
+        let start = Date(timeIntervalSince1970: 1_000_000), week = 7 * 24
+        func after(_ hours: Double) -> Date { start.addingTimeInterval(hours * 3600) }
+        let report = WeatherReport(place: "Town", timeZone: "UTC", fetchedAt: start,
+                                   hours: (0..<week).map { .init(date: after(Double($0)), temperature: Double($0), code: 0, rainChance: nil) },
+                                   days: (0..<7).map { .init(date: after(Double($0) * 24), high: Double($0), low: 0, code: 0, rainChance: nil, rain: nil) })
+        XCTAssertEqual(report.hour(at: after(100.5))?.temperature, 100, "The hour of that day, not the last one that was online")
+        XCTAssertEqual(report.day(at: after(100.5))?.high, 4)
+        XCTAssertFalse(report.isOld(at: after(23)))
+        XCTAssertTrue(report.isOld(at: after(25)))
+        XCTAssertNil(report.hour(at: after(Double(week) + 0.1)), "It has run out")
+        let widget = report.trimmed(from: after(50.5))
+        XCTAssertEqual([widget.hours.count, widget.days.count], [week - 50, 5])
+        XCTAssertEqual(widget.hour(at: after(150))?.temperature, 150, "The widget goes on too")
     }
 
     func testRealAnswers() throws {

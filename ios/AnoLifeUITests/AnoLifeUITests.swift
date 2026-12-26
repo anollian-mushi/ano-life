@@ -487,6 +487,17 @@ final class AnoLifeUITests: XCTestCase {
         XCTAssertTrue(app.navigationBars["Dodoma"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS '27°'")).firstMatch.waitForExistence(timeout: 10))
         attachScreenshot(app, "weather")
+
+        // Three days later, without internet.
+        app.launchEnvironment = ["uiTestAnswers": "{}", "uiTestForecastAge": "3"]
+        app.terminate()
+        app.launch()
+        let saved = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Weather in Dodoma: 27°' AND label CONTAINS 'Forecast From'")).firstMatch
+        XCTAssertTrue(saved.waitForExistence(timeout: 10), "The saved forecast goes on")
+        attachScreenshot(app, "weather-offline-home")
+        saved.tap()
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'Saved forecast'")).firstMatch.waitForExistence(timeout: 5))
+        attachScreenshot(app, "weather-offline")
     }
 
     func testRatingAMovieAndVotingOnANight() {
