@@ -10,7 +10,7 @@ struct QuoteWidgetView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: isOnLockScreen ? 0 : 6) {
             Text(quote.text)
-                .font(isOnLockScreen ? .system(.caption, design: .serif) : .motto(isLarge ? 25 : 21, relativeTo: .headline))
+                .font(isOnLockScreen ? .system(.caption, design: .serif) : .quote(isLarge ? 21 : 18, relativeTo: .headline))
                 .minimumScaleFactor(isOnLockScreen ? 0.7 : 0.5)
                 .foregroundStyle(isOnLockScreen ? AnyShapeStyle(.primary) : AnyShapeStyle(.white))
                 .shadow(color: isOnLockScreen ? .clear : Color(rgb: Palette.night).opacity(0.9), radius: 3)

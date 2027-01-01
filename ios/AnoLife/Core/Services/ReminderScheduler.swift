@@ -51,10 +51,14 @@ struct ReminderScheduler {
             case .diary: "One line is enough"
             case .practice: "A moment for prayer"
             case .review: "A few minutes in AnoMind"
+            case .quote: reminder.message
             }
-            content.title = showsTitles ? reminder.title : "AnoLife reminder"
-            content.body = showsTitles ? label : "Open AnoLife to see it."
-            content.sound = .default
+            // A quotation is not private, so "Show names" does not hide it. It comes without sound, many times a day.
+            let isQuote = reminder.kind == .quote
+            content.title = showsTitles || isQuote ? reminder.title : "AnoLife reminder"
+            content.body = showsTitles || isQuote ? label : "Open AnoLife to see it."
+            content.sound = isQuote ? nil : .default
+            if isQuote { content.threadIdentifier = "quotes" }
             // The time zone is part of the trigger, so it fires at the same moment after travelling.
             var calendar = Calendar(identifier: .gregorian)
             calendar.timeZone = .current

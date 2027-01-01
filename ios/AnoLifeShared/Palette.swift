@@ -146,7 +146,14 @@ extension Font {
         .custom(size >= 30 ? "Unbounded-ExtraBold" : "Unbounded-Bold", size: size, relativeTo: style)
     }
 
-    /// Prayers, quotations and the diary's questions, after the logo's motto.
+    /// Quotations: the system's serif, which stays clear in long sentences. Grows with the text size.
+    static func quote(_ size: CGFloat, relativeTo style: UIFont.TextStyle = .title1) -> Font {
+        let system = UIFont.systemFont(ofSize: size, weight: .medium)
+        let serif = system.fontDescriptor.withDesign(.serif).map { UIFont(descriptor: $0, size: size) } ?? system
+        return Font(UIFontMetrics(forTextStyle: style).scaledFont(for: serif))
+    }
+
+    /// Prayers and the diary's questions, after the logo's motto.
     static func motto(_ size: CGFloat, relativeTo style: TextStyle = .title) -> Font {
         .custom("GrenzeGotisch-Medium", size: size, relativeTo: style)
     }

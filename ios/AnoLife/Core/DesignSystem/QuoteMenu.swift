@@ -29,7 +29,7 @@ private struct QuoteMenu: ViewModifier {
                 .tint(.red)
             } preview: {
                 VStack(alignment: .leading, spacing: 12) {
-                    Text(quote.text).font(.motto(27)).fixedSize(horizontal: false, vertical: true)
+                    Text(quote.text).font(.quote(22)).fixedSize(horizontal: false, vertical: true)
                     Text(quote.source).font(.footnote.weight(.semibold)).foregroundStyle(Color(rgb: 0xFFD98A))
                 }
                 .foregroundStyle(.white)

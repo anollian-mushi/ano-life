@@ -2,6 +2,8 @@
 
 ## Not given out yet
 
+- A quote every hour as a notification, without sound. Switch it on in Settings → Reminders and choose the hours.
+- Quotations are in a clearer font on Home, in AnoFaith, in their menu and in the widget.
 - Weather of a town in another time zone: the hours are those of the town.
 
 ## 0.13.3

@@ -68,6 +68,26 @@ final class FaithTests: XCTestCase {
         XCTAssertEqual(StarRating.average([4, 5, 0, 4]) ?? 0, 13.0 / 3, accuracy: 0.0001)
     }
 
+    func testHourlyQuotes() {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "Africa/Dar_es_Salaam")!
+        let now = calendar.date(from: DateComponents(year: 2026, month: 12, day: 31, hour: 9, minute: 30))!
+        let quotes = ReminderPlan.quotes(.all, from: 8, to: 21, now: now, calendar: calendar)
+        XCTAssertEqual(calendar.component(.hour, from: quotes[0].date), 10, "Not the hours that have passed")
+        XCTAssertEqual(quotes.count, 12 + 6 * 14)
+        XCTAssertEqual(Set(quotes.map(\.identifier)).count, quotes.count)
+        XCTAssertEqual(Set(quotes.map(\.message)).count, quotes.count, "None comes twice in a week")
+        XCTAssertTrue(quotes.allSatisfy { $0.message.count <= Quote.notificationLength })
+        let without = ReminderPlan.quotes(.all, from: 8, to: 21, hiding: [quotes[0].message], now: now, calendar: calendar)
+        XCTAssertFalse(without.map(\.message).contains(quotes[0].message))
+        XCTAssertTrue(ReminderPlan.quotes(.all, from: 9, to: 8, now: now, calendar: calendar).isEmpty)
+
+        let task = PlannedReminder(kind: .task, itemID: UUID(), title: "Later", date: now.addingTimeInterval(30 * 86_400))
+        let filled = ReminderPlan.filling([task], with: quotes, now: now)
+        XCTAssertEqual(filled.count, ReminderPlan.limit)
+        XCTAssertEqual(filled.first, task, "A quote never pushes a reminder out")
+    }
+
     func testQuotes() {
         for topic in Quote.Topic.allCases {
             let all = Quote.all(topic)

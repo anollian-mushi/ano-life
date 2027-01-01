@@ -176,7 +176,15 @@ final class AppServices: NSObject, ObservableObject {
         guard let reminders = try? plannedReminders() else { return }
         let enabled = defaults.object(forKey: SettingsKey.remindersEnabled) as? Bool ?? true
         let showsTitles = defaults.object(forKey: SettingsKey.remindersShowTitles) as? Bool ?? true
-        let wanted = enabled ? reminders : []
+        var quotes: [PlannedReminder] = []
+        if enabled, defaults.bool(forKey: SettingsKey.hourlyQuotes) {
+            let faithIsOn = defaults.object(forKey: SettingsKey.faithEnabled) as? Bool ?? true
+            quotes = ReminderPlan.quotes(faithIsOn ? .all : .everyday,
+                                         from: defaults.object(forKey: SettingsKey.hourlyQuotesFrom) as? Int ?? SettingsKey.defaultHourlyQuotesFrom,
+                                         to: defaults.object(forKey: SettingsKey.hourlyQuotesTo) as? Int ?? SettingsKey.defaultHourlyQuotesTo,
+                                         hiding: HiddenQuotes(defaults.string(forKey: SettingsKey.hiddenQuotes)).set, now: Date())
+        }
+        let wanted = enabled ? ReminderPlan.filling(reminders, with: quotes, now: Date()) : []
         // Most changes, such as ticking a task without a reminder, leave this as it was.
         let description = wanted.map { "\($0.identifier) \($0.date) \($0.title)" } + ["\(showsTitles)"]
         guard description != lastReminders else { return }
@@ -313,9 +321,10 @@ extension AppServices: UNUserNotificationCenterDelegate {
     ) {
         // Prayer reminders belong to Home, not to AnoDay.
         let isPractice = response.notification.request.identifier.hasPrefix("\(PlannedReminder.Kind.practice.rawValue)-")
+        let isQuote = response.notification.request.identifier.hasPrefix("\(PlannedReminder.Kind.quote.rawValue)-")
         let isDiary = response.notification.request.identifier.hasPrefix("\(PlannedReminder.Kind.diary.rawValue)-")
         Task { @MainActor in
-            if isDiary { self.wantsDiary = true } else if !isPractice { self.wantsMyDay = true }
+            if isDiary { self.wantsDiary = true } else if !isPractice && !isQuote { self.wantsMyDay = true }
         }
         completionHandler()
     }

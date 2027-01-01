@@ -11,6 +11,8 @@ public struct Quote: Equatable, Sendable {
     /// What the Lock Screen and a small widget show in full.
     public static let lockScreenLength = 95
     public static let smallWidgetLength = 140
+    /// About what an opened notification shows.
+    public static let notificationLength = 180
 
     public var text: String
     public var source: String

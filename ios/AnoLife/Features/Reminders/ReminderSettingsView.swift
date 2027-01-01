@@ -9,6 +9,9 @@ struct ReminderSettingsView: View {
     @AppStorage(SettingsKey.remindersShowTitles) private var showsTitles = true
     @AppStorage(SettingsKey.reviewReminder) private var remindsReviews = false
     @AppStorage(SettingsKey.reviewReminderTime) private var reviewTime = SettingsKey.defaultReviewReminderTime
+    @AppStorage(SettingsKey.hourlyQuotes) private var sendsQuotes = false
+    @AppStorage(SettingsKey.hourlyQuotesFrom) private var quotesFrom = SettingsKey.defaultHourlyQuotesFrom
+    @AppStorage(SettingsKey.hourlyQuotesTo) private var quotesTo = SettingsKey.defaultHourlyQuotesTo
     @State private var prompt: ReminderPrompt?
     @State private var status: UNAuthorizationStatus?
 
@@ -33,6 +36,15 @@ struct ReminderSettingsView: View {
             } footer: {
                 Text("Only on days when cards are waiting.")
             }
+            Section {
+                Toggle("A quote every hour", isOn: $sendsQuotes).disabled(!isEnabled)
+                if sendsQuotes {
+                    Picker("First", selection: $quotesFrom) { ForEach(0...quotesTo, id: \.self) { Text(hourName($0)).tag($0) } }
+                    Picker("Last", selection: $quotesTo) { ForEach(quotesFrom...23, id: \.self) { Text(hourName($0)).tag($0) } }
+                }
+            } footer: {
+                Text("Without sound. iPhone holds only a few days of them, so open AnoLife every few days to get more.")
+            }
             if status == .denied {
                 Section {
                     Button("Open iPhone Settings") { NotificationPermission.openSettings() }
@@ -54,8 +66,18 @@ struct ReminderSettingsView: View {
             services.refresh()
             if remindsReviews { Task { prompt = await ReminderPrompt.needed() } }
         }
+        .onChange(of: sendsQuotes) {
+            services.refresh()
+            if sendsQuotes { Task { prompt = await ReminderPrompt.needed() } }
+        }
+        .onChange(of: quotesFrom) { services.refresh() }
+        .onChange(of: quotesTo) { services.refresh() }
         .reminderPrompt($prompt) { Task { status = await NotificationPermission.status() } }
         .task(id: scenePhase) { status = await NotificationPermission.status() }
+    }
+
+    private func hourName(_ hour: Int) -> String {
+        (Calendar.current.date(bySettingHour: hour, minute: 0, second: 0, of: Date()) ?? Date()).formatted(date: .omitted, time: .shortened)
     }
 }
 

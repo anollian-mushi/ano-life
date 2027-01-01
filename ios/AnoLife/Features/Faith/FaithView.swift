@@ -44,7 +44,7 @@ struct FaithView: View {
             let verse = Quote.ofTheDay(.scripture, on: timeline.date, hiding: HiddenQuotes(hiddenQuotes).set)
             SectionPage(section: .faith, title: "AnoFaith") {
                 VStack(spacing: 10) {
-                    Text(verse.text).font(.motto(verse.text.count > 150 ? 25 : 32)).fixedSize(horizontal: false, vertical: true)
+                    Text(verse.text).font(.quote(verse.text.count > 150 ? 20 : 26)).fixedSize(horizontal: false, vertical: true)
                     Text(verse.source).font(.footnote.weight(.semibold)).foregroundStyle(Color(rgb: 0xFFD98A))
                 }
                 .multilineTextAlignment(.center)
@@ -251,7 +251,7 @@ struct HomeHeader: View {
                 WeatherButton(now: now)
             }
             VStack(alignment: .leading, spacing: 8) {
-                Text(quote.text).font(.motto(quote.text.count > 150 ? 25 : 33)).fixedSize(horizontal: false, vertical: true)
+                Text(quote.text).font(.quote(quote.text.count > 150 ? 20 : 26)).fixedSize(horizontal: false, vertical: true)
                 Text(quote.source).font(.footnote.weight(.semibold)).foregroundStyle(Color(rgb: 0xFFD98A))
             }
             .accessibilityElement(children: .combine)

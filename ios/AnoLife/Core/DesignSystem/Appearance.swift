@@ -38,6 +38,11 @@ enum SettingsKey {
     static let weatherPlace = "weatherPlace"
     static let hidesPlots = "hidesPlots"
     static let hiddenQuotes = "hiddenQuotes"
+    static let hourlyQuotes = "hourlyQuotes"
+    static let hourlyQuotesFrom = "hourlyQuotesFrom"
+    static let hourlyQuotesTo = "hourlyQuotesTo"
+    static let defaultHourlyQuotesFrom = 8
+    static let defaultHourlyQuotesTo = 21
     static let sessionSubject = "sessionSubject"
     static let sessionStart = "sessionStart"
     static let showsMoneyInWidgets = "showsMoneyInWidgets"
