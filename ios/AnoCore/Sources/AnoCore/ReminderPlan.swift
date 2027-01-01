@@ -46,9 +46,10 @@ public enum ReminderPlan {
     }
 
     /// One quote at the start of every hour from `first` to `last`, for the coming week.
-    public static func quotes(_ topic: Quote.Topic, from first: Int, to last: Int, hiding hidden: Set<String> = [], now: Date,
+    /// `pool` is every quotation of the topics the owner chose; see `Quote.Category`.
+    public static func quotes(from pool: [Quote], first: Int, to last: Int, hiding hidden: Set<String> = [], now: Date,
                               calendar: Calendar = .current) -> [PlannedReminder] {
-        let fitting = Quote.all(topic).filter { $0.text.count <= Quote.notificationLength }
+        let fitting = pool.filter { $0.text.count <= Quote.notificationLength }
         let list = fitting.filter { !hidden.contains($0.text) }
         guard first <= last, !list.isEmpty, let start = calendar.date(from: DateComponents(year: 2026, month: 1, day: 1)) else { return [] }
         let id = UUID(uuid: (0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1))

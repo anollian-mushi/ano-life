@@ -179,8 +179,9 @@ final class AppServices: NSObject, ObservableObject {
         var quotes: [PlannedReminder] = []
         if enabled, defaults.bool(forKey: SettingsKey.hourlyQuotes) {
             let faithIsOn = defaults.object(forKey: SettingsKey.faithEnabled) as? Bool ?? true
-            quotes = ReminderPlan.quotes(faithIsOn ? .all : .everyday,
-                                         from: defaults.object(forKey: SettingsKey.hourlyQuotesFrom) as? Int ?? SettingsKey.defaultHourlyQuotesFrom,
+            let categories = Quote.Category.chosen(defaults.string(forKey: SettingsKey.hourlyQuoteCategories), faithEnabled: faithIsOn)
+            quotes = ReminderPlan.quotes(from: Quote.of(categories),
+                                         first: defaults.object(forKey: SettingsKey.hourlyQuotesFrom) as? Int ?? SettingsKey.defaultHourlyQuotesFrom,
                                          to: defaults.object(forKey: SettingsKey.hourlyQuotesTo) as? Int ?? SettingsKey.defaultHourlyQuotesTo,
                                          hiding: HiddenQuotes(defaults.string(forKey: SettingsKey.hiddenQuotes)).set, now: Date())
         }

@@ -122,6 +122,7 @@ A page for Google Chrome shows everything from your newest backup on the big scr
 | AnoAI | Sparkle button → sliders icon → enter your server and access code |
 
 **A quote every hour:** switch it on in **Settings → Reminders**. Open AnoLife every few days, or the quotes stop.
+Choose its topics under **Topics**; at least one must stay on.
 
 **Reminders:** weather, prayer and flashcard reminders depend on AnoLife being opened. Open it at least once a
 week for prayer and flashcard reminders, and more often, with internet, for fresh weather.

@@ -22,3 +22,10 @@ numbers most Psalms one lower than modern Bibles, so the usual number follows in
 `scripts/check-quotes.py` downloads the sources and compares every quotation, ignoring punctuation and capitals, and checks that
 each verse stands under its own chapter and verse. All 698 were found on 2026-12-24. Some begin or end inside a longer
 sentence. Names of plays and essays were checked by reading, not by the script. **Never add a quotation from memory.**
+
+### Topics for the quote every hour
+
+`QuoteCategories.swift` holds about 8,700 more quotations, by topic, for the quote every hour alone (not for Home or
+AnoFaith). They were copied from LifeMino's own `app/src/main/assets/quotes/*.tsv`, where they had already been checked
+against their sources; `scripts/check-quotes.py` does not cover this file, and the Quran's Arabic text was not carried
+over, only the English translation.

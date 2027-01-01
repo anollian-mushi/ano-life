@@ -41,6 +41,7 @@ enum SettingsKey {
     static let hourlyQuotes = "hourlyQuotes"
     static let hourlyQuotesFrom = "hourlyQuotesFrom"
     static let hourlyQuotesTo = "hourlyQuotesTo"
+    static let hourlyQuoteCategories = "hourlyQuoteCategories"
     static let defaultHourlyQuotesFrom = 8
     static let defaultHourlyQuotesTo = 21
     static let sessionSubject = "sessionSubject"

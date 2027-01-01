@@ -3,6 +3,9 @@
 ## Not given out yet
 
 - A quote every hour as a notification, without sound. Switch it on in Settings → Reminders and choose the hours.
+- Choose which topics the quote every hour comes from: philosophers, scientists, business people, tech creators,
+  film and stage, writers, leaders, artists, sport, voices of Africa, saints, the Bible or the Quran. Settings →
+  Reminders → Topics.
 - Quotations are in a clearer font on Home, in AnoFaith, in their menu and in the widget.
 - Weather of a town in another time zone: the hours are those of the town.
 

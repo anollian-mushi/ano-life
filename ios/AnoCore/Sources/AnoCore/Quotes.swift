@@ -46,7 +46,7 @@ public struct Quote: Equatable, Sendable {
         return zip(everyday, scripture).flatMap { [$0, $1] } + everyday.dropFirst(count) + scripture.dropFirst(count)
     }()
 
-    private static func parse(_ text: String) -> [Quote] {
+    static func parse(_ text: String) -> [Quote] {
         text.split(separator: "\n").compactMap { line in
             let parts = line.split(separator: "|")
             return parts.count == 2 ? Quote(text: String(parts[0]), source: String(parts[1])) : nil
