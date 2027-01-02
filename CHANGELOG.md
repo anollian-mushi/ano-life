@@ -6,7 +6,7 @@
 - Choose which topics the quote every hour comes from: philosophers, scientists, business people, tech creators,
   film and stage, writers, leaders, artists, sport, voices of Africa, saints, the Bible or the Quran. Settings →
   Reminders → Topics.
-- Quotations are in a clearer font on Home, in AnoFaith, in their menu and in the widget.
+- Quotations are in Lora, a clearer serif with more character, on Home, in AnoFaith, in their menu and in the widget.
 - Weather of a town in another time zone: the hours are those of the town.
 
 ## 0.13.3

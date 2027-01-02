@@ -4,7 +4,8 @@ Everything comes from the AnoDomino logo.
 
 - **The hinge.** Each section has a coloured top that ends in the pinched edge of the logo's panel (`HingeShape`).
 - **Lettering.** Headings and figures use Unbounded, which is close to the lettering of ANODOMINO. Prayers and the diary's
-  questions use Grenze Gotisch, after "beyond the limits". Quotations use the system's serif, which is easier to read. Everything else is the system font. The name and motto
+  questions use Grenze Gotisch, after "beyond the limits". Quotations use Lora, a serif with some character that still stays
+  easy to read. Everything else is the system font. The name and motto
   themselves are never typed: they are artwork (`BrandLockup`).
 - **One strong colour per screen.** The top carries it; below it are plain cards. Red means over budget or important.
 - **Each section is its own world:** a rose window for prayer, a sky for AnoDay, the balance on AnoFunds, a stack of cards for
