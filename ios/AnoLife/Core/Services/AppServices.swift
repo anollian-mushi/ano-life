@@ -10,6 +10,8 @@ final class AppServices: NSObject, ObservableObject {
     /// Set when a notification or widget asks for AnoDay.
     @Published var wantsMyDay = false
     @Published var wantsDiary = false
+    /// Set when a quote notification is tapped, so the app can open straight to it.
+    @Published var wantsQuote: Quote?
     /// Shown for a moment after something came from the Mac.
     @Published var macNews: String?
     @Published private(set) var macLinkMessage: String?
@@ -324,8 +326,17 @@ extension AppServices: UNUserNotificationCenterDelegate {
         let isPractice = response.notification.request.identifier.hasPrefix("\(PlannedReminder.Kind.practice.rawValue)-")
         let isQuote = response.notification.request.identifier.hasPrefix("\(PlannedReminder.Kind.quote.rawValue)-")
         let isDiary = response.notification.request.identifier.hasPrefix("\(PlannedReminder.Kind.diary.rawValue)-")
+        // A quote notification's title and body are the quote's own source and text (see ReminderScheduler),
+        // so they are enough to open straight to it, even if its topic was since turned off.
+        let content = response.notification.request.content
         Task { @MainActor in
-            if isDiary { self.wantsDiary = true } else if !isPractice && !isQuote { self.wantsMyDay = true }
+            if isQuote {
+                self.wantsQuote = Quote(text: content.body, source: content.title)
+            } else if isDiary {
+                self.wantsDiary = true
+            } else if !isPractice {
+                self.wantsMyDay = true
+            }
         }
         completionHandler()
     }

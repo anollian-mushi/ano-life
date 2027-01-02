@@ -1,7 +1,10 @@
 import Foundation
 
 /// A quotation that comes with the app, so the widget works without internet. See `QuoteTexts`.
-public struct Quote: Equatable, Sendable {
+public struct Quote: Equatable, Sendable, Identifiable {
+    /// The text is, in practice, never repeated, so it can stand in for an identifier.
+    public var id: String { text }
+
     public enum Topic: String, CaseIterable, Sendable {
         /// Both of the others in turn, which gives almost two years without a repeat.
         case all

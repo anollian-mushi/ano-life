@@ -213,6 +213,28 @@ final class AnoLifeUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["No hidden quotes. To hide one, hold your finger on it on Home."].waitForExistence(timeout: 5))
     }
 
+    func testBrowsingQuotes() {
+        let app = launch()
+        app.buttons["Settings"].tap()
+        let reminders = app.buttons["Reminders"]
+        for _ in 0..<4 where !reminders.isHittable { app.swipeUp() }
+        reminders.tap()
+        let browse = app.buttons["Browse quotes"]
+        for _ in 0..<4 where !browse.isHittable { app.swipeUp() }
+        browse.tap()
+        let category = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Saints'")).firstMatch
+        XCTAssertTrue(category.waitForExistence(timeout: 5))
+        attachScreenshot(app, "quote-categories")
+        category.tap()
+        let quote = app.cells.firstMatch
+        XCTAssertTrue(quote.waitForExistence(timeout: 5))
+        quote.tap()
+        let share = app.buttons["Share this quote"]
+        XCTAssertTrue(share.waitForExistence(timeout: 5), "It waits for the picture to be ready")
+        attachScreenshot(app, "quote-detail")
+        XCTAssertTrue(app.buttons["Never show it again"].exists)
+    }
+
     func testReminderAsksForPermissionAfterExplaining() {
         let app = launch()
         openTasks(app)

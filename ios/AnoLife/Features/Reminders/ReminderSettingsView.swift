@@ -43,6 +43,7 @@ struct ReminderSettingsView: View {
                     Picker("Last", selection: $quotesTo) { ForEach(quotesFrom...23, id: \.self) { Text(hourName($0)).tag($0) } }
                     NavigationLink("Topics") { QuoteCategoriesView() }
                 }
+                NavigationLink("Browse quotes") { QuoteBrowserView() }
             } footer: {
                 Text("Without sound. iPhone holds only a few days of them, so open AnoLife every few days to get more.")
             }

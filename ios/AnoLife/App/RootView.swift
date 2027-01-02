@@ -86,6 +86,12 @@ struct RootView: View {
                 DiaryView(isPushed: false).toolbar { ToolbarItem(placement: .cancellationAction) { Button("Done") { services.wantsDiary = false } } }
             }
         }
+        .sheet(item: $services.wantsQuote) { quote in
+            NavigationStack {
+                QuoteDetailView(quote: quote)
+                    .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Done") { services.wantsQuote = nil } } }
+            }
+        }
         .onChange(of: services.wantsMyDay, initial: true) {
             guard services.wantsMyDay else { return }
             selection = .day

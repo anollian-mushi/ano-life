@@ -45,6 +45,75 @@ extension View {
     func quoteMenu(_ quote: Quote) -> some View { modifier(QuoteMenu(quote: quote)) }
 }
 
+/// A quotation on the rose window background, the way it looks shared: centred, with the source centred below it.
+struct QuoteCard: View {
+    let quote: Quote
+    let glass: [UInt32]
+    let name: String
+
+    var body: some View {
+        ZStack {
+            RoseWindow(glass: glass, scale: 1.3, name: name)
+            RadialGradient(colors: [Color(rgb: 0xFFF2C8).opacity(0.5), .clear], center: .center, startRadius: 0, endRadius: 170)
+            LinearGradient(colors: [Color(rgb: Palette.night).opacity(0.4), Color(rgb: Palette.night).opacity(0.93)],
+                           startPoint: .top, endPoint: .bottom)
+            VStack(spacing: 16) {
+                Text(quote.text).font(.quote(quote.text.count > 150 ? 22 : 30)).multilineTextAlignment(.center)
+                Text(quote.source).font(.footnote.weight(.semibold)).foregroundStyle(Color(rgb: 0xFFD98A))
+            }
+            .foregroundStyle(.white)
+            .multilineTextAlignment(.center)
+            .padding(.horizontal, 36)
+        }
+        .frame(width: 400, height: 500)
+    }
+}
+
+/// A quotation on its own, reached from its list or from tapping its notification. Shares as a picture of the
+/// rose window, not just as text, and can be hidden from here too.
+struct QuoteDetailView: View {
+    let quote: Quote
+    @EnvironmentObject private var services: AppServices
+    @Environment(\.palette) private var palette
+    @AppStorage(SettingsKey.displayName) private var name = ""
+    @AppStorage(SettingsKey.hiddenQuotes) private var hiddenStored = ""
+    @State private var shareImage: Image?
+
+    var body: some View {
+        ZStack {
+            QuoteCard(quote: quote, glass: palette.glass, name: name)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(Color(rgb: Palette.night))
+        .ignoresSafeArea()
+        .toolbar {
+            ToolbarItemGroup(placement: .topBarTrailing) {
+                if let shareImage {
+                    ShareLink(item: shareImage, preview: SharePreview("Quote", image: shareImage)) {
+                        Label("Share this quote", systemImage: "square.and.arrow.up")
+                    }
+                } else {
+                    ProgressView()
+                }
+                Button("Never show it again", systemImage: "eye.slash", role: .destructive) {
+                    var hidden = HiddenQuotes(hiddenStored)
+                    hidden.hide(quote.text)
+                    hiddenStored = hidden.storedValue
+                    services.refresh()
+                }
+            }
+        }
+        .task { await renderShareImage() }
+    }
+
+    @MainActor
+    private func renderShareImage() {
+        let renderer = ImageRenderer(content: QuoteCard(quote: quote, glass: palette.glass, name: name))
+        renderer.scale = 3
+        if let uiImage = renderer.uiImage { shareImage = Image(uiImage: uiImage) }
+    }
+}
+
 struct HiddenQuotesView: View {
     @EnvironmentObject private var services: AppServices
     @AppStorage(SettingsKey.hiddenQuotes) private var stored = ""

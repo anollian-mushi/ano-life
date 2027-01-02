@@ -7,6 +7,8 @@
   film and stage, writers, leaders, artists, sport, voices of Africa, saints, the Bible or the Quran. Settings →
   Reminders → Topics.
 - Quotations are in Lora, a clearer serif with more character, on Home, in AnoFaith, in their menu and in the widget.
+- Browse every topic of quote on its own, in Settings → Reminders → Browse quotes. Tapping a quote every hour
+  notification opens it on its own too, where it can be shared as a picture on the rose window, or hidden.
 - Weather of a town in another time zone: the hours are those of the town.
 
 ## 0.13.3
